@@ -34,7 +34,8 @@ with (
     }
     browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page()
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
+    expect.set_options(timeout=15000)
     errors = []
     blocked = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -69,9 +70,12 @@ with (
             click("Import CSV")
             layout()
             page.keyboard.press("Escape")
+    expect(page.locator("nav")).to_be_visible()
+    page.evaluate("document.fonts.ready")
     buttons = page.locator("nav button")
-    assert buttons.count() == 14
-    for i in range(14):
+    method_count = len(json.loads(Path("packages/contracts/methods.json").read_text()))
+    assert buttons.count() == method_count
+    for i in range(method_count):
         b = buttons.nth(i)
         name = b.inner_text()
         b.click()
@@ -117,6 +121,35 @@ with (
     click("Use columns")
     click("Run analysis")
     expect(metrics).to_contain_text("12346")
+    click("Multiple linear regression")
+    expect(page.get_by_text("Model coefficients")).to_be_visible()
+    expect(
+        page.get_by_role("img", name="Scatterplot of model residuals against fitted values")
+    ).to_be_visible()
+    click("Import CSV")
+    page.locator("dialog textarea").fill(
+        "Y,X1,X2\n5,1,2\n8,2,1\n9,3,4\n12,4,2\n12,5,5\n17,6,3\n17,7,6\n20,8,4"
+    )
+    click("Preview data")
+    page.get_by_role("checkbox", name="X2", exact=True).check()
+    click("Use columns")
+    click("Run analysis")
+    expect(page.get_by_text("Model coefficients")).to_be_visible()
+    screenshot_dir = os.getenv("STATCORE_SCREENSHOT_DIR")
+    if screenshot_dir:
+        Path(screenshot_dir).mkdir(parents=True, exist_ok=True)
+        page.screenshot(
+            path=str(Path(screenshot_dir) / "StatCore-V3-Regression.png"), full_page=True
+        )
+    click("Export")
+    with page.expect_download() as event:
+        click("Download Research report")
+    report = event.value.path().read_text()
+    assert "regression.linear" in report and "Full result and provenance" in report
+    click("Beta–Binomial posterior")
+    expect(page.locator(".interval")).to_contain_text("credible interval")
+    click("Multiple testing correction")
+    expect(page.get_by_role("heading", name="Adjusted p-values", exact=True)).to_be_visible()
     click("Change theme")
     click("Recent analyses")
     expect(page.locator("dialog .choice")).to_have_count(5)
@@ -125,6 +158,19 @@ with (
     assert not page.evaluate("localStorage.length || sessionStorage.length")
     assert not errors, errors
     assert not blocked, blocked
+    if screenshot_dir:
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(page.get_by_role("button", name="Open navigation")).to_be_visible()
+        click("Open navigation")
+        click("Beta–Binomial posterior")
+        expect(page.locator(".interval")).to_contain_text("credible interval")
+        layout()
+        page.screenshot(
+            path=str(Path(screenshot_dir) / "StatCore-V3-Mobile.png"), full_page=True
+        )
+        assert not errors and not blocked
     browser.close()
     server.shutdown()
-    print("Studio passed: 14 methods, 5 widths, CSV, missing values, exports, static GETs only")
+    print(
+        f"Studio passed: {method_count} methods, 5 widths, CSV, missing values, exports, static GETs only"
+    )

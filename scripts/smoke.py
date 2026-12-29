@@ -30,4 +30,20 @@ for suffix in ("*.whl", "*.tar.gz"):
         result = json.loads(output)
         if abs(result["pValue"] - 0.03376928288476102) > 1e-10:
             raise SystemExit("Installed CLI failed reference test")
+        bayes = Path(temp) / "bayes.json"
+        bayes.write_text('{"k":3,"n":10}', encoding="utf-8")
+        posterior = json.loads(
+            subprocess.check_output(
+                [
+                    str(bindir / "statcore"),
+                    "test",
+                    "bayes.beta_binomial",
+                    "--input",
+                    str(bayes),
+                ],
+                cwd=temp,
+            )
+        )
+        if posterior["status"] != "ok" or abs(posterior["estimate"]["value"] - 1 / 3) > 1e-10:
+            raise SystemExit("Installed V3 CLI failed posterior reference test")
         print("verified", artifact)

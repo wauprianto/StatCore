@@ -135,3 +135,8 @@ export function probability(p: Record<string, unknown>) {
   requireValue(op === "cdf" || op === "sf", "INVALID_OPERATION");
   return sf(op === "cdf" ? -z : z, d);
 }
+
+// F survival probability and regularized beta CDF for V3 methods.
+export const fTail = (x: number, df1: number, df2: number) =>
+  beta(df2 / 2, df1 / 2, df2 / (df2 + df1 * x));
+export const betaCdf = (x: number, a: number, b: number) => beta(a, b, x);

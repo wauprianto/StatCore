@@ -1,6 +1,6 @@
 # Method guide
 
-All 14 operations are available as `statcore_labs.analyze(method, **params)`. For CLI use `statcore test METHOD --input params.json`. Supply just the parameter object in that file. The shared wire format wraps it as `{"method":"ttest.welch","params":{"group_a":[1,2],"group_b":[3,5]}}`. The registry lists direct Python call paths. JSON Schema validates the message shape. Python validates method-specific combinations and mathematical constraints.
+All 25 method identifiers are available as `statcore_labs.analyze(method, **params)`. For CLI use `statcore test METHOD --input params.json`. Supply just the parameter object in that file. The shared wire format wraps it as `{"method":"ttest.welch","params":{"group_a":[1,2],"group_b":[3,5]}}`. The registry lists direct Python call paths. JSON Schema validates the message shape. Python validates method-specific combinations and mathematical constraints.
 
 For arrays use finite one-dimensional numbers. The default nan_policy is raise. With omit, NaN and None are dropped, jointly for paired samples. Infinities are invalid. Check sampleSizes and possible selection bias. Tests use alpha 0.05 unless supplied, with two-sided, greater or less alternatives where supported. Direction refers to A minus B. H0 shows the boundary for one-sided tests. Decisions compare unrounded p to alpha with equality counted as rejection. Interpret the magnitude and uncertainty alongside the decision.
 
@@ -40,3 +40,8 @@ print(analyze("power.means", delta=1, sd=2)["estimate"]["value"])  # 63 per arm
 Check status before using results. Invalid requests return a stable error code. Unsupported methods return unsupported. Null fields indicate inapplicable or undefined quantities. Backend versions appear in provenance. Preserve the original input separately to repeat an analysis. Float64 rounding, extreme scales and underflow limit precision. A zero p-value needs a boundary or precision check. No automatic decision should be made from a rounded result.
 
 Technical references include [SciPy t-test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html), [Pearson correlation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html) and [NumPy quantile](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html).
+
+
+## V3 advanced methods
+
+See [Advanced statistical intelligence](advanced.md) for regression, ANOVA, rank tests, bounded resampling, Bayesian proportions and multiplicity correction.

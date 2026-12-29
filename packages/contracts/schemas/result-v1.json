@@ -152,6 +152,7 @@
           "properties": {
             "code": {
               "enum": [
+                "DEGENERATE_BOOTSTRAP",
                 "DEGENERATE_VARIANCE",
                 "DUPLICATE_FIELD",
                 "INPUT_ERROR",
@@ -394,14 +395,25 @@
       },
       "method": {
         "enum": [
+          "adjust.pvalues",
+          "anova.oneway",
+          "anova.welch",
+          "bayes.beta_binomial",
+          "bootstrap.mean",
           "chisquare",
           "ci.mean",
           "ci.wilson",
           "describe",
           "distribution",
           "pearson",
+          "permutation.mean",
           "power.means",
           "power.proportions",
+          "rank.kruskal",
+          "rank.mannwhitney",
+          "rank.wilcoxon",
+          "regression.linear",
+          "regression.logistic",
           "ttest.one",
           "ttest.paired",
           "ttest.pooled",

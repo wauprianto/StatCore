@@ -38,6 +38,8 @@ try {
     import {describe,tTestIndependent,analyze,type Result} from "@wauprianto/statcore";
     const r: Result = tTestIndependent({groupA:[81,85,90,87,92],groupB:[76,79,83,80,85]});
     if (r.pValue === null || Math.abs(r.pValue-.03377) > .00001 || describe([1,2,3]).details.mean !== 2 || analyze("unknown",{}).status !== "unsupported") throw Error("Invalid SDK result");
+    const posterior = analyze("bayes.beta_binomial",{k:3,n:10});
+    if (posterior.status !== "ok" || Math.abs((posterior.estimate?.value ?? 0)-1/3)>1e-10) throw Error("Invalid V3 posterior");
   `,
   );
   execFileSync(
