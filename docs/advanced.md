@@ -1,4 +1,4 @@
-# Advanced statistical intelligence · V3 beta
+# Advanced methods · API v1
 
 All methods use `analyze(method, **params)` in Python and `analyze(method, params)` in TypeScript. Studio performs calculation inside its existing worker; no data upload or backend is required. The result retains contract v1 with structured assumptions, warnings, decisions, intervals, diagnostics and SDK provenance. A method being available does not establish its scientific assumptions.
 

@@ -13,3 +13,11 @@ Hasil ini bergantung pada asumsi sampel independen dan bentuk distribusi yang me
 Untuk membaca CSV dengan kolom value, jalankan perintah berikut. Kolom kosong hanya dihapus bila opsi omit dipilih secara eksplisit.
 
     statcore describe --csv examples/sample.csv --column value --nan-policy omit --format json
+
+## Mengulang hasil dari Studio
+
+1. Buka [contoh Welch](https://statcore-studio.vercel.app/#ttest.welch) dan pilih **Export → Download Request JSON**. Berkas ini memuat data masukan. Simpan secara privat.
+2. Jalankan `statcore run --input statcore-ttest.welch.request.json --format text --locale id` setelah memasang SDK Python dari repositori.
+3. Bandingkan estimasi dan interval dengan hasil di Studio. Periksa juga jumlah observasi, arah pengujian dan tingkat signifikansi. Versi SDK di bagian provenance berbeda menurut bahasa.
+
+Tanpa mengunduh berkas, gunakan `examples/request.json` dalam repositori. Pilihan **Download JSON** menyimpan hasil analisis. Untuk menjalankan ulang, pilih **Download Request JSON**.

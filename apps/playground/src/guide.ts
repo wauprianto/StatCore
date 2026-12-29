@@ -1,0 +1,130 @@
+import type { Method } from "@wauprianto/statcore";
+
+// Calculation, interpretation and approximate time cost for n observations.
+export const notes: Record<Method, [string, string, string]> = {
+  describe: [
+    "Sort observations for type 7 quantiles. Sample variance uses n − 1 and population variance uses n.",
+    "Review the omitted count and outliers before choosing a measure of center. Undefined moments appear as null.",
+    "O(n log n)",
+  ],
+  distribution: [
+    "Use cdf for P(X ≤ x), sf for P(X > x), pdf for density and ppf for quantiles. A quantile input must lie strictly between 0 and 1.",
+    "Normal and Student t support these four operations. Chi-square supports cdf and sf in TypeScript. Use Python for binomial or logsf. A tiny tail can round to zero.",
+    "Scalar, iterative",
+  ],
+  "ttest.one": [
+    "t = (mean − μ₀) / (s / √n) with n − 1 degrees of freedom.",
+    "Use independent observations. For a small sample check for strong skew or outliers. Cohen’s d scales the difference by sample SD.",
+    "O(n)",
+  ],
+  "ttest.welch": [
+    "With u = s²A/nA and v = s²B/nB, divide mean(A) − mean(B) by √(u + v). The reference t distribution uses Welch–Satterthwaite degrees of freedom.",
+    "Choose independent groups. Unequal variances are allowed. A positive effect means group A has the larger sample mean. Check outliers and the interval as well as p.",
+    "O(n)",
+  ],
+  "ttest.pooled": [
+    "Pool within-group variance using nA − 1 and nB − 1 as weights. Divide the mean difference by the resulting pooled standard error.",
+    "Use independent samples with a defensible common population variance. Consider Welch when this assumption is doubtful.",
+    "O(n)",
+  ],
+  "ttest.paired": [
+    "Apply a one-sample t-test to the row-wise differences A − B. The null mean difference is zero.",
+    "Match the same unit across columns. Assess independence between pairs and the distribution of differences. Omission removes both entries in a pair.",
+    "O(n)",
+  ],
+  "ztest.one": [
+    "Compare k/n to the null proportion p₀ using √(p₀(1 − p₀)/n) as standard error.",
+    "Use independent Bernoulli trials. Review small expected counts before relying on a normal approximation.",
+    "O(1)",
+  ],
+  "ztest.two": [
+    "Compare kA/nA − kB/nB using a pooled success rate under the equal-proportion null.",
+    "Count independent trials in separate groups. Low expected successes or failures weaken the approximation.",
+    "O(1)",
+  ],
+  chisquare: [
+    "Sum (O − E)²/E over the cells of a contingency table. Degrees of freedom equal (rows − 1)(columns − 1). No continuity correction is applied.",
+    "Use integer counts with independent units. Inspect expected counts and Cramér’s V. A rejection alone cannot identify responsible cells.",
+    "O(rows × columns)",
+  ],
+  pearson: [
+    "Standardize the centered cross-product to obtain r. Test zero population correlation under the bivariate normal model.",
+    "Use at least three independent pairs. Plot the observations first to check linearity and influential points. Correlation alone cannot establish causality.",
+    "O(n)",
+  ],
+  "ci.mean": [
+    "Add and subtract the critical Student t quantile times s/√n from the sample mean.",
+    "For independent sampling, repeated intervals have the stated coverage under the model. Check normality for small samples.",
+    "O(n)",
+  ],
+  "ci.wilson": [
+    "Invert the two-sided score test for a binomial success proportion. The interval stays within [0, 1].",
+    "Use independent trials with a common probability. Zero or all successes still yield an interval with positive width.",
+    "O(1)",
+  ],
+  "power.means": [
+    "For equal groups, round up 2σ²(zcritical + zpower)²/δ². δ is the signed target difference.",
+    "Use a realistic common SD and choose the direction in advance. Report the per-group size separately from the total. Allow for attrition.",
+    "Scalar, iterative",
+  ],
+  "power.proportions": [
+    "Combine a pooled normal standard error under the null with separate alternative rates. Divide the squared weighted sum by (pA − pB)² and round up.",
+    "Enter two distinct rates strictly between zero and one. The normal approximation can be poor for rare outcomes.",
+    "Scalar, iterative",
+  ],
+  "regression.linear": [
+    "Fit a full-rank design with an intercept by QR. The overall F-test compares all slopes to zero. Coefficients use original units.",
+    "Check independent errors, linearity, constant variance and residual diagnostics. Classical standard errors assume a correctly specified model. Supply at most 5,000 rows and 20 predictors.",
+    "O(np²), p predictors",
+  ],
+  "regression.logistic": [
+    "Model log odds through an intercept and slopes. The likelihood-ratio test compares the model to an intercept alone. Coefficient intervals use Wald standard errors.",
+    "Use 0/1 responses and independent observations. Check separation and convergence. These fitted probabilities describe the training sample. At most 5,000 rows and 20 predictors.",
+    "O(iterations × np²)",
+  ],
+  "anova.oneway": [
+    "Compare between-group to within-group mean squares with an F-test of equal population means.",
+    "Use independent groups, approximately normal errors and a shared variance. A rejection alone does not identify which means differ.",
+    "O(n)",
+  ],
+  "anova.welch": [
+    "Weight groups by sample size divided by sample variance. Use the corrected F reference for the equal-means null.",
+    "Groups must be independent with positive sample variances. Check group distributions and plan any follow-up comparisons separately.",
+    "O(n)",
+  ],
+  "rank.mannwhitney": [
+    "Compute U for sample A from pooled midranks. The normal approximation accounts for ties and omits continuity correction.",
+    "Use independent samples. Differences in distribution shape can also affect the test. Avoid a median-only interpretation without similar shapes.",
+    "O(n log n)",
+  ],
+  "rank.wilcoxon": [
+    "Remove zero paired differences, rank absolute differences and sum ranks with a positive sign. Use the tie-corrected normal approximation.",
+    "Check pairing and approximate symmetry of differences. Verify the remaining pair count. Small samples may require an exact procedure elsewhere.",
+    "O(n log n)",
+  ],
+  "rank.kruskal": [
+    "Compare pooled rank sums across groups using tie-corrected H with an asymptotic chi-square reference.",
+    "Use independent samples. A significant result indicates distributional differences. Comparing medians requires extra assumptions about shape.",
+    "O(n log n)",
+  ],
+  "bootstrap.mean": [
+    "Resample observations with replacement and compute the requested percentiles of the B resampled means.",
+    "The data should represent independent sampling units. For small or skewed samples, check stability across seeds. Save the seed and repetition count.",
+    "O(Bn + B log B)",
+  ],
+  "permutation.mean": [
+    "Randomly reassign labels under the exchangeability null. Use (extreme count + 1)/(B + 1) for B permutations.",
+    "Group labels must be exchangeable under the null. This simulation has finite resolution. Record the seed and the alternative.",
+    "O(Bn)",
+  ],
+  "bayes.beta_binomial": [
+    "A Beta(a, b) prior updated by k successes among n trials yields Beta(a + k, b + n − k). Report the posterior mean and equal-tailed limits.",
+    "The credible interval depends on the prior and binomial sampling assumptions. Vary the prior to check sensitivity. Zero trials return the prior.",
+    "Scalar, iterative",
+  ],
+  "adjust.pvalues": [
+    "Adjust a predefined family of p-values. Holm and Bonferroni control family-wise error. Benjamini–Hochberg targets false discovery rate.",
+    "Define the family before testing. Check independence or positive dependence for BH. Compare adjusted values to your chosen α.",
+    "O(n log n)",
+  ],
+};

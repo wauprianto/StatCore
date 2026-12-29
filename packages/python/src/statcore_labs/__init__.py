@@ -12,9 +12,12 @@ from . import (
 from .core import VERSION as __version__
 from .core import Result, analyze
 from .descriptive import describe
+from .requests import create_adapter, run_request
 
 __all__ = [
     "Result",
+    "create_adapter",
+    "run_request",
     "analyze",
     "describe",
     "distributions",

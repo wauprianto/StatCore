@@ -1,3 +1,4 @@
+import { parameters } from "./inputs.js";
 import { computeGroupComparison } from "./groupComparison.js";
 import { computeRegression } from "./regression.js";
 import { computeResampling } from "./resampling.js";
@@ -9,6 +10,8 @@ import {
   numeric as num,
   requireValue as check,
 } from "./probability.js";
+export { createAdapter, runRequest } from "./requests.js";
+export type { AnalysisRequest } from "./inputs.js";
 export { density } from "./probability.js";
 export type Alternative = "greater" | "less" | "two-sided";
 export type Vector = readonly (number | null)[];
@@ -44,35 +47,8 @@ export interface Result {
   error: null | { code: string; message: string };
   provenance: { sdk: string; runtime: string; reference: string };
 }
-const methodKeys = {
-  describe: "values nan_policy",
-  "ttest.one": "values mu alpha alternative nan_policy",
-  "ttest.paired": "group_a group_b alpha alternative nan_policy",
-  "ttest.welch": "group_a group_b alpha alternative nan_policy",
-  "ttest.pooled": "group_a group_b alpha alternative nan_policy",
-  "ci.mean": "values alpha nan_policy",
-  "ci.wilson": "k n alpha",
-  "ztest.one": "k n p0 alpha alternative",
-  "ztest.two": "k_a n_a k_b n_b alpha alternative",
-  distribution: "family operation x df n p loc scale",
-  "power.means": "delta sd power alpha alternative",
-  "power.proportions": "p_a p_b power alpha alternative",
-  chisquare: "table alpha",
-  pearson: "group_a group_b alpha alternative nan_policy",
-  "anova.oneway": "groups alpha",
-  "anova.welch": "groups alpha",
-  "rank.mannwhitney": "group_a group_b alpha alternative",
-  "rank.wilcoxon": "group_a group_b alpha alternative",
-  "rank.kruskal": "groups alpha",
-  "regression.linear": "x y alpha",
-  "regression.logistic": "x y alpha",
-  "bootstrap.mean": "values repetitions seed alpha",
-  "permutation.mean": "group_a group_b repetitions seed alpha alternative",
-  "bayes.beta_binomial": "k n prior_a prior_b alpha",
-  "adjust.pvalues": "values correction alpha",
-};
-export type Method = keyof typeof methodKeys;
-export const methods = Object.freeze(Object.keys(methodKeys) as Method[]);
+export type Method = keyof typeof parameters;
+export const methods = Object.freeze(Object.keys(parameters) as Method[]);
 function empty(method: string): Result {
   return {
     schemaVersion: "1.0",
@@ -94,7 +70,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "0.3.0-beta.1",
+      sdk: "1.0.0-rc.1",
       runtime: "typescript",
       reference: "docs/methods.md",
     },
@@ -143,8 +119,11 @@ function compute(method: Method, p: Params, r: Result) {
     p &&
       typeof p === "object" &&
       !Array.isArray(p) &&
-      Object.keys(p).every((k) => methodKeys[method].split(" ").includes(k)),
+      Object.keys(p).every((k) =>
+        (parameters[method].allowed as readonly string[]).includes(k),
+      ),
   );
+  check(parameters[method].required.every((key) => Object.hasOwn(p, key)));
   const { alternative: alt = "two-sided", nan_policy: policy = "raise" } = p;
   const alpha = p.alpha === undefined ? 0.05 : num(p.alpha);
   check(alpha > 0 && alpha < 1 && 1 - alpha !== 1, "INVALID_ALPHA");
@@ -472,7 +451,7 @@ function compute(method: Method, p: Params, r: Result) {
   r.details = { standardError: se };
 }
 export function analyze(method: string, params: Params): Result {
-  const known = Object.hasOwn(methodKeys, method);
+  const known = typeof method === "string" && Object.hasOwn(parameters, method);
   const r = empty(known ? method : "unknown");
   try {
     check(known, "UNSUPPORTED_METHOD");

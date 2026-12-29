@@ -29,7 +29,7 @@ with (
 ):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     origin = f"http://127.0.0.1:{server.server_port}"
-    allowed = {origin + "/"} | {
+    allowed = {origin + "/", origin + "/docs/v1/"} | {
         origin + "/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()
     }
     browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
@@ -60,7 +60,8 @@ with (
     metrics = page.locator(".metrics")
     page.goto(origin)
     expect(metrics).to_contain_text("0.03377")
-    for width in [375, 768, 860, 1121, 1440]:
+    widths = [375, 768, 860, 1121, 1440]
+    for width in widths:
         page.set_viewport_size({"width": width, "height": 830})
         layout()
         if width < 1121:
@@ -82,6 +83,14 @@ with (
         expect(page.locator("h1")).to_have_text(name)
         expect(metrics).to_be_visible()
         layout()
+    page.keyboard.press("/")
+    search = page.get_by_role("searchbox", name="Search methods")
+    expect(search).to_be_focused()
+    search.fill("signed rank")
+    expect(buttons).to_have_count(1)
+    search.press("Enter")
+    expect(metrics).to_contain_text("Nonzero pairs")
+    expect(metrics.locator("b").last).to_have_text("5")
     click("Welch’s t-test")
     click("Import CSV")
     paste = page.locator("dialog textarea")
@@ -97,6 +106,14 @@ with (
     page.get_by_label("Omit missing values").check()
     click("Run analysis")
     expect(metrics).to_be_visible()
+    click("Export")
+    with page.expect_download() as exported:
+        click("Download Request JSON")
+    request = json.loads(exported.value.path().read_text())
+    assert request["params"]["group_a"] == [10, None, 16, 12]
+    from statcore_labs import run_request
+
+    assert run_request(request)["sampleSizes"]["A"]["omitted"] == 1
     click("Details")
     expect(page.locator(".results")).to_contain_text("Assumptions")
     click("Code")
@@ -139,7 +156,7 @@ with (
     if screenshot_dir:
         Path(screenshot_dir).mkdir(parents=True, exist_ok=True)
         page.screenshot(
-            path=str(Path(screenshot_dir) / "StatCore-V3-Regression.png"), full_page=True
+            path=str(Path(screenshot_dir) / "StatCore-V4-Regression.png"), full_page=True
         )
     click("Export")
     with page.expect_download() as event:
@@ -153,6 +170,8 @@ with (
     click("Change theme")
     click("Recent analyses")
     expect(page.locator("dialog .choice")).to_have_count(5)
+    click("Clear history")
+    expect(page.locator("dialog .choice")).to_have_count(0)
     page.keyboard.press("Escape")
     assert page.url == origin + "/"
     assert not page.evaluate("localStorage.length || sessionStorage.length")
@@ -166,9 +185,36 @@ with (
         expect(page.locator(".interval")).to_contain_text("credible interval")
         layout()
         page.screenshot(
-            path=str(Path(screenshot_dir) / "StatCore-V3-Mobile.png"), full_page=True
+            path=str(Path(screenshot_dir) / "StatCore-V4-Mobile.png"), full_page=True
         )
         assert not errors and not blocked
+    page.goto(origin + "/docs/v1/")
+    expect(page.locator("h1")).to_have_text("StatCore Docs")
+    expect(page.locator(".entry")).to_have_count(method_count)
+    for width in widths:
+        page.set_viewport_size({"width": width, "height": 830})
+        layout()
+        if screenshot_dir and width in (375, 1440):
+            page.screenshot(path=str(Path(screenshot_dir) / f"docs-{width}.png"))
+    for method in json.loads(Path("packages/contracts/methods.json").read_text()):
+        page.locator(f'nav a[href="#{method}"]').click()
+        expect(page.locator(".label code")).to_have_text(method)
+        expect(page.locator("pre")).to_contain_text(method)
+        expect(page.locator(".summary b").first).to_be_visible()
+        layout()
+    page.set_viewport_size({"width": 375, "height": 830})
+    click("Toggle documentation menu")
+    page.get_by_role("searchbox", name="Find a method").fill("ols")
+    page.get_by_role("link", name="Multiple linear regression").click()
+    click("JSON")
+    expect(page.locator("pre")).to_contain_text("regression.linear")
+    layout()
+    page.get_by_role("link", name="Try in Studio").click()
+    expect(page.locator("h1")).to_have_text("Multiple linear regression")
+    expect(metrics).to_be_visible()
+    layout()
+    assert not errors, errors
+    assert not blocked, blocked
     browser.close()
     server.shutdown()
     print(

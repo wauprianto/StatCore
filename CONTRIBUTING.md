@@ -18,3 +18,20 @@ Use a fresh environment with Python 3.12. Run these commands at the repository r
 For other supported interpreters use requirements-dev.txt and allow pip to resolve compatible backend versions. Use an empty dist directory for each build.
 
 Submit a focused PR with a synthetic reproduction, mathematical reference, code provenance and limitations. New methods need registry and contract updates, a valid fixture and an invalid input test, numerical verification and documentation. Review generated files alongside source. Treat contributors respectfully. The maintainer reviews changes and handles release decisions. Use private reporting for security issues.
+
+## Studio, documentation and cross-runtime tests
+
+Use Node 24 and npm 11. Activate your Python environment, install Playwright 1.62.0 and its Chromium build, then run the following from the root.
+
+    npm ci
+    node scripts/request-types.mjs
+    npm test
+    npm run build
+    npm run smoke
+    npm run parity
+    python scripts/check_docs.py
+    npm run e2e
+
+Create a short topic branch and write an imperative commit summary. Run Ruff for Python and the pinned Prettier for handwritten TypeScript. The generated inputs.ts file is maintained by scripts/request-types.mjs. For a method change, review the checked-in schemas, examples and error codes, generate contract metadata first, then regenerate the SDK inputs. Review any compatibility snapshot change explicitly. Keep release archives outside source control.
+
+Contribute original material under MIT. Identify borrowed material, its source and its license. Check [governance](GOVERNANCE.md) and [conduct](CODE_OF_CONDUCT.md) before submitting.

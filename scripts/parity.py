@@ -2,12 +2,14 @@
 
 import json
 import math
+import os
 import subprocess
+from collections import Counter
 from pathlib import Path
 from random import Random
 
 from jsonschema import Draft202012Validator
-from statcore_labs import analyze
+from statcore_labs import __version__, run_request
 from statcore_labs.core import METHODS
 
 
@@ -16,6 +18,9 @@ def load(name):
 
 
 cases = [[name, p] for name, p, _ in load("tests/fixtures/reference.json")]
+studio = json.loads(subprocess.check_output(["node", "scripts/studio-examples.mjs"], text=True))
+assert {method for method, _ in studio} == set(METHODS)
+cases.extend(studio)
 rng = Random(516)
 for alt in ["greater", "less", "two-sided"]:
     for size in [3, 6, 21, 40]:
@@ -118,7 +123,18 @@ cases.extend(
     ]
 )
 cases.extend([[method, {"bogus": 1}] for method in sorted(METHODS)])
-script = 'import {analyze} from "@wauprianto/statcore";import fs from "node:fs";console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,"utf8")).map(([m,p])=>analyze(m,p))))'
+cases.extend([[method, {}] for method in sorted(METHODS)])
+cases.extend(
+    [
+        ["distribution", dict(family="normal", operation="sf", x=10, loc=1, scale=2)],
+        ["describe", dict(values=[1, None, 4])],
+        ["ci.wilson", dict(k=12, n=11)],
+        ["ttest.one", dict(values=[0, 2], alpha=0.49)],
+        ["ttest.one", dict(values=[0, 2], alpha=0.51)],
+        ["unknown", {}],
+    ]
+)
+script = 'import {runRequest} from "@wauprianto/statcore";import fs from "node:fs";console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,"utf8")).map(([m,p])=>runRequest({method:m,params:p}))))'
 actual = json.loads(
     subprocess.run(
         ["node", "--input-type=module", "-e", script],
@@ -152,8 +168,30 @@ def compare(a, b, path):
 
 
 for (m, p), result in zip(cases, actual, strict=True):
-    py = analyze(m, **p)
+    py = run_request({"method": m, "params": p})
     schema.validate(py)
     schema.validate(result)
     compare(py, result, m)
 print(f"Parity verified for {len(cases)} cases across {len(METHODS)} methods")
+
+if path := os.getenv("STATCORE_PARITY_REPORT"):
+    Path(path).write_text(
+        json.dumps(
+            {
+                "python": __version__,
+                "typescript": actual[0]["provenance"]["sdk"],
+                "schema": "1.0",
+                "cases": len(cases),
+                "byMethod": Counter(m for m, _ in cases),
+                "status": Counter(r["status"] for r in actual),
+                "seed": 516,
+                "relativeTolerance": 1e-8,
+                "absoluteTolerance": 1e-12,
+                "tailRule": "Zero absolute tolerance for positive distribution values below 1e-10",
+                "comparison": "Complete outputs excluding runtime provenance",
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )

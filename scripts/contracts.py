@@ -97,6 +97,9 @@ for name, func in sorted(METHODS.items()):
         typescript=True,
         required=body["required"],
         parameters=list(params),
+        defaults={
+            k: v.default for k, v in params.items() if v.default is not inspect.Parameter.empty
+        },
     )
     if name == "distribution":
         registry[name]["typescriptOperations"] = {

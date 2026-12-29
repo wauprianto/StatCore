@@ -1,6 +1,8 @@
 # StatCore
 
-**Statistical inference in Python, TypeScript and your browser.** Advanced beta · MIT
+**Statistical inference in Python, TypeScript and your browser.** 1.0.0-rc.1 · MIT
+
+[Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
@@ -8,16 +10,17 @@ StatCore runs locally. A single result format carries the estimate, decision, sa
 
 From the repository root with Node 24, run `npm ci` then `npm run dev`. Open the local address printed by Vite. Explore 25 methods with synthetic samples or your own CSV, inspect assumptions, generate code and export JSON or CSV. Calculations stay in the browser.
 
-[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 0.3.0-beta.1](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
+[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.0.0-rc.1](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
-## Python advanced beta 0.3.0b1
+## Python candidate 1.0.0rc1
 
-From a checkout of this repository, use Python 3.11+ in a virtual environment. The distribution name is provisional. Install from the local directory.
+From a checkout of this repository, use Python 3.11+ in a virtual environment. Install from the source tree. The package name and version here identify a local build.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install ./packages/python
+statcore run --input examples/request.json --locale id --format text
 statcore describe --csv examples/sample.csv --column value --format json
 statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
 ```
@@ -41,4 +44,12 @@ The synthetic groups differ by 6.4 units (A minus B). Welch's two-sided p-value 
 - [Validation and releases](docs/validation.md) · [Reference cases](tests/fixtures/reference.json)
 - [Development](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
-V3 adds multiple linear and binary logistic regression, classical and Welch ANOVA, three rank methods, bootstrap and permutation inference, a Beta–Binomial posterior and multiplicity correction. The 25 method identifiers share the same result contract across both runtimes, with a documented subset of distribution operations. Stable public APIs and package publication remain V4 work. The preview API may change. There is no automatic publication to a registry.
+## Replay a result
+
+Studio can export a **Request JSON** containing the method and inputs. Replay it with `statcore run --input my.request.json`, Python `run_request` or TypeScript `runRequest`. Keep inputs private. A regular result export does not include the complete request. Use the release candidate for evaluation and check the method assumptions before interpreting results.
+
+- [Compatibility and migration](docs/compatibility.md) · [Python adapter](examples/adapter.py) · [TypeScript adapter](examples/adapter.ts)
+- [Governance](GOVERNANCE.md) · [Conduct](CODE_OF_CONDUCT.md) · [Citation](CITATION.cff)
+- [Release checklist](docs/release.md) · [Roadmap](docs/roadmap.md) · [How to support StatCore](SUPPORT.md)
+
+The 25 method identifiers share a result contract across the SDKs. Distribution operations differ by runtime. The Python and npm registry workflows require separate authorization. V4 is a development milestone. This candidate is undergoing review for the first stable release.

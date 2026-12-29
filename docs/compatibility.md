@@ -1,0 +1,28 @@
+# API v1 compatibility and migration
+
+V4 is the milestone for the first 1.0 release candidate. Python spells the version `1.0.0rc1`. TypeScript uses `1.0.0-rc.1`. The existing JSON wire version stays `1.0`. A candidate can change before final approval.
+
+| Consumer | Target | Verification |
+| --- | --- | --- |
+| Python SDK and CLI | CPython 3.11–3.14 | Linux tests, pinned 3.12 reference environment and clean wheel/sdist installs |
+| macOS 15 (Intel) and Windows | CPython 3.12 | CLI replay and adapter smoke test |
+| TypeScript SDK | Node 24, ESM, TypeScript 5.9 | Declarations, clean archive and example consumer |
+| Studio and docs | Modern browser with modules, workers and structured data | Chromium at five viewport widths. Safari, Firefox and assistive technologies still need separate checks |
+
+For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
+
+## Moving from 0.3
+
+Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndependent`, `statcore test` and `statcore describe` continue to work. Existing results retain their shape. There is no migration of user data. The release candidate adds the following interfaces.
+
+- [Request schema](../packages/contracts/schemas/input-v1.json) wraps the method ID and its parameter object. For CLI `run`, pass that whole file. For CLI `test`, pass just its parameters. For example, compare [this request](../examples/request.json) to [its parameters](../examples/welch.json) with the default α = 0.05.
+- `run_request` and `runRequest` return the [standard result](../packages/contracts/schemas/result-v1.json). Inspect status first. An invalid envelope returns `INVALID_INPUT_OR_RANGE`. An unknown method returns `UNSUPPORTED_METHOD`. TypeScript now rejects missing required names before computation, matching Python. Select logic by error code instead of wording.
+- `AnalysisRequest` is a generated TypeScript union for the shared subset. Shape checks cannot establish numerical validity. Consult the [registry](../packages/contracts/methods.json) for defaults and distribution operations. Python also has binomial and log survival. A Python-only request cannot be replayed in Studio.
+- [Python](../examples/adapter.py) and [TypeScript](../examples/adapter.ts) adapters transform domain-specific rows into a built-in request. Only pass reviewed local functions. They run with the caller's permissions and exceptions propagate. Keep the converter revision together with the input for reproducibility. JSON cannot register or fetch code.
+- JSON results include decisions, hypotheses, assumptions, error codes and runtime provenance. Save input and exact SDK versions independently. Never equate a rounded p-value with the comparison at full precision.
+
+## Change policy
+
+After 1.0, patches fix defects and document numerical changes. Minor releases may add methods and optional capabilities. Renaming public exports, changing required fields, changing a default estimand or removing a method requires a major version. The public surface consists of the documented SDK exports, CLI commands, registry semantics and v1 request and result schemas. Helper modules, UI layout and wording may evolve.
+
+Before removal, announce a replacement in the changelog, document a migration example and keep the old interface for at least two minor releases through the rest of its major line. Security corrections may require immediate restriction with a published explanation. Current fixtures check the previous schemas, registry defaults, categorical decisions and numerical tolerances. Review any change to frozen snapshots with a compatibility note. Never loosen a test simply to ship a release.

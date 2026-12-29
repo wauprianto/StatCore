@@ -784,3 +784,85 @@ th {
   gap: 8px;
   margin: 7px 0;
 }
+.methodSearch {
+  margin: 0 13px 5px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 9px;
+}
+.methodSearch:focus-within {
+  outline: 2px solid var(--curve);
+}
+.methodSearch input {
+  margin: 0;
+  padding: 9px 0;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+  color: var(--text);
+  min-width: 0;
+}
+.methodSearch input::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+.methodSearch kbd {
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.noMatch {
+  padding: 14px 9px;
+  font-size: 13px;
+}
+.guide {
+  color: var(--accent);
+  font-size: 13px;
+  flex: none;
+  font-weight: 550;
+  padding: 7px 0;
+}
+.intro h1:focus {
+  outline: none;
+}
+@media (max-width: 620px) {
+  .guide span {
+    display: none;
+  }
+  .guide {
+    border: 1px solid var(--line);
+    padding: 9px;
+    background: var(--panel);
+    border-radius: 10px;
+  }
+  .methodSearch input {
+    font-size: 16px;
+  }
+  .methodSearch kbd {
+    display: none;
+  }
+  aside {
+    width: min(284px, 90vw);
+  }
+  header > .mobile {
+    white-space: nowrap;
+  }
+  .metrics b {
+    font-size: clamp(14px, 3.9vw, 21px);
+  }
+}
+@media (max-width: 365px) {
+  header {
+    padding: 0 10px;
+    gap: 9px;
+  }
+  .mobile {
+    font-size: 12px;
+  }
+}
