@@ -4,10 +4,11 @@
   "type": "module",
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
-    "@wauprianto/statcore": "0.3.0-beta.1",
+    "@wauprianto/statcore": "1.0.0-rc.1",
     "lucide-react": "1.96.0",
     "papaparse": "5.7.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
-  }
+  },
+  "version": "1.0.0-rc.1"
 }

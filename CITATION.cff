@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the StatCore version and commit used for your analysis."
+title: StatCore
+type: software
+authors:
+  - name: StatCore contributors
+repository-code: "https://github.com/wauprianto/StatCore"
+license: MIT
+version: "1.0.0-rc.1"

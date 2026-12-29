@@ -1,6 +1,6 @@
 {
   "name": "@wauprianto/statcore",
-  "version": "0.3.0-beta.1",
+  "version": "1.0.0-rc.1",
   "license": "MIT",
   "description": "StatCore local statistical methods for TypeScript and ESM",
   "type": "module",
@@ -20,5 +20,12 @@
   "sideEffects": false,
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wauprianto/StatCore.git",
+    "directory": "packages/typescript"
+  },
+  "homepage": "https://github.com/wauprianto/StatCore",
+  "bugs": "https://github.com/wauprianto/StatCore/issues"
 }

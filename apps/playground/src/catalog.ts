@@ -379,3 +379,26 @@ export function explain(r: Result) {
     " method."
   );
 }
+
+export function matches(id: Method, search: string, group: string) {
+  const tag: Partial<Record<Method, string>> = {
+    "regression.linear": "ols regresi",
+    "regression.logistic": "logit regresi",
+    "ttest.welch": "uji t independent",
+    describe: "deskriptif mean median",
+    chisquare: "chi2 chi kuadrat",
+    "adjust.pvalues": "bonferroni holm benjamini hochberg fdr bh",
+    "ci.wilson": "proportion proporsi",
+    distribution: "normal t chi2 distribusi pdf cdf ppf sf",
+    "bayes.beta_binomial": "bayesian",
+  };
+  const text = [group, id, catalog[id][0], tag[id] || ""]
+    .join(" ")
+    .toLowerCase()
+    .replace(/[’'–.\-_]/g, " ");
+  return search
+    .toLowerCase()
+    .trim()
+    .split(/[\s’'–.\-_]+/)
+    .every((word) => text.includes(word));
+}

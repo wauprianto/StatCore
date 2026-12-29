@@ -1,5 +1,9 @@
 {
   "adjust.pvalues": {
+    "defaults": {
+      "alpha": 0.05,
+      "correction": "holm"
+    },
     "parameters": [
       "values",
       "correction",
@@ -12,6 +16,9 @@
     "typescript": true
   },
   "anova.oneway": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "groups",
       "alpha"
@@ -23,6 +30,9 @@
     "typescript": true
   },
   "anova.welch": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "groups",
       "alpha"
@@ -34,6 +44,11 @@
     "typescript": true
   },
   "bayes.beta_binomial": {
+    "defaults": {
+      "alpha": 0.05,
+      "prior_a": 1,
+      "prior_b": 1
+    },
     "parameters": [
       "k",
       "n",
@@ -49,6 +64,11 @@
     "typescript": true
   },
   "bootstrap.mean": {
+    "defaults": {
+      "alpha": 0.05,
+      "repetitions": 2000,
+      "seed": 12345
+    },
     "parameters": [
       "values",
       "repetitions",
@@ -62,6 +82,9 @@
     "typescript": true
   },
   "chisquare": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "table",
       "alpha"
@@ -73,6 +96,10 @@
     "typescript": true
   },
   "ci.mean": {
+    "defaults": {
+      "alpha": 0.05,
+      "nan_policy": "raise"
+    },
     "parameters": [
       "values",
       "alpha",
@@ -85,6 +112,9 @@
     "typescript": true
   },
   "ci.wilson": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "k",
       "n",
@@ -98,6 +128,9 @@
     "typescript": true
   },
   "describe": {
+    "defaults": {
+      "nan_policy": "raise"
+    },
     "parameters": [
       "values",
       "nan_policy"
@@ -109,6 +142,13 @@
     "typescript": true
   },
   "distribution": {
+    "defaults": {
+      "df": null,
+      "loc": 0,
+      "n": null,
+      "p": null,
+      "scale": 1
+    },
     "parameters": [
       "family",
       "operation",
@@ -146,6 +186,11 @@
     }
   },
   "pearson": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "nan_policy": "raise"
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -161,6 +206,12 @@
     "typescript": true
   },
   "permutation.mean": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "repetitions": 2000,
+      "seed": 12345
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -177,6 +228,11 @@
     "typescript": true
   },
   "power.means": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "power": 0.8
+    },
     "parameters": [
       "delta",
       "sd",
@@ -192,6 +248,11 @@
     "typescript": true
   },
   "power.proportions": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "power": 0.8
+    },
     "parameters": [
       "p_a",
       "p_b",
@@ -207,6 +268,9 @@
     "typescript": true
   },
   "rank.kruskal": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "groups",
       "alpha"
@@ -218,6 +282,10 @@
     "typescript": true
   },
   "rank.mannwhitney": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided"
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -232,6 +300,10 @@
     "typescript": true
   },
   "rank.wilcoxon": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided"
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -246,6 +318,9 @@
     "typescript": true
   },
   "regression.linear": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "x",
       "y",
@@ -259,6 +334,9 @@
     "typescript": true
   },
   "regression.logistic": {
+    "defaults": {
+      "alpha": 0.05
+    },
     "parameters": [
       "x",
       "y",
@@ -272,6 +350,12 @@
     "typescript": true
   },
   "ttest.one": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "mu": 0,
+      "nan_policy": "raise"
+    },
     "parameters": [
       "values",
       "mu",
@@ -286,6 +370,11 @@
     "typescript": true
   },
   "ttest.paired": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "nan_policy": "raise"
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -301,6 +390,11 @@
     "typescript": true
   },
   "ttest.pooled": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "nan_policy": "raise"
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -316,6 +410,11 @@
     "typescript": true
   },
   "ttest.welch": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "nan_policy": "raise"
+    },
     "parameters": [
       "group_a",
       "group_b",
@@ -331,6 +430,10 @@
     "typescript": true
   },
   "ztest.one": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided"
+    },
     "parameters": [
       "k",
       "n",
@@ -347,6 +450,10 @@
     "typescript": true
   },
   "ztest.two": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided"
+    },
     "parameters": [
       "k_a",
       "n_a",

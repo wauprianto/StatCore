@@ -4,6 +4,7 @@ import {
   Activity,
   ArrowRight,
   BarChart3,
+  Search,
   BookOpen,
   Check,
   ChevronRight,
@@ -32,6 +33,7 @@ import {
 import "@fontsource-variable/inter/index.css";
 import type { Method, Params, Result } from "@wauprianto/statcore";
 import {
+  matches,
   initial,
   catalog,
   groups,
@@ -51,7 +53,11 @@ import "./style.css";
 
 type Run = { method: Method; params: Params; form: Form; result: Result };
 type Csv = { headers: string[]; rows: string[][] };
-const repo = "https://github.com/wauprianto/StatCore";
+const docRoot = "/docs/v1/";
+function initialMethod(): Method {
+  const id = location.hash.slice(1);
+  return Object.hasOwn(catalog, id) ? (id as Method) : "ttest.welch";
+}
 const tabs = ["Results", "Details", "Code"] as const;
 const icons = [
   FlaskConical,
@@ -74,42 +80,48 @@ const errorLabels: Form = {
   INVALID_PARAMETERS: "Check the method parameters and target power.",
   INVALID_SHAPE: "Check the number of rows and columns.",
 };
-function download(r: Result, type: "json" | "csv" | "md", params: Params) {
+function download(
+  r: Result,
+  type: "json" | "csv" | "md" | "request",
+  params: Params,
+) {
   const rows = [
     ["field", "value"],
     ...Object.entries(r).map(([k, v]) => [k, JSON.stringify(v)]),
   ];
   const body =
-    type === "md"
-      ? "# StatCore reproducible analysis\n\nMethod: " +
-        r.method +
-        "\n\nSDK: " +
-        r.provenance.sdk +
-        "\n\n## Interpretation\n" +
-        explain(r) +
-        "\n\n## Inputs (check for sensitive data before sharing)\n\n" +
-        "\x60\x60\x60json\n" +
-        JSON.stringify(params, null, 2) +
-        "\n\x60\x60\x60\n\n## Full result and provenance\n\n\x60\x60\x60json\n" +
-        JSON.stringify(r, null, 2) +
-        "\n\x60\x60\x60\n"
-      : type === "json"
-        ? JSON.stringify(r, null, 2)
-        : rows
-            .map((row) =>
-              row
-                .map(
-                  (s) =>
-                    '"' +
-                    (/^[=+@\-\t\r]/.test(s) && !Number.isFinite(Number(s))
-                      ? "'"
-                      : "") +
-                    s.replaceAll('"', '""') +
-                    '"',
-                )
-                .join(","),
-            )
-            .join("\r\n");
+    type === "request"
+      ? JSON.stringify({ method: r.method, params }, null, 2)
+      : type === "md"
+        ? "# StatCore reproducible analysis\n\nMethod: " +
+          r.method +
+          "\n\nSDK: " +
+          r.provenance.sdk +
+          "\n\n## Interpretation\n" +
+          explain(r) +
+          "\n\n## Inputs (check for sensitive data before sharing)\n\n" +
+          "\x60\x60\x60json\n" +
+          JSON.stringify(params, null, 2) +
+          "\n\x60\x60\x60\n\n## Full result and provenance\n\n\x60\x60\x60json\n" +
+          JSON.stringify(r, null, 2) +
+          "\n\x60\x60\x60\n"
+        : type === "json"
+          ? JSON.stringify(r, null, 2)
+          : rows
+              .map((row) =>
+                row
+                  .map(
+                    (s) =>
+                      '"' +
+                      (/^[=+@\-\t\r]/.test(s) && !Number.isFinite(Number(s))
+                        ? "'"
+                        : "") +
+                      s.replaceAll('"', '""') +
+                      '"',
+                  )
+                  .join(","),
+              )
+              .join("\r\n");
   const url = URL.createObjectURL(
     new Blob([body], {
       type:
@@ -122,7 +134,8 @@ function download(r: Result, type: "json" | "csv" | "md", params: Params) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "statcore-" + r.method + "." + type;
+  a.download =
+    "statcore-" + r.method + "." + (type === "request" ? "request.json" : type);
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -161,7 +174,9 @@ function Results({ run }: { run: Run }) {
         ["p-value", r.pValue],
         r.df !== null
           ? ["Degrees of freedom", r.df]
-          : ["Observations", observedN],
+          : m === "rank.wilcoxon"
+            ? ["Nonzero pairs", r.sampleSizes.A?.included ?? observedN]
+            : ["Observations", observedN],
       ]
     : m === "describe"
       ? [
@@ -352,11 +367,7 @@ function Results({ run }: { run: Run }) {
             {r.effectSize && table(r.effectSize)}
             {table(r.options)}
             {table(r.details)}
-            <a
-              href={repo + "/blob/main/docs/methods.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={docRoot + "#" + m} target="_blank" rel="noreferrer">
               Method guide ↗
             </a>
           </>
@@ -394,11 +405,7 @@ function Results({ run }: { run: Run }) {
               This snippet includes the current inputs. Check for sensitive data
               before sharing.
             </p>
-            <a
-              href={repo + "/blob/main/docs/studio.md"}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={docRoot + "#install"} target="_blank" rel="noreferrer">
               Local installation guide ↗
             </a>
           </>
@@ -408,7 +415,7 @@ function Results({ run }: { run: Run }) {
   );
 }
 function App() {
-  const [method, setMethod] = useState<Method>("ttest.welch"),
+  const [method, setMethod] = useState<Method>(initialMethod),
     [form, setForm] = useState(initial(method)),
     [run, setRun] = useState<Run | null>(null),
     [history, setHistory] = useState<Run[]>([]);
@@ -421,6 +428,34 @@ function App() {
     [csv, setCsv] = useState<Csv | null>(null),
     [paste, setPaste] = useState(""),
     [map, setMap] = useState<number[]>([0, 1]);
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const filtered = groups
+    .map(([label, keys]): [string, Method[]] => [
+      label,
+      keys.filter((k) => matches(k, query, label)),
+    ])
+    .filter(([, keys]) => keys.length > 0);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.key !== "/" ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        document.querySelector("dialog[open]") ||
+        (e.target instanceof HTMLElement &&
+          e.target.closest("input, textarea, select, [contenteditable]"))
+      )
+        return;
+      e.preventDefault();
+      setHidden(false);
+      setNav(window.innerWidth <= 1120);
+      requestAnimationFrame(() => search.current?.focus());
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   const task = useRef<Worker | null>(null),
     timer = useRef<number>(0),
     modal = useRef<HTMLDialogElement>(null),
@@ -522,6 +557,14 @@ function App() {
   function choose(m: Method, f = initial(m)) {
     stop();
     setMethod(m);
+    setQuery("");
+    if (location.hash && location.hash !== "#" + m)
+      window.history.replaceState(null, "", location.pathname);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>("main h1")
+        ?.focus({ preventScroll: true }),
+    );
     setForm(f);
     setNav(false);
     setDialog("");
@@ -648,9 +691,35 @@ function App() {
             <X />
           </button>
         </div>
-        <nav>
-          {groups.map(([name, keys], i) => {
-            const Icon = icons[i];
+        <div className="methodSearch">
+          <Search size={16} />
+          <input
+            type="search"
+            aria-label="Search methods"
+            placeholder="Search methods"
+            ref={search}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && filtered.length)
+                choose(filtered[0][1][0]);
+              if (e.key === "Escape" && query) {
+                e.preventDefault();
+                e.stopPropagation();
+                setQuery("");
+              }
+            }}
+          />
+          {!query && <kbd>/</kbd>}
+        </div>
+        <nav aria-label="Statistical methods">
+          {!filtered.length && (
+            <p role="status" className="noMatch">
+              No matching methods. Try a name such as “Welch”.
+            </p>
+          )}
+          {filtered.map(([name, keys]) => {
+            const Icon = icons[groups.findIndex((g) => g[0] === name)];
             return (
               <div key={name}>
                 <h4>
@@ -672,11 +741,7 @@ function App() {
           })}
         </nav>
         <footer>
-          <a
-            href={repo + "/blob/main/docs/methods.md"}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a href={docRoot} target="_blank" rel="noreferrer">
             <BookOpen />
             Documentation
           </a>
@@ -734,7 +799,19 @@ function App() {
         </header>
         <div className="workspace">
           <div className="heading">
-            <h1>{title}</h1>
+            <div className="between intro">
+              <h1 tabIndex={-1}>{title}</h1>
+              <a
+                href={docRoot + "#" + method}
+                target="_blank"
+                rel="noreferrer"
+                className="guide"
+                aria-label="Open method reference"
+              >
+                <BookOpen />
+                <span>Method guide</span>
+              </a>
+            </div>
             <p>{desc}</p>
           </div>
           <div className="workspaceGrid">
@@ -1049,7 +1126,14 @@ function App() {
           ))}
         {dialog === "Recent analyses" && (
           <>
-            <p>Last five runs in this tab. Reload to clear.</p>
+            <p>Last five runs in this tab. Reload to clear all data.</p>
+            {history.length > 0 ? (
+              <button className="btn" onClick={() => setHistory([])}>
+                Clear history
+              </button>
+            ) : (
+              <p>No recent analyses.</p>
+            )}
             {history.map((h, i) => (
               <button
                 className="choice"
@@ -1070,9 +1154,10 @@ function App() {
         {dialog === "Export results" && run && (
           <>
             <p>
-              Check summaries and parameters for sensitive data before sharing.
+              JSON and CSV contain results. The request and Markdown report also
+              include your inputs. Check for sensitive data before sharing.
             </p>
-            {(["json", "csv", "md"] as const).map((t) => (
+            {(["json", "csv", "request", "md"] as const).map((t) => (
               <button
                 key={t}
                 className="choice"
@@ -1082,7 +1167,12 @@ function App() {
                 }}
               >
                 <FileSpreadsheet size={17} />
-                Download {t === "md" ? "Research report" : t.toUpperCase()}
+                Download{" "}
+                {t === "md"
+                  ? "Research report"
+                  : t === "request"
+                    ? "Request JSON"
+                    : t.toUpperCase()}
                 <Download size={16} />
               </button>
             ))}

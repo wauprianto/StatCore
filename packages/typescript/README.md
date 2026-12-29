@@ -1,6 +1,6 @@
-# @wauprianto/statcore · 0.3.0-beta.1
+# @wauprianto/statcore · 1.0.0-rc.1
 
-A local ESM statistical engine with TypeScript declarations and no runtime dependencies. Target Node 24 or a modern ES2022 browser with a bundler. This beta is distributed from the [source repository](https://github.com/wauprianto/StatCore). From its root, run `npm ci`, `npm run sdk` and `npm pack --workspace @wauprianto/statcore`. Install the resulting local tarball in your project.
+A local ESM statistical engine with TypeScript declarations and no runtime dependencies. Target Node 24 or a modern ES2022 browser with a bundler. This release candidate is distributed from the [source repository](https://github.com/wauprianto/StatCore). From its root, run `npm ci`, `npm run sdk` and `npm pack --workspace @wauprianto/statcore`. Install the resulting local tarball in your project.
 
 ```ts
 import { analyze, describe, tTestIndependent } from "@wauprianto/statcore";
@@ -20,4 +20,6 @@ Check `result.status` before using numeric fields. Invalid inputs yield a struct
 [Method matrix, assumptions and validation limits](https://github.com/wauprianto/StatCore/blob/main/docs/studio.md) · MIT
 
 
-V3 advanced methods share the Python result contract. See [method limitations and examples](../../docs/advanced.md). No remote processing or package publication is implied by this preview.
+Advanced methods share the Python result contract. See [method limitations and examples](https://github.com/wauprianto/StatCore/blob/main/docs/advanced.md). No remote processing or package publication is implied by this preview.
+
+Use `AnalysisRequest` to type a method and its exact argument names. Numeric constraints are checked when you call `runRequest`. See the [typed adapter example](https://github.com/wauprianto/StatCore/blob/main/examples/adapter.ts).

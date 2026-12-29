@@ -1,0 +1,56 @@
+name: npm release
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: npm distribution tag
+        type: choice
+        options: [next, latest]
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.STATCORE_NPM_RELEASE_ENABLED == 'true'
+    uses: ./.github/workflows/studio.yml
+  security:
+    needs: verify
+    uses: ./.github/workflows/security.yml
+  publish:
+    needs: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: statcore-typescript
+      - name: Validate checked package, tag and channel
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          [[ "$version" != *-* || "$CHANNEL" == next ]]
+          packages=(*.tgz)
+          [[ "${#packages[@]}" == 1 && "${packages[0]}" == "wauprianto-statcore-$version.tgz" ]]
+          tar -xOf "${packages[0]}" package/package.json | node -e '
+            const p = JSON.parse(require("fs").readFileSync(0, "utf8"))
+            if(p.name !== "@wauprianto/statcore" || "v"+p.version !== process.env.GITHUB_REF_NAME) process.exit(1)'
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: "*.tgz"
+      - name: Publish the verified tarball using trusted publishing
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: npm publish ./*.tgz --access public --provenance --ignore-scripts --tag "$CHANNEL"

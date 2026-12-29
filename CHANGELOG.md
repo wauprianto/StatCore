@@ -1,5 +1,13 @@
 # Changelog
 
+## V4 · 1.0.0-rc.1 · release candidate
+
+- Preserve the V3 JSON schemas and 25 method IDs. Generate typed requests and defaults from the registry.
+- Replay exported requests through Python, TypeScript and the CLI. Add explicit local input adapters.
+- Add searchable method docs, synthetic examples, Studio search, history clearing and request export. Fix the Wilcoxon pair count and normalize missing-parameter errors.
+- Verify package installations, run example checks, produce CycloneDX inventories and gate manual registry jobs.
+- Add governance, community templates, citation metadata and a compatibility policy. No registry or sponsorship activation.
+
 ## V3 · Advanced Statistical Intelligence (0.3.0 beta)
 
 - Added 11 shared methods: two regression models, two ANOVA tests, three rank tests, bootstrap, permutation, Beta–Binomial, and p-value adjustment.

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .core import METHODS, Invalid, analyze, envelope
+from .requests import run_request
 
 
 def read(path):
@@ -51,12 +52,16 @@ def main(argv=None):
     test.add_argument("method", help="welch or one of " + ", ".join(sorted(METHODS)))
     test.add_argument("--input", required=True)
     test.add_argument("--alpha", type=float)
-    for sub in (test, desc):
+    replay = commands.add_parser("run", help="Replay a local {method, params} JSON request")
+    replay.add_argument("--input", required=True)
+    for sub in (test, desc, replay):
         sub.add_argument("--format", choices=["text", "json"], default="json")
         sub.add_argument("--locale", choices=["en", "id"], default="en")
     args = parser.parse_args(argv)
     try:
-        if args.command == "describe":
+        if args.command == "run":
+            result = run_request(json.loads(read(args.input), object_pairs_hook=unique))
+        elif args.command == "describe":
             result = analyze(
                 "describe", values=column(args.csv, args.column), nan_policy=args.nan_policy
             )

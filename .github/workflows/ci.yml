@@ -39,8 +39,29 @@ jobs:
       - run: bandit -qr packages/python/src
       - if: matrix.python == '3.12'
         run: pip-audit --disable-pip --no-deps -r requirements-ci.lock
+  portable:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ./packages/python
+      - run: python examples/adapter.py
+        env:
+          PYTHONUTF8: "1"
+      - run: statcore run --input examples/request.json
+        env:
+          PYTHONUTF8: "1"
   build:
-    needs: test
+    needs: [test, portable]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,7 +74,8 @@ jobs:
       - run: python -m pip install -r requirements-ci.lock
       - run: python -m build packages/python --outdir "$PWD/dist"
       - run: python scripts/smoke.py
-      - run: cd dist && sha256sum * > ../SHA256SUMS
+      - run: python scripts/sbom.py > python.cdx.json
+      - run: cd dist && sha256sum * ../python.cdx.json > ../SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: statcore-dist
@@ -61,3 +83,4 @@ jobs:
           path: |
             dist/*
             SHA256SUMS
+            python.cdx.json

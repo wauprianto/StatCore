@@ -46,4 +46,20 @@ for suffix in ("*.whl", "*.tar.gz"):
         )
         if posterior["status"] != "ok" or abs(posterior["estimate"]["value"] - 1 / 3) > 1e-10:
             raise SystemExit("Installed V3 CLI failed posterior reference test")
+        subprocess.run(
+            [python, str(Path("examples/adapter.py").resolve())], cwd=temp, check=True
+        )
+        replay = json.loads(
+            subprocess.check_output(
+                [
+                    str(bindir / "statcore"),
+                    "run",
+                    "--input",
+                    str(Path("examples/request.json").resolve()),
+                ],
+                cwd=temp,
+            )
+        )
+        if replay != result:
+            raise SystemExit("Replay changed the reference analysis")
         print("verified", artifact)

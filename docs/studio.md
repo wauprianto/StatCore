@@ -1,4 +1,4 @@
-# StatCore Studio and TypeScript beta
+# StatCore Studio and TypeScript · API v1
 
 Studio is a static React application. The TypeScript engine runs inside a dedicated Web Worker. No Python server, database, API key or external font service is required.
 
@@ -13,13 +13,16 @@ npm run dev
 
 Open the local address printed by Vite. For the production bundle, run `npm run build` and serve `apps/playground/dist` over HTTP. Use the headers in [vercel.json](../vercel.json) on a static host. The development server uses a local connection for hot reload.
 
+Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for 25 method guides. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
+
 ## First analysis
 
 1. Start with Welch's t-test. The synthetic two-sided example reports p ≈ 0.03377 and an estimated mean difference of 6.4. Open Details to check hypotheses, assumptions and sample counts.
 2. Select Import CSV and paste the example below. Preview and verify the column order. For paired tests, each row must represent the same unit in both groups.
 3. Choose significance level and direction before interpreting the results. Click Run analysis. Reset restores the synthetic example.
 4. Code provides Python and TypeScript snippets including the selected data. Review sensitive fields before copying or sharing. Studio never executes the snippets.
-5. Export saves the current result as JSON or a two-column field/value CSV. Nested fields are JSON. Spreadsheet formula prefixes on non-numeric values are guarded with an apostrophe. Prefer JSON for programmatic use.
+5. Select **Download Request JSON** for an input file compatible with `statcore run --input FILE`. Requests and Markdown reports can contain all observations.
+6. Export saves the current result as JSON or a two-column field/value CSV. Nested fields are JSON. Spreadsheet formula prefixes on non-numeric values are guarded with an apostrophe. Prefer JSON for programmatic use.
 
 ```csv
 A,B

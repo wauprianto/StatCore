@@ -1,0 +1,27 @@
+name: Numerical discrepancy
+description: Report an unexpected result or a difference between runtimes.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Report security issues privately.
+  - type: textarea
+    id: request
+    attributes:
+      label: Minimal synthetic request
+      description: Include method and parameters, seed, alternative and missing value policy where applicable.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Expected and observed results
+      description: Include a reference, precision, assumptions and observed warnings.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: SDK, runtime and backend versions
+    validations:
+      required: true
