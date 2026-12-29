@@ -1,0 +1,206 @@
+{
+  "chisquare": {
+    "parameters": [
+      "table",
+      "alpha"
+    ],
+    "python": "statcore_labs.hypothesis.chi_square",
+    "required": [
+      "table"
+    ],
+    "typescript": false
+  },
+  "ci.mean": {
+    "parameters": [
+      "values",
+      "alpha",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.intervals.mean",
+    "required": [
+      "values"
+    ],
+    "typescript": false
+  },
+  "ci.wilson": {
+    "parameters": [
+      "k",
+      "n",
+      "alpha"
+    ],
+    "python": "statcore_labs.intervals.wilson",
+    "required": [
+      "k",
+      "n"
+    ],
+    "typescript": false
+  },
+  "describe": {
+    "parameters": [
+      "values",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.descriptive.describe",
+    "required": [
+      "values"
+    ],
+    "typescript": false
+  },
+  "distribution": {
+    "parameters": [
+      "family",
+      "operation",
+      "x",
+      "df",
+      "n",
+      "p",
+      "loc",
+      "scale"
+    ],
+    "python": "statcore_labs.distributions.evaluate",
+    "required": [
+      "family",
+      "operation",
+      "x"
+    ],
+    "typescript": false
+  },
+  "pearson": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.hypothesis.pearson",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": false
+  },
+  "power.means": {
+    "parameters": [
+      "delta",
+      "sd",
+      "power",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.power.means",
+    "required": [
+      "delta",
+      "sd"
+    ],
+    "typescript": false
+  },
+  "power.proportions": {
+    "parameters": [
+      "p_a",
+      "p_b",
+      "power",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.power.proportions",
+    "required": [
+      "p_a",
+      "p_b"
+    ],
+    "typescript": false
+  },
+  "ttest.one": {
+    "parameters": [
+      "values",
+      "mu",
+      "alpha",
+      "alternative",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.hypothesis.ttest_one",
+    "required": [
+      "values"
+    ],
+    "typescript": false
+  },
+  "ttest.paired": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.hypothesis.ttest_paired",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": false
+  },
+  "ttest.pooled": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.hypothesis.pooled",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": false
+  },
+  "ttest.welch": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.hypothesis.welch",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": false
+  },
+  "ztest.one": {
+    "parameters": [
+      "k",
+      "n",
+      "p0",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.hypothesis.ztest_one",
+    "required": [
+      "k",
+      "n",
+      "p0"
+    ],
+    "typescript": false
+  },
+  "ztest.two": {
+    "parameters": [
+      "k_a",
+      "n_a",
+      "k_b",
+      "n_b",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.hypothesis.ztest_two",
+    "required": [
+      "k_a",
+      "n_a",
+      "k_b",
+      "n_b"
+    ],
+    "typescript": false
+  }
+}

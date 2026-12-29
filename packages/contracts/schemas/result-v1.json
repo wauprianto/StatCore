@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "else": {
+    "properties": {
+      "error": {
+        "type": "object"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "ok"
+      }
+    }
+  },
+  "properties": {
+    "alpha": {
+      "anyOf": [
+        {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assumptions": {
+      "additionalProperties": {
+        "enum": [
+          "supported",
+          "violated",
+          "unknown",
+          "not_applicable"
+        ]
+      },
+      "type": "object"
+    },
+    "confidenceInterval": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bound": {
+              "enum": [
+                "upper",
+                "lower",
+                "both"
+              ]
+            },
+            "estimand": {
+              "type": "string"
+            },
+            "high": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "level": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "low": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "method": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "estimand",
+            "low",
+            "high",
+            "level",
+            "method",
+            "bound"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "decision": {
+      "enum": [
+        "reject",
+        "fail_to_reject",
+        "not_applicable"
+      ]
+    },
+    "details": {
+      "type": "object"
+    },
+    "df": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effectSize": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "name",
+            "value",
+            "definition"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "DEGENERATE_VARIANCE",
+                "DUPLICATE_FIELD",
+                "INPUT_ERROR",
+                "INSUFFICIENT_SAMPLE",
+                "INVALID_ALPHA",
+                "INVALID_ALTERNATIVE",
+                "INVALID_COLUMN",
+                "INVALID_COUNTS",
+                "INVALID_DIRECTION",
+                "INVALID_INPUT_OR_RANGE",
+                "INVALID_OPERATION",
+                "INVALID_PARAMETERS",
+                "INVALID_POLICY",
+                "INVALID_PROBABILITY",
+                "INVALID_SHAPE",
+                "LENGTH_MISMATCH",
+                "NEAR_CONSTANT",
+                "NONFINITE_VALUE",
+                "RESOURCE_LIMIT",
+                "UNSUPPORTED_METHOD"
+              ]
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "estimate": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "estimand": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "estimand",
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hypothesis": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "H0": {
+              "type": "string"
+            },
+            "H1": {
+              "type": "string"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            }
+          },
+          "required": [
+            "H0",
+            "H1",
+            "alternative"
+          ],
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "method": {
+      "type": "string"
+    },
+    "options": {
+      "type": "object"
+    },
+    "pValue": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "numpy": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "scipy": {
+          "type": "string"
+        },
+        "sdk": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sdk",
+        "numpy",
+        "scipy",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "sampleSizes": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "included": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "omitted": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "original": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "original",
+          "included",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "statistic": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "invalid",
+        "unsupported"
+      ]
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "method",
+    "status",
+    "statistic",
+    "df",
+    "pValue",
+    "alpha",
+    "decision",
+    "hypothesis",
+    "estimate",
+    "confidenceInterval",
+    "effectSize",
+    "sampleSizes",
+    "assumptions",
+    "warnings",
+    "details",
+    "options",
+    "error",
+    "provenance"
+  ],
+  "then": {
+    "properties": {
+      "error": {
+        "type": "null"
+      },
+      "method": {
+        "enum": [
+          "chisquare",
+          "ci.mean",
+          "ci.wilson",
+          "describe",
+          "distribution",
+          "pearson",
+          "power.means",
+          "power.proportions",
+          "ttest.one",
+          "ttest.paired",
+          "ttest.pooled",
+          "ttest.welch",
+          "ztest.one",
+          "ztest.two"
+        ]
+      }
+    }
+  },
+  "type": "object"
+}

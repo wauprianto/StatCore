@@ -1,1 +1,38 @@
 # StatCore
+
+**Statistical inference in Python with explicit assumptions, confidence intervals and reproducible JSON.** V1 preview · 0.1.0a1 · MIT
+
+StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
+
+## Try the preview
+
+From a checkout of this repository, use Python 3.11+ in a virtual environment. The distribution name is provisional. Install from the local directory.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install ./packages/python
+statcore describe --csv examples/sample.csv --column value --format json
+statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
+```
+
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+
+```python
+from statcore_labs import hypothesis
+
+result = hypothesis.ttest_independent([81, 85, 90, 87, 92], [76, 79, 83, 80, 85])
+print(result.summary("id"))
+print(result.to_json())
+```
+
+The synthetic groups differ by 6.4 units (A minus B). Welch's two-sided p-value is approximately 0.03377 with a 95% CI from 0.636 to 12.164. Interpretation depends on the study design. The sample alone cannot establish independence or causation.
+
+## Explore
+
+- [Method guide and assumptions](docs/methods.md) · [Tutorial Bahasa Indonesia](docs/tutorial-id.md)
+- [Input contract](packages/contracts/schemas/input-v1.json) · [Result contract](packages/contracts/schemas/result-v1.json) · [Python method registry](packages/contracts/methods.json)
+- [Validation and releases](docs/validation.md) · [Reference cases](tests/fixtures/reference.json)
+- [Development](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+V1 includes 14 method identifiers. The TypeScript SDK and browser playground are planned for V2, advanced models for V3 and stable cross-runtime APIs for V4. The preview API may change. There is no automatic publication to a registry.

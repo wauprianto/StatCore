@@ -1,0 +1,4 @@
+StatCore original code is offered under the MIT license in LICENSE.
+The Python runtime imports NumPy and SciPy. They are installed separately
+and retain their respective licenses and notices. No third-party numerical
+library source is bundled in the StatCore distributions.

@@ -1,0 +1,10 @@
+pytest==9.2.0
+pytest-cov==7.1.0
+hypothesis==6.179.0
+ruff==0.17.8
+mypy==2.5.0
+build==1.6.1
+jsonschema==4.26.0
+bandit==1.9.4
+pip-audit==2.10.1
+mpmath==1.3.0

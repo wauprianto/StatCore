@@ -1,0 +1,15 @@
+# Membandingkan dua kelompok dengan Welch
+
+Gunakan data sintetis pada contoh. Dari direktori utama, jalankan perintah berikut setelah instalasi.
+
+    statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
+
+Kelompok A dan B masing-masing memiliki lima observasi. Pertanyaan penelitiannya adalah apakah rata-rata kedua populasi berbeda. H0 menyatakan μA = μB dan H1 menyatakan μA ≠ μB. Tentukan α sebelum melihat data.
+
+Rata-rata A sebesar 87 dan B sebesar 80,6. Estimasi selisih A − B adalah 6,4. Galat baku sekitar 2,482 menghasilkan t sekitar 2,579 dengan derajat bebas 7,688. Nilai p sebesar 0,03377 lebih kecil dari 0,05 sehingga H0 ditolak. Interval kepercayaan 95% untuk selisih rata-rata sekitar [0,636, 12,164].
+
+Hasil ini bergantung pada asumsi sampel independen dan bentuk distribusi yang memadai untuk sampel kecil. Rentang interval masih lebar. Periksa desain studi dan makna praktis 6,4 satuan sebelum menyimpulkan manfaat. Jika observasi berasal dari orang yang sama pada dua waktu, gunakan ttest.paired dan pertahankan urutan pasangan.
+
+Untuk membaca CSV dengan kolom value, jalankan perintah berikut. Kolom kosong hanya dihapus bila opsi omit dipilih secara eksplisit.
+
+    statcore describe --csv examples/sample.csv --column value --nan-policy omit --format json

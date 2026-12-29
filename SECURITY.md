@@ -1,0 +1,7 @@
+# Security policy
+
+The current Python preview accepts local files and arrays. The CLI reads up to 5,000,000 bytes and 100,000 CSV data rows, rejects duplicate JSON keys and ambiguous selected CSV headers, and treats cells as numbers. It never evaluates expressions. Use regular files from trusted sources. The library does not sandbox Python callers. Sensitive statistics, selected scalar inputs, contingency expectations and sample sizes can appear in output. Review exports before sharing. Avoid putting sensitive values in shell arguments.
+
+Report potential vulnerabilities through the repository's private security reporting option if enabled. If unavailable, open a minimal issue asking for a confidential channel without sample data, credentials or exploit details. Use synthetic data for numerical discrepancies.
+
+CI uses read-only access to source. Release permissions are confined to the manual publication job. Review third-party pins and registry settings before any release. Security findings require investigation before distribution. Static and dependency checks have limited scope.

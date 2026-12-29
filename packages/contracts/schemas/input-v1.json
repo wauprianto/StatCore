@@ -1,0 +1,766 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "chisquare"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "table": {
+              "items": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "table"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ci.mean"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            },
+            "values": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ci.wilson"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "k": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "n": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "k",
+            "n"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "describe"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            },
+            "values": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "distribution"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "df": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "family": {
+              "enum": [
+                "normal",
+                "t",
+                "chi2",
+                "binomial"
+              ]
+            },
+            "loc": {
+              "type": "number"
+            },
+            "n": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "operation": {
+              "enum": [
+                "cdf",
+                "pdf",
+                "pmf",
+                "sf",
+                "logsf",
+                "ppf"
+              ]
+            },
+            "p": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "scale": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "x": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "family",
+            "operation",
+            "x"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "pearson"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "power.means"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "delta": {
+              "type": "number"
+            },
+            "power": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0.5,
+              "type": "number"
+            },
+            "sd": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "delta",
+            "sd"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "power.proportions"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "p_a": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "p_b": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "power": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0.5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "p_a",
+            "p_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ttest.one"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "mu": {
+              "type": "number"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            },
+            "values": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ttest.paired"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ttest.pooled"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ttest.welch"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ztest.one"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "k": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "n": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "p0": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "k",
+            "n",
+            "p0"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ztest.two"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "k_a": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "k_b": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "n_a": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "n_b": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "k_a",
+            "n_a",
+            "k_b",
+            "n_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    }
+  ]
+}
