@@ -5,9 +5,11 @@ V4 is the milestone for the first 1.0 release candidate. Python spells the versi
 | Consumer | Target | Verification |
 | --- | --- | --- |
 | Python SDK and CLI | CPython 3.11–3.14 | Linux tests, pinned 3.12 reference environment and clean wheel/sdist installs |
-| macOS 15 and Windows | CPython 3.12 | CLI replay and adapter smoke test |
+| macOS 15 (Intel) and Windows | CPython 3.12 | CLI replay and adapter smoke test |
 | TypeScript SDK | Node 24, ESM, TypeScript 5.9 | Declarations, clean archive and example consumer |
 | Studio and docs | Modern browser with modules, workers and structured data | Chromium at five viewport widths. Safari, Firefox and assistive technologies still need separate checks |
+
+For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
 
 ## Moving from 0.3
 

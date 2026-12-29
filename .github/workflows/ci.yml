@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      apple_silicon:
+        description: Run the macOS smoke test on Apple Silicon instead of Intel
+        type: boolean
+        default: false
   workflow_call:
 permissions:
   contents: read
@@ -45,7 +50,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15]
+        os:
+          - windows-latest
+          - ${{ inputs.apple_silicon && 'macos-15' || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
