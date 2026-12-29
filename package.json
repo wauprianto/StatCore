@@ -1,0 +1,26 @@
+{
+  "name": "statcore-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/typescript",
+    "apps/playground"
+  ],
+  "scripts": {
+    "build": "npm run sdk && tsc --noEmit -p apps/playground && vite build apps/playground",
+    "sdk": "tsc -p packages/typescript",
+    "dev": "npm run sdk && vite apps/playground",
+    "test": "npm run sdk && node --test tests/js/*.test.mjs",
+    "parity": "python scripts/parity.py",
+    "e2e": "python tests/e2e.py",
+    "smoke": "npm run sdk && node scripts/smoke-js.mjs"
+  },
+  "devDependencies": {
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "ajv": "8.21.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

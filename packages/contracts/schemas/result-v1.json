@@ -266,28 +266,52 @@
       ]
     },
     "provenance": {
-      "additionalProperties": false,
-      "properties": {
-        "numpy": {
-          "type": "string"
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "numpy": {
+              "type": "string"
+            },
+            "reference": {
+              "type": "string"
+            },
+            "scipy": {
+              "type": "string"
+            },
+            "sdk": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdk",
+            "numpy",
+            "scipy",
+            "reference"
+          ],
+          "type": "object"
         },
-        "reference": {
-          "type": "string"
-        },
-        "scipy": {
-          "type": "string"
-        },
-        "sdk": {
-          "type": "string"
+        {
+          "additionalProperties": false,
+          "properties": {
+            "reference": {
+              "type": "string"
+            },
+            "runtime": {
+              "const": "typescript"
+            },
+            "sdk": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdk",
+            "runtime",
+            "reference"
+          ],
+          "type": "object"
         }
-      },
-      "required": [
-        "sdk",
-        "numpy",
-        "scipy",
-        "reference"
-      ],
-      "type": "object"
+      ]
     },
     "sampleSizes": {
       "additionalProperties": {

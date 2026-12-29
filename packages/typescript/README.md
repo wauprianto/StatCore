@@ -1,0 +1,20 @@
+# @wauprianto/statcore · 0.2.0-beta.1
+
+A local ESM statistical engine with TypeScript declarations and no runtime dependencies. Target Node 24 or a modern ES2022 browser with a bundler. This beta is distributed from the [source repository](https://github.com/wauprianto/StatCore). From its root, run `npm ci`, `npm run sdk` and `npm pack --workspace @wauprianto/statcore`. Install the resulting local tarball in your project.
+
+```ts
+import { analyze, describe, tTestIndependent } from "@wauprianto/statcore";
+
+const result = tTestIndependent({
+  groupA: [81, 85, 90, 87, 92],
+  groupB: [76, 79, 83, 80, 85],
+});
+console.log(result.pValue); // about 0.03377
+console.log(describe([1, null, 3], "omit").details.mean); // 2
+const tail = analyze("distribution", { family: "normal", operation: "sf", x: 2 });
+console.log(tail.estimate?.value);
+```
+
+Check `result.status` before using numeric fields. Invalid inputs yield a structured error. Use `methods` for supported IDs. The generic API accepts snake_case parameters. Independent samples use Welch by default. Set `equalVar: true` for the pooled model only when justified.
+
+[Method matrix, assumptions and validation limits](https://github.com/wauprianto/StatCore/blob/main/docs/studio.md) · MIT

@@ -1,0 +1,68 @@
+# StatCore Studio and TypeScript beta
+
+Studio is a static React application. The TypeScript engine runs inside a dedicated Web Worker. No Python server, database, API key or external font service is required.
+
+## Run locally
+
+Use Node 24 and npm 11 from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite. For the production bundle, run `npm run build` and serve `apps/playground/dist` over HTTP. Use the headers in [vercel.json](../vercel.json) on a static host. The development server uses a local connection for hot reload.
+
+## First analysis
+
+1. Start with Welch's t-test. The synthetic two-sided example reports p ≈ 0.03377 and an estimated mean difference of 6.4. Open Details to check hypotheses, assumptions and sample counts.
+2. Select Import CSV and paste the example below. Preview and verify the column order. For paired tests, each row must represent the same unit in both groups.
+3. Choose significance level and direction before interpreting the results. Click Run analysis. Reset restores the synthetic example.
+4. Code provides Python and TypeScript snippets including the selected data. Review sensitive fields before copying or sharing. Studio never executes the snippets.
+5. Export saves the current result as JSON or a two-column field/value CSV. Nested fields are JSON. Spreadsheet formula prefixes on non-numeric values are guarded with an apostrophe. Prefer JSON for programmatic use.
+
+```csv
+A,B
+81,76
+85,79
+90,83
+87,80
+92,85
+```
+
+**Panduan singkat.** Pilih metode sesuai desain studi. Impor CSV dengan judul kolom unik, lalu periksa urutan A dan B. Untuk data berpasangan, satu baris harus merujuk pada subjek yang sama. Aktifkan *Omit missing values* hanya jika penghapusan data kosong dapat dibenarkan. Periksa jumlah observasi yang terpakai di *Details*. Lihat [contoh interpretasi](tutorial-id.md).
+
+## Supported surface
+
+| Method IDs | Scope in the SDK and Studio |
+| --- | --- |
+| describe | Mean, quantiles, sample dispersion, shape and missing counts |
+| ttest.one, ttest.paired, ttest.welch, ttest.pooled | Mean tests, intervals and standardized differences |
+| ztest.one, ztest.two | One or two proportions |
+| ci.mean, ci.wilson | Student t mean interval and Wilson proportion interval |
+| chisquare, pearson | Contingency counts and paired linear association |
+| power.means, power.proportions | Equal-arm planning by normal approximation |
+| distribution | Normal and t support cdf, sf, pdf and ppf. Chi-square supports cdf and sf. |
+
+See the [registry](../packages/contracts/methods.json), [SDK example](../packages/typescript/README.md) and [assumptions](methods.md). For normal location and scale use the SDK. Studio plots standard normal and Student t curves with numeric alternatives. Binomial, log survival and additional distribution operations remain Python-only. The shared input schema also describes Python options. Consult the registry before dispatching to TypeScript.
+
+## Data and limits
+
+- Upload or paste header-based UTF-8 CSV for sample methods. Use decimal points. Blank cells, NA, NaN and null are missing. Entirely blank lines are skipped. Missing values are rejected by default. Omission removes pairs jointly for paired methods and samples separately for independent tests.
+- CSV limits are 5,000,000 bytes, 100,000 data rows, 100 columns and 1,000,000 cells including headers. Each worker has a 10-second budget. Cancel stops the current computation. SDK arrays are limited to one million observations per vector. Use safe integer counts and finite numbers.
+- The last five analyses live in tab memory. Reload to clear them. Exports and clipboard copies remain on your device. The host receives ordinary requests for the page and its assets. Documentation links open GitHub on request. No analytics or URL-based dataset import is configured.
+- The SDK uses double precision, gamma and beta series or continued fractions, and quantile bisection. Distribution df must be positive and at most one million. Extreme scales or tails may underflow or exceed numerical limits. Review warnings. A displayed zero need not imply an impossible event. For sensitive decisions, check the method and compare with the Python reference.
+
+## Reproduce verification
+
+```sh
+npm test
+npm run build
+npm run smoke
+python -m pip install ./packages/python jsonschema==4.26.0 playwright==1.62.0
+npm run parity
+python -m playwright install chromium
+npm run e2e
+```
+
+Smoke tests install an npm tarball offline into an empty directory, compile a strict consumer and run it. Parity tests compare schema-validated results except runtime provenance. Chromium exercises the built site at widths 375, 768, 860, 1121 and 1440 and blocks requests outside its static file list. This checks the tested flows in Chromium. Other browsers, screen readers and physical devices need separate verification.

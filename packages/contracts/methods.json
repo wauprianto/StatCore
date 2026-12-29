@@ -8,7 +8,7 @@
     "required": [
       "table"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ci.mean": {
     "parameters": [
@@ -20,7 +20,7 @@
     "required": [
       "values"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ci.wilson": {
     "parameters": [
@@ -33,7 +33,7 @@
       "k",
       "n"
     ],
-    "typescript": false
+    "typescript": true
   },
   "describe": {
     "parameters": [
@@ -44,7 +44,7 @@
     "required": [
       "values"
     ],
-    "typescript": false
+    "typescript": true
   },
   "distribution": {
     "parameters": [
@@ -63,7 +63,25 @@
       "operation",
       "x"
     ],
-    "typescript": false
+    "typescript": true,
+    "typescriptOperations": {
+      "chi2": [
+        "cdf",
+        "sf"
+      ],
+      "normal": [
+        "cdf",
+        "sf",
+        "pdf",
+        "ppf"
+      ],
+      "t": [
+        "cdf",
+        "sf",
+        "pdf",
+        "ppf"
+      ]
+    }
   },
   "pearson": {
     "parameters": [
@@ -78,7 +96,7 @@
       "group_a",
       "group_b"
     ],
-    "typescript": false
+    "typescript": true
   },
   "power.means": {
     "parameters": [
@@ -93,7 +111,7 @@
       "delta",
       "sd"
     ],
-    "typescript": false
+    "typescript": true
   },
   "power.proportions": {
     "parameters": [
@@ -108,7 +126,7 @@
       "p_a",
       "p_b"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ttest.one": {
     "parameters": [
@@ -122,7 +140,7 @@
     "required": [
       "values"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ttest.paired": {
     "parameters": [
@@ -137,7 +155,7 @@
       "group_a",
       "group_b"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ttest.pooled": {
     "parameters": [
@@ -152,7 +170,7 @@
       "group_a",
       "group_b"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ttest.welch": {
     "parameters": [
@@ -167,7 +185,7 @@
       "group_a",
       "group_b"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ztest.one": {
     "parameters": [
@@ -183,7 +201,7 @@
       "n",
       "p0"
     ],
-    "typescript": false
+    "typescript": true
   },
   "ztest.two": {
     "parameters": [
@@ -201,6 +219,6 @@
       "k_b",
       "n_b"
     ],
-    "typescript": false
+    "typescript": true
   }
 }
