@@ -74,10 +74,16 @@ for name, func in sorted(METHODS.items()):
     ]
     registry[name] = dict(
         python=func.__module__ + "." + func.__name__,
-        typescript=False,
+        typescript=True,
         required=body["required"],
         parameters=list(params),
     )
+    if name == "distribution":
+        registry[name]["typescriptOperations"] = {
+            "normal": ["cdf", "sf", "pdf", "ppf"],
+            "t": ["cdf", "sf", "pdf", "ppf"],
+            "chi2": ["cdf", "sf"],
+        }
     variants.append(obj(method={"const": name}, params=body))
 save("methods.json", registry)
 save("schemas/input-v1.json", {"$schema": schema, "oneOf": variants})
@@ -137,7 +143,12 @@ result = obj(
     details={"type": "object"},
     options={"type": "object"},
     error=opt(obj(code=enum(*sorted(codes)), message=string)),
-    provenance=obj(sdk=string, numpy=string, scipy=string, reference=string),
+    provenance={
+        "oneOf": [
+            obj(sdk=string, numpy=string, scipy=string, reference=string),
+            obj(sdk=string, runtime={"const": "typescript"}, reference=string),
+        ]
+    },
 )
 result["$schema"] = schema
 result["if"] = {"properties": {"status": {"const": "ok"}}}

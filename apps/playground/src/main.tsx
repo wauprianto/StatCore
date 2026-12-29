@@ -1,0 +1,915 @@
+import React, { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Activity,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Check,
+  ChevronRight,
+  Code2,
+  Copy,
+  Download,
+  FileSpreadsheet,
+  FlaskConical,
+  History,
+  Info,
+  Menu,
+  Moon,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Sun,
+  Upload,
+  X,
+  ChartSpline,
+  Calculator,
+  ChevronDown,
+  PanelLeft,
+  Clock3,
+  Table2,
+} from "lucide-react";
+import "@fontsource-variable/inter/index.css";
+import type { Method, Params, Result } from "@wauprianto/statcore";
+import {
+  initial,
+  catalog,
+  groups,
+  labels,
+  parameters,
+  arrayKeys,
+  fmt,
+  explain,
+  snippets,
+  type Form,
+} from "./catalog";
+import { Chart } from "./Chart";
+import "./style.css";
+
+type Run = { method: Method; params: Params; form: Form; result: Result };
+type Csv = { headers: string[]; rows: string[][] };
+const repo = "https://github.com/wauprianto/StatCore";
+const tabs = ["Results", "Details", "Code"] as const;
+const icons = [FlaskConical, BarChart3, Calculator];
+const errorLabels: Form = {
+  INVALID_INPUT_OR_RANGE: "Check the input values and supported numeric range.",
+  NONFINITE_VALUE:
+    "Some values are missing or non-finite. Check your data or select Omit.",
+  INSUFFICIENT_SAMPLE: "Add more valid observations.",
+  DEGENERATE_VARIANCE: "The sample has no usable variation.",
+  LENGTH_MISMATCH: "Paired groups must have equal length.",
+  INVALID_COUNTS: "Use integer counts. Successes cannot exceed trials.",
+  INVALID_DIRECTION: "Use a nonzero effect consistent with your alternative.",
+  INVALID_PROBABILITY: "Enter a probability strictly between 0 and 1.",
+  INVALID_PARAMETERS: "Check the method parameters and target power.",
+  INVALID_SHAPE: "Check the number of rows and columns.",
+};
+function download(r: Result, type: "json" | "csv") {
+  const rows = [
+    ["field", "value"],
+    ...Object.entries(r).map(([k, v]) => [k, JSON.stringify(v)]),
+  ];
+  const body =
+    type === "json"
+      ? JSON.stringify(r, null, 2)
+      : rows
+          .map((row) =>
+            row
+              .map(
+                (s) =>
+                  '"' +
+                  (/^[=+@\-\t\r]/.test(s) && !Number.isFinite(Number(s))
+                    ? "'"
+                    : "") +
+                  s.replaceAll('"', '""') +
+                  '"',
+              )
+              .join(","),
+          )
+          .join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob([body], {
+      type: type === "csv" ? "text/csv" : "application/json",
+    }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "statcore-" + r.method + "." + type;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function Results({ run }: { run: Run }) {
+  const { result: r, method: m, params } = run;
+  const [tab, setTab] = useState<(typeof tabs)[number]>("Results"),
+    [lang, setLang] = useState<"Python" | "TypeScript">("Python"),
+    [copy, setCopy] = useState("");
+  const code = snippets(m, params)[lang];
+  const ci = r.confidenceInterval;
+  const metrics = r.hypothesis
+    ? [
+        [
+          m === "pearson"
+            ? "Pearson r"
+            : m === "chisquare"
+              ? "χ² statistic"
+              : m.startsWith("z")
+                ? "z-statistic"
+                : "t-statistic",
+          r.statistic,
+        ],
+        ["p-value", r.pValue],
+        r.df !== null
+          ? ["Degrees of freedom", r.df]
+          : ["Sample size", r.sampleSizes.A.included],
+      ]
+    : m === "describe"
+      ? [
+          ["Mean", r.details.mean],
+          ["Median", r.details.median],
+          ["Sample SD", r.details.sampleSd],
+        ]
+      : ci
+        ? [
+            ["Estimate", r.estimate?.value],
+            ["Lower", ci.low],
+            ["Upper", ci.high],
+          ]
+        : m === "distribution"
+          ? [
+              [String(params.operation).toUpperCase(), r.estimate?.value],
+              ["Input", params.x],
+            ]
+          : [
+              ["Per group", r.estimate?.value],
+              ["Total required", r.details.total],
+            ];
+  const table = (data: Params) => (
+    <dl>
+      {Object.entries(data).map(([k, v]) => (
+        <div key={k}>
+          <dt>{k.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt>
+          <dd>
+            {typeof v === "object" && v !== null ? JSON.stringify(v) : fmt(v)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+  return (
+    <section className="panel results">
+      <div className="tabs">
+        {tabs.map((t, i) => {
+          const Icon = [Activity, Table2, Code2][i];
+          return (
+            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+              <Icon size={16} />
+              {t}
+            </button>
+          );
+        })}
+      </div>
+      <div className="content" aria-live="polite">
+        {tab === "Results" ? (
+          <>
+            <div className="metrics">
+              {metrics.map(([label, val]) => (
+                <div key={String(label)}>
+                  <small>{String(label)}</small>
+                  <b>{fmt(val)}</b>
+                </div>
+              ))}
+            </div>
+            <Chart r={r} />
+            {ci && (
+              <div className="between interval">
+                <span>{fmt(ci.level * 100)}% confidence interval</span>
+                <b>
+                  [{ci.low === null ? "−∞" : fmt(ci.low)},{" "}
+                  {ci.high === null ? "+∞" : fmt(ci.high)}]
+                </b>
+              </div>
+            )}
+            {r.effectSize && (
+              <div className="between interval">
+                <span>{r.effectSize.name}</span>
+                <b>{fmt(r.effectSize.value)}</b>
+              </div>
+            )}
+            {m === "describe" && table(r.details)}
+            <div className="insight">
+              <div>
+                <Info size={17} />
+                <strong>Interpretation</strong>
+              </div>
+              <p>{explain(r)}</p>
+              {r.warnings.map((w) => (
+                <small key={w}>{w.replaceAll("_", " ")}</small>
+              ))}
+            </div>
+          </>
+        ) : tab === "Details" ? (
+          <>
+            {r.hypothesis && (
+              <>
+                <h3>Hypotheses</h3>
+                {table(r.hypothesis)}
+              </>
+            )}
+            <h3>Assumptions</h3>
+            {Object.keys(r.assumptions).length ? (
+              table(r.assumptions)
+            ) : (
+              <p>See method definition.</p>
+            )}
+            <p>
+              Unknown assumptions need to be checked against your study design.
+            </p>
+            {Object.keys(r.sampleSizes).length > 0 && (
+              <>
+                <h3>Sample sizes</h3>
+                {table(r.sampleSizes)}
+              </>
+            )}
+            {r.estimate && table(r.estimate)}
+            {r.effectSize && table(r.effectSize)}
+            {table(r.options)}
+            {table(r.details)}
+            <a
+              href={repo + "/blob/main/docs/methods.md"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Method guide ↗
+            </a>
+          </>
+        ) : (
+          <>
+            <div className="between">
+              <select
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => {
+                  setLang(e.target.value as typeof lang);
+                  setCopy("");
+                }}
+              >
+                <option>Python</option>
+                <option>TypeScript</option>
+              </select>
+              <button
+                className="btn"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(code);
+                    setCopy("Copied");
+                  } catch {
+                    setCopy("Select text below");
+                  }
+                }}
+              >
+                <Copy size={15} />
+                {copy || "Copy code"}
+              </button>
+            </div>
+            <pre>{code}</pre>
+            <p>
+              This snippet includes the current inputs. Check for sensitive data
+              before sharing.
+            </p>
+            <a
+              href={repo + "/blob/main/docs/studio.md"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Local installation guide ↗
+            </a>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+function App() {
+  const [method, setMethod] = useState<Method>("ttest.welch"),
+    [form, setForm] = useState(initial(method)),
+    [run, setRun] = useState<Run | null>(null),
+    [history, setHistory] = useState<Run[]>([]);
+  const [light, setLight] = useState(false),
+    [nav, setNav] = useState(false),
+    [hidden, setHidden] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [dialog, setDialog] = useState(""),
+    [csv, setCsv] = useState<Csv | null>(null),
+    [paste, setPaste] = useState(""),
+    [map, setMap] = useState<number[]>([0, 1]);
+  const task = useRef<Worker | null>(null),
+    timer = useRef<number>(0),
+    modal = useRef<HTMLDialogElement>(null),
+    output = useRef<HTMLDivElement>(null);
+  const [title, desc, defaults] = catalog[method];
+  const columns = Object.keys(defaults).filter((k) => arrayKeys.includes(k));
+  const dirty =
+    !run ||
+    run.method !== method ||
+    JSON.stringify(form) !== JSON.stringify(run.form);
+  function stop() {
+    task.current?.terminate();
+    task.current = null;
+    clearTimeout(timer.current);
+    setBusy(false);
+  }
+  function work(
+    payload: object,
+    success: (data: { csv: Csv; result: Result }) => void,
+  ) {
+    stop();
+    setError("");
+    setBusy(true);
+    const worker = (task.current = new Worker(
+      new URL("./worker.ts", import.meta.url),
+      { type: "module" },
+    ));
+    worker.onmessage = ({ data }) => {
+      if (task.current !== worker) return;
+      stop();
+      if (data.message) setError(data.message);
+      else success(data);
+    };
+    worker.onerror = () => {
+      if (task.current !== worker) return;
+      stop();
+      setError("Calculation failed. Reload and try again.");
+    };
+    timer.current = window.setTimeout(() => {
+      stop();
+      setError("Time limit reached. Try fewer rows.");
+    }, 10000);
+    worker.postMessage(payload);
+  }
+  function calculate(m: Method, f: Form, scroll = false) {
+    try {
+      const params = parameters(m, f);
+      work({ method: m, params }, ({ result }) => {
+        if (result.error) {
+          setError(errorLabels[result.error.code] || result.error.message);
+          return;
+        }
+        const data = { method: m, params, result, form: f };
+        setRun(data);
+        setHistory((prev) =>
+          [
+            data,
+            ...prev.filter(
+              (h) =>
+                h.method !== m || JSON.stringify(h.form) !== JSON.stringify(f),
+            ),
+          ].slice(0, 5),
+        );
+        if (scroll && window.innerWidth < 860)
+          requestAnimationFrame(() =>
+            output.current?.scrollIntoView({ block: "start" }),
+          );
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  useEffect(() => {
+    calculate(method, form);
+    const wide = window.matchMedia("(min-width: 1121px)");
+    const reset = () => setNav(false);
+    wide.addEventListener("change", reset);
+    return () => {
+      stop();
+      wide.removeEventListener("change", reset);
+    };
+  }, []);
+  useEffect(() => {
+    if (dialog) modal.current?.showModal();
+    else modal.current?.close();
+  }, [dialog]);
+  function open(name: string) {
+    setError("");
+    setDialog(name);
+    setNav(false);
+    setCsv(null);
+    setPaste("");
+    setMap([0, 1]);
+  }
+  function choose(m: Method, f = initial(m)) {
+    stop();
+    setMethod(m);
+    setForm(f);
+    setNav(false);
+    setDialog("");
+    setError("");
+    calculate(m, f);
+    window.scrollTo(0, 0);
+  }
+  function set(k: string, v: string) {
+    setError("");
+    setForm((old) => ({
+      ...old,
+      [k]: v,
+      ...(k === "family" ? { operation: "cdf" } : {}),
+    }));
+  }
+  function select(k: string, items: string[], names?: string[]) {
+    return (
+      <select
+        aria-label={labels[k] || k}
+        value={form[k]}
+        onChange={(e) => set(k, e.target.value)}
+      >
+        {items.map((v, i) => (
+          <option key={v} value={v}>
+            {names?.[i] || v}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  function parse(csv: string) {
+    if (csv.length > 5000000) {
+      setError("CSV exceeds 5 MB.");
+      return;
+    }
+    work({ csv }, (d) => {
+      setCsv(d.csv);
+      setMap([0, d.csv.headers.length > 1 ? 1 : 0]);
+    });
+  }
+  function apply() {
+    if (!csv) return;
+    try {
+      const f = { ...form };
+      for (const [i, k] of columns.entries()) {
+        f[k] = csv.rows
+          .map((row) => {
+            const s = row[map[i]].trim();
+            if (!s || /^(na|nan|null)$/i.test(s)) return "NA";
+            if (
+              !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s) ||
+              !Number.isFinite(+s)
+            )
+              throw Error("Select numeric columns only.");
+            return s;
+          })
+          .join(", ");
+      }
+      setForm(f);
+      setDialog("");
+      setCsv(null);
+      setPaste("");
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  const group = groups.find((g) => g[1].includes(method))![0];
+  return (
+    <div
+      className={
+        "shell" +
+        (light ? " light" : "") +
+        (nav ? " show" : "") +
+        (hidden ? " collapsed" : "")
+      }
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && nav) {
+          setNav(false);
+          requestAnimationFrame(() =>
+            document
+              .querySelector<HTMLButtonElement>("header .mobile")
+              ?.focus(),
+          );
+        }
+      }}
+    >
+      {nav && (
+        <button
+          className="shade"
+          aria-label="Close navigation"
+          onClick={() => setNav(false)}
+        />
+      )}
+      <aside aria-label="Method menu">
+        <div className="brand">
+          <img src="/core.svg" width="33" alt="" />
+          StatCore <span>Studio</span>
+          <button
+            className="mobile"
+            aria-label="Close menu"
+            onClick={() => setNav(false)}
+          >
+            <X />
+          </button>
+        </div>
+        <nav>
+          {groups.map(([name, keys], i) => {
+            const Icon = icons[i];
+            return (
+              <div key={name}>
+                <h4>
+                  <Icon size={14} />
+                  {name}
+                </h4>
+                {keys.map((k) => (
+                  <button
+                    key={k}
+                    aria-current={method === k ? "page" : undefined}
+                    onClick={() => choose(k)}
+                  >
+                    {catalog[k][0]}
+                    {method === k && <ChevronRight size={15} />}
+                  </button>
+                ))}
+              </div>
+            );
+          })}
+        </nav>
+        <footer>
+          <a
+            href={repo + "/blob/main/docs/methods.md"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <BookOpen />
+            Documentation
+          </a>
+          <button onClick={() => open("Recent analyses")}>
+            <History />
+            Recent analyses
+          </button>
+        </footer>
+      </aside>
+      <main inert={nav}>
+        <header>
+          <button
+            className="mobile"
+            aria-label="Open navigation"
+            onClick={() => {
+              setNav(true);
+              requestAnimationFrame(() =>
+                document
+                  .querySelector<HTMLButtonElement>("aside .mobile")
+                  ?.focus(),
+              );
+            }}
+          >
+            <Menu />
+          </button>
+          <button
+            className="desktop"
+            aria-label="Toggle sidebar"
+            onClick={() => setHidden(!hidden)}
+          >
+            <PanelLeft />
+          </button>
+          <span className="crumb">
+            Playground <ChevronRight size={14} />
+            {group}
+          </span>
+          <strong className="mobile">StatCore Studio</strong>
+          <div className="spacer" />
+          <small className="privacy">
+            <ShieldCheck size={16} />
+            Local processing
+          </small>
+          <button aria-label="Change theme" onClick={() => setLight(!light)}>
+            {light ? <Moon /> : <Sun />}
+          </button>
+          <button
+            className="btn"
+            disabled={busy || dirty}
+            onClick={() => open("Export results")}
+          >
+            <Download size={16} />
+            Export
+            <ChevronDown size={14} />
+          </button>
+        </header>
+        <div className="workspace">
+          <div className="heading">
+            <h1>{title}</h1>
+            <p>{desc}</p>
+          </div>
+          <div className="workspaceGrid">
+            <section className="panel inputs">
+              <div className="bar between">
+                <strong>
+                  <Table2 size={18} />
+                  Analysis inputs
+                </strong>
+                <button disabled={busy} onClick={() => choose(method)}>
+                  <RotateCcw size={14} />
+                  Reset
+                </button>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  calculate(method, form, true);
+                }}
+              >
+                <fieldset disabled={busy}>
+                  {columns.length > 0 && (
+                    <button
+                      className="import"
+                      type="button"
+                      onClick={() => open("Import CSV")}
+                    >
+                      <Upload size={16} />
+                      Import CSV
+                    </button>
+                  )}
+                  {Object.keys(defaults)
+                    .concat(
+                      method === "distribution" && form.family !== "normal"
+                        ? ["df"]
+                        : [],
+                    )
+                    .map((k) => (
+                      <label key={k}>
+                        {k === "x" && form.operation === "ppf"
+                          ? "Cumulative probability"
+                          : labels[k]}
+                        {arrayKeys.includes(k) || k === "table" ? (
+                          <textarea
+                            maxLength={5000000}
+                            rows={k === "table" ? 4 : 2}
+                            value={form[k]}
+                            spellCheck={false}
+                            onChange={(e) => set(k, e.target.value)}
+                          />
+                        ) : k === "family" ? (
+                          select(
+                            k,
+                            ["normal", "t", "chi2"],
+                            ["Normal", "Student’s t", "Chi-square"],
+                          )
+                        ) : k === "operation" ? (
+                          select(
+                            k,
+                            form.family === "chi2"
+                              ? ["cdf", "sf"]
+                              : ["cdf", "sf", "pdf", "ppf"],
+                            [
+                              "Cumulative probability",
+                              "Upper tail",
+                              "Density",
+                              "Quantile",
+                            ],
+                          )
+                        ) : (
+                          <input
+                            required
+                            type="number"
+                            step="any"
+                            value={form[k]}
+                            onChange={(e) => set(k, e.target.value)}
+                          />
+                        )}
+                      </label>
+                    ))}
+                  {columns.length > 0 && (
+                    <small className="hint">
+                      Separate numbers with commas or new lines.
+                    </small>
+                  )}
+                  {method !== "describe" && method !== "distribution" && (
+                    <label>
+                      Significance level (α)
+                      {select(
+                        "alpha",
+                        ["0.01", "0.05", "0.1"],
+                        ["0.01  ·  1%", "0.05  ·  5%", "0.10  ·  10%"],
+                      )}
+                    </label>
+                  )}
+                  {/^(ttest|ztest|power|pearson)/.test(method) && (
+                    <div>
+                      <label>Alternative</label>
+                      <div className="seg">
+                        {["two-sided", "less", "greater"].map((a, i) => (
+                          <button
+                            type="button"
+                            key={a}
+                            aria-pressed={form.alternative === a}
+                            onClick={() => set("alternative", a)}
+                          >
+                            {["Two-sided", "Less", "Greater"][i]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {columns.length > 0 && (
+                    <label className="omit">
+                      <input
+                        type="checkbox"
+                        checked={form.nan_policy === "omit"}
+                        onChange={(e) =>
+                          set("nan_policy", e.target.checked ? "omit" : "raise")
+                        }
+                      />
+                      Omit missing values
+                    </label>
+                  )}
+                </fieldset>
+                {!dialog && error && (
+                  <p className="error" role="alert">
+                    {error}
+                  </p>
+                )}
+                {busy ? (
+                  <button type="button" onClick={stop} className="btn primary">
+                    Cancel
+                  </button>
+                ) : (
+                  <button className="btn primary" type="submit">
+                    <Play size={16} fill="currentColor" />
+                    Run analysis
+                  </button>
+                )}
+              </form>
+            </section>
+            <div ref={output} className="output">
+              {!dirty && run ? (
+                <Results
+                  run={run}
+                  key={JSON.stringify(run.params).slice(0, 100) + method}
+                />
+              ) : (
+                <div className="panel empty">
+                  <ChartSpline size={48} />
+                  <h3>{busy ? "Calculating…" : "Ready to analyze"}</h3>
+                  <p>Run the analysis to see results for these inputs.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+      <dialog
+        aria-labelledby="dialog-title"
+        ref={modal}
+        onCancel={() => {
+          stop();
+          open("");
+        }}
+      >
+        <div className="between">
+          <h2 id="dialog-title">{dialog}</h2>
+          <button
+            aria-label="Close dialog"
+            onClick={() => {
+              stop();
+              open("");
+            }}
+          >
+            <X />
+          </button>
+        </div>
+        {dialog === "Import CSV" &&
+          (!csv ? (
+            <>
+              <p>
+                Files stay on this device. Include a header row. Maximum 5 MB
+                and 100,000 rows.
+              </p>
+              <input
+                type="file"
+                aria-label="Choose CSV"
+                accept=".csv,.tsv,.txt"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (file.size > 5000000) {
+                    setError("CSV exceeds 5 MB.");
+                    return;
+                  }
+                  try {
+                    parse(await file.text());
+                  } catch {
+                    setError("Unable to read file.");
+                  }
+                }}
+              />
+              <label>
+                Or paste CSV
+                <textarea
+                  rows={5}
+                  value={paste}
+                  onChange={(e) => setPaste(e.target.value)}
+                  placeholder={"Before,After\n81,76\n85,79"}
+                />
+              </label>
+              <button
+                className="btn primary"
+                disabled={!paste || busy}
+                onClick={() => parse(paste)}
+              >
+                Preview data <ArrowRight size={16} />
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                {csv.rows.length} rows · {csv.headers.length} columns
+              </p>
+              <div className="preview">
+                <table>
+                  <thead>
+                    <tr>
+                      {csv.headers.map((k) => (
+                        <th key={k}>{k}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {csv.rows.slice(0, 4).map((row, i) => (
+                      <tr key={i}>
+                        {row.map((v, j) => (
+                          <td key={j}>{v}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {columns.map((k, i) => (
+                <label key={k}>
+                  {labels[k]}
+                  <select
+                    value={map[i]}
+                    onChange={(e) =>
+                      setMap(map.map((v, j) => (i === j ? +e.target.value : v)))
+                    }
+                  >
+                    {csv.headers.map((v, j) => (
+                      <option key={v} value={j}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <button className="btn primary" onClick={apply}>
+                <Check size={17} />
+                Use columns
+              </button>
+            </>
+          ))}
+        {dialog === "Recent analyses" && (
+          <>
+            <p>Last five runs in this tab. Reload to clear.</p>
+            {history.map((h, i) => (
+              <button
+                className="choice"
+                key={i}
+                onClick={() => choose(h.method, h.form)}
+              >
+                <Clock3 size={16} />
+                {catalog[h.method][0]}
+                <small>
+                  {h.result.pValue !== null
+                    ? "p = " + fmt(h.result.pValue)
+                    : fmt(h.result.estimate?.value ?? h.result.details.mean)}
+                </small>
+              </button>
+            ))}
+          </>
+        )}
+        {dialog === "Export results" && run && (
+          <>
+            <p>
+              Check summaries and parameters for sensitive data before sharing.
+            </p>
+            {(["json", "csv"] as const).map((t) => (
+              <button
+                key={t}
+                className="choice"
+                onClick={() => {
+                  download(run.result, t);
+                  open("");
+                }}
+              >
+                <FileSpreadsheet size={17} />
+                Download {t.toUpperCase()}
+                <Download size={16} />
+              </button>
+            ))}
+          </>
+        )}
+        {dialog && error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </dialog>
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

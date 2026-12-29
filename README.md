@@ -1,10 +1,16 @@
 # StatCore
 
-**Statistical inference in Python with explicit assumptions, confidence intervals and reproducible JSON.** V1 preview · 0.1.0a1 · MIT
+**Statistical inference in Python, TypeScript and your browser.** Studio beta · MIT
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
-## Try the preview
+## Try Studio and TypeScript
+
+From the repository root with Node 24, run `npm ci` then `npm run dev`. Open the local address printed by Vite. Explore 14 methods with synthetic samples or your own CSV, inspect assumptions, generate code and export JSON or CSV. Calculations stay in the browser.
+
+[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 0.2.0-beta.1](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
+
+## Python preview 0.1.0a1
 
 From a checkout of this repository, use Python 3.11+ in a virtual environment. The distribution name is provisional. Install from the local directory.
 
@@ -31,8 +37,8 @@ The synthetic groups differ by 6.4 units (A minus B). Welch's two-sided p-value 
 ## Explore
 
 - [Method guide and assumptions](docs/methods.md) · [Tutorial Bahasa Indonesia](docs/tutorial-id.md)
-- [Input contract](packages/contracts/schemas/input-v1.json) · [Result contract](packages/contracts/schemas/result-v1.json) · [Python method registry](packages/contracts/methods.json)
+- [Input contract](packages/contracts/schemas/input-v1.json) · [Result contract](packages/contracts/schemas/result-v1.json) · [Shared method registry](packages/contracts/methods.json)
 - [Validation and releases](docs/validation.md) · [Reference cases](tests/fixtures/reference.json)
 - [Development](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
-V1 includes 14 method identifiers. The TypeScript SDK and browser playground are planned for V2, advanced models for V3 and stable cross-runtime APIs for V4. The preview API may change. There is no automatic publication to a registry.
+V2 covers all 14 method identifiers with a subset of Python distribution operations. Advanced models are planned for V3 and stable cross-runtime APIs for V4. The preview API may change. There is no automatic publication to a registry.

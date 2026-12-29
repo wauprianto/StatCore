@@ -13,3 +13,9 @@ dist/
 *.pem
 *.key
 coverage.json
+
+node_modules/
+*.tgz
+.vercel/
+playwright-report/
+test-results/
