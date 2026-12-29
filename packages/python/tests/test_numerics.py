@@ -185,3 +185,16 @@ def test_power_normal():
     for alt, q in [("two-sided", 0.975), ("greater", 0.95)]:
         n = power.means(1, 2, alternative=alt)["estimate"]["value"]
         assert n == math.ceil(8 * (normal.inv_cdf(q) + normal.inv_cdf(0.8)) ** 2)
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_unbalanced_welch(seed):
+    rng = np.random.default_rng(seed)
+    for i in range(8):
+        a = rng.normal(size=2 + i)
+        b = rng.normal(1, 2, size=4 + i)
+        result = h.welch(a, b)
+        ref = stats.ttest_ind(a, b, equal_var=False)
+        assert result["pValue"] == pytest.approx(ref.pvalue, abs=1e-12)
+        assert result["statistic"] == pytest.approx(ref.statistic, abs=1e-12)
+        assert result["effectSize"]["definition"] == "pooled within-group SD"
