@@ -1,5 +1,12 @@
 # Changelog
 
+## V3 · Advanced Statistical Intelligence (0.3.0 beta)
+
+- Added 11 shared methods: two regression models, two ANOVA tests, three rank tests, bootstrap, permutation, Beta–Binomial, and p-value adjustment.
+- Studio adds advanced forms, regression CSV mapping, residual plots, group means, posterior intervals, coefficient/adjusted p-value tables and reproducible Markdown reports.
+- Added independent reference tests, randomized Python–TypeScript parity, validation for rank deficiency, model non-convergence and degenerate samples, plus reproducible synthetic benchmarks.
+- No account, server, registry publication or private application dependencies.
+
 ## V2 · Studio and TypeScript 0.2.0-beta.1
 
 - Added ESM and declarations, shared result provenance and a distribution capability matrix.

@@ -43,6 +43,18 @@ types = {
     "group_a": vector,
     "group_b": vector,
     "values": vector,
+    "groups": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 30,
+        "items": {"type": "array", "minItems": 2, "items": num},
+    },
+    "y": {"type": "array", "minItems": 2, "items": num},
+    "repetitions": {"type": "integer", "minimum": 100, "maximum": 20000},
+    "seed": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "correction": enum("holm", "bonferroni", "bh", "benjamini-hochberg", "fdr_bh"),
+    "prior_a": {"type": "number", "minimum": 0.1, "maximum": 10000},
+    "prior_b": {"type": "number", "minimum": 0.1, "maximum": 10000},
     "alpha": prob,
     "alternative": alt,
     "nan_policy": enum("raise", "omit"),
@@ -68,6 +80,14 @@ registry = {}
 for name, func in sorted(METHODS.items()):
     params = inspect.signature(func).parameters
     fields = {key: types.get(key, num) for key in params}
+    if name.startswith("regression."):
+        fields["x"] = {
+            "type": "array",
+            "minItems": 2,
+            "items": {"type": "array", "minItems": 1, "items": num},
+        }
+    if name == "bayes.beta_binomial":
+        fields["n"] = dict(integer, maximum=100000)
     body = obj(**fields)
     body["required"] = [
         key for key, par in params.items() if par.default == inspect.Parameter.empty

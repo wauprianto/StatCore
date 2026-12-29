@@ -72,6 +72,51 @@ cases.extend(
         ["ztest.two", {"k_a": 0, "k_b": 0, "n_a": 2, "n_b": 5}],
     ]
 )
+# V3 parity: seeded resampling, tied/zero ranks, model diagnostics,
+# unequal groups, and skewed/boundary posterior distributions.
+for alt in ["two-sided", "less", "greater"]:
+    for n in [4, 8, 19]:
+        a = [rng.randrange(1, 10) for _ in range(n)]
+        b = [rng.randrange(1, 10) for _ in range(n)]
+        cases.extend(
+            [
+                ["rank.mannwhitney", dict(group_a=a, group_b=b, alternative=alt)],
+                ["rank.wilcoxon", dict(group_a=a, group_b=b, alternative=alt)],
+                [
+                    "permutation.mean",
+                    dict(group_a=a, group_b=b, alternative=alt, repetitions=100, seed=516),
+                ],
+                ["bootstrap.mean", dict(values=a, repetitions=100, seed=4294967295)],
+            ]
+        )
+for n in [4, 10, 30]:
+    groups = [[rng.gauss(i, i + 1) for _ in range(n + i)] for i in range(3)]
+    for method in ["anova.oneway", "anova.welch", "rank.kruskal"]:
+        cases.append([method, dict(groups=groups)])
+for n in [16, 31, 50]:
+    x = [[rng.gauss(0, 1), rng.gauss(0, 1)] for _ in range(n)]
+    yy = [1 + row[0] * 2 - row[1] + rng.gauss(0, 1) for row in x]
+    binary = [int(i % 3 == 0 or i % 7 == 0) for i in range(n)]
+    cases.extend(
+        [["regression.linear", dict(x=x, y=yy)], ["regression.logistic", dict(x=x, y=binary)]]
+    )
+for k, n in [(0, 0), (0, 100000), (100000, 100000), (50000, 100000)]:
+    for a, b in [(0.1, 0.5), (1, 1), (10000, 10000)]:
+        for alpha in [0.05, 0.001, 1e-10]:
+            cases.append(
+                ["bayes.beta_binomial", dict(k=k, n=n, prior_a=a, prior_b=b, alpha=alpha)]
+            )
+for correction in ["holm", "bonferroni", "bh"]:
+    cases.append(["adjust.pvalues", dict(values=[0, 1, 0.01, 0.01], correction=correction)])
+cases.extend(
+    [
+        ["anova.oneway", dict(groups=[[1, 1], [2, 2]])],
+        ["anova.welch", dict(groups=[[1, 1], [2, 3]])],
+        ["rank.kruskal", dict(groups=[[1, 1], [1, 1]])],
+        ["rank.wilcoxon", dict(group_a=[1, 2], group_b=[1, 2, 3])],
+        ["regression.linear", dict(x=[[1, 2], [2, 4], [3, 6], [4, 8]], y=[2, 3, 5, 6])],
+    ]
+)
 cases.extend([[method, {"bogus": 1}] for method in sorted(METHODS)])
 script = 'import {analyze} from "@wauprianto/statcore";import fs from "node:fs";console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,"utf8")).map(([m,p])=>analyze(m,p))))'
 actual = json.loads(

@@ -1,4 +1,66 @@
 {
+  "adjust.pvalues": {
+    "parameters": [
+      "values",
+      "correction",
+      "alpha"
+    ],
+    "python": "statcore_labs.resampling.adjust_pvalues",
+    "required": [
+      "values"
+    ],
+    "typescript": true
+  },
+  "anova.oneway": {
+    "parameters": [
+      "groups",
+      "alpha"
+    ],
+    "python": "statcore_labs.group_comparison.anova_oneway",
+    "required": [
+      "groups"
+    ],
+    "typescript": true
+  },
+  "anova.welch": {
+    "parameters": [
+      "groups",
+      "alpha"
+    ],
+    "python": "statcore_labs.group_comparison.anova_welch",
+    "required": [
+      "groups"
+    ],
+    "typescript": true
+  },
+  "bayes.beta_binomial": {
+    "parameters": [
+      "k",
+      "n",
+      "prior_a",
+      "prior_b",
+      "alpha"
+    ],
+    "python": "statcore_labs.resampling.beta_binomial",
+    "required": [
+      "k",
+      "n"
+    ],
+    "typescript": true
+  },
+  "bootstrap.mean": {
+    "parameters": [
+      "values",
+      "repetitions",
+      "seed",
+      "alpha"
+    ],
+    "python": "statcore_labs.resampling.bootstrap_mean",
+    "required": [
+      "values"
+    ],
+    "typescript": true
+  },
   "chisquare": {
     "parameters": [
       "table",
@@ -98,6 +160,22 @@
     ],
     "typescript": true
   },
+  "permutation.mean": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "repetitions",
+      "seed",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.resampling.permutation_mean",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": true
+  },
   "power.means": {
     "parameters": [
       "delta",
@@ -125,6 +203,71 @@
     "required": [
       "p_a",
       "p_b"
+    ],
+    "typescript": true
+  },
+  "rank.kruskal": {
+    "parameters": [
+      "groups",
+      "alpha"
+    ],
+    "python": "statcore_labs.group_comparison.kruskal",
+    "required": [
+      "groups"
+    ],
+    "typescript": true
+  },
+  "rank.mannwhitney": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.group_comparison.mann_whitney",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": true
+  },
+  "rank.wilcoxon": {
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.group_comparison.wilcoxon",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": true
+  },
+  "regression.linear": {
+    "parameters": [
+      "x",
+      "y",
+      "alpha"
+    ],
+    "python": "statcore_labs.regression.linear",
+    "required": [
+      "x",
+      "y"
+    ],
+    "typescript": true
+  },
+  "regression.logistic": {
+    "parameters": [
+      "x",
+      "y",
+      "alpha"
+    ],
+    "python": "statcore_labs.regression.logistic",
+    "required": [
+      "x",
+      "y"
     ],
     "typescript": true
   },

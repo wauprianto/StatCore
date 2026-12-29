@@ -15,6 +15,20 @@ export const groups: [string, Method[]][] = [
   ],
   ["Explore", ["describe", "distribution", "ci.mean", "ci.wilson"]],
   ["Sample planning", ["power.means", "power.proportions"]],
+  [
+    "Modeling & groups",
+    ["regression.linear", "regression.logistic", "anova.oneway", "anova.welch"],
+  ],
+  ["Rank methods", ["rank.mannwhitney", "rank.wilcoxon", "rank.kruskal"]],
+  [
+    "Research methods",
+    [
+      "bootstrap.mean",
+      "permutation.mean",
+      "bayes.beta_binomial",
+      "adjust.pvalues",
+    ],
+  ],
 ];
 const a = [81, 85, 90, 87, 92],
   b = [76, 79, 83, 80, 85];
@@ -94,6 +108,109 @@ export const catalog: Record<Method, [string, string, Params]> = {
     "Plan equal group sizes for an expected change in rates.",
     { p_a: 0.6, p_b: 0.4, power: 0.8 },
   ],
+  "regression.linear": [
+    "Multiple linear regression",
+    "Fit an intercept and numeric predictors; inspect coefficients and model diagnostics.",
+    {
+      x: [
+        [1, 2],
+        [2, 1],
+        [3, 4],
+        [4, 2],
+        [5, 5],
+        [6, 3],
+        [7, 6],
+        [8, 4],
+      ],
+      y: [5, 8, 9, 12, 12, 17, 17, 20],
+    },
+  ],
+  "regression.logistic": [
+    "Binary logistic regression",
+    "Estimate binomial log-odds from numeric predictors and report model diagnostics.",
+    {
+      x: [
+        [1, 2],
+        [2, 1],
+        [3, 4],
+        [4, 2],
+        [5, 5],
+        [6, 3],
+        [7, 6],
+        [8, 4],
+        [9, 4],
+        [10, 3],
+      ],
+      y: [0, 1, 0, 0, 1, 0, 1, 1, 0, 1],
+    },
+  ],
+  "anova.oneway": [
+    "One-way ANOVA",
+    "Compare means of independent groups under a common-variance model.",
+    {
+      groups: [
+        [12, 13, 11, 15, 14],
+        [16, 18, 17, 19, 15],
+        [13, 14, 15, 12, 15],
+      ],
+    },
+  ],
+  "anova.welch": [
+    "Welch ANOVA",
+    "Compare independent group means without assuming equal variances.",
+    {
+      groups: [
+        [12, 13, 11, 15, 14],
+        [16, 18, 17, 19, 15],
+        [13, 14, 15, 12, 15],
+      ],
+    },
+  ],
+  "rank.mannwhitney": [
+    "Mann–Whitney U",
+    "Rank independent samples using a tie-corrected normal approximation.",
+    { group_a: a, group_b: b },
+  ],
+  "rank.wilcoxon": [
+    "Wilcoxon signed-rank",
+    "Rank paired nonzero differences; report the positive rank sum.",
+    { group_a: a, group_b: b },
+  ],
+  "rank.kruskal": [
+    "Kruskal–Wallis",
+    "Compare rank distributions across independent groups.",
+    {
+      groups: [
+        [12, 13, 11, 15, 14],
+        [16, 18, 17, 19, 15],
+        [13, 14, 15, 12, 15],
+      ],
+    },
+  ],
+  "bootstrap.mean": [
+    "Bootstrap mean interval",
+    "Reproducible percentile interval from seeded resampling.",
+    {
+      values: [5, 6, 8, 11, 14, 15, 16, 19, 22, 25],
+      repetitions: 2000,
+      seed: 12345,
+    },
+  ],
+  "permutation.mean": [
+    "Permutation test",
+    "Seeded random allocations with a conservative plus-one p-value.",
+    { group_a: a, group_b: b, repetitions: 2000, seed: 12345 },
+  ],
+  "bayes.beta_binomial": [
+    "Beta–Binomial posterior",
+    "Update a Beta prior after observing binomial successes; compute equal-tailed posterior credible limits.",
+    { k: 14, n: 20, prior_a: 1, prior_b: 1 },
+  ],
+  "adjust.pvalues": [
+    "Multiple testing correction",
+    "Adjust a family of p-values using Holm, Bonferroni or Benjamini–Hochberg.",
+    { values: [0.003, 0.02, 0.04, 0.16, 0.7], correction: "holm" },
+  ],
 };
 export const labels: Record<string, string> = {
   group_a: "Group A",
@@ -115,6 +232,13 @@ export const labels: Record<string, string> = {
   df: "Degrees of freedom",
   x: "Value",
   table: "Counts by row",
+  groups: "Independent groups (one group per line)",
+  y: "Outcome values (one per predictor row)",
+  prior_a: "Prior α (shape)",
+  prior_b: "Prior β (shape)",
+  repetitions: "Resampling repetitions",
+  seed: "Random seed",
+  correction: "Multiplicity correction",
   family: "Distribution",
   operation: "Function",
 };
@@ -124,8 +248,8 @@ export function initial(m: Method): Form {
     ...Object.fromEntries(
       Object.entries(catalog[m][2]).map(([k, v]) => [
         k,
-        k === "table"
-          ? "30, 20\n20, 30"
+        Array.isArray(v) && v.some(Array.isArray)
+          ? v.map((row) => (row as number[]).join(", ")).join("\n")
           : Array.isArray(v)
             ? v.join(", ")
             : String(v),
@@ -152,21 +276,33 @@ function parseNumber(v: string) {
     throw Error("Use finite numbers separated by commas or line breaks.");
   return +v;
 }
-export const arrayKeys = ["group_a", "group_b", "values"];
+export const arrayKeys = ["group_a", "group_b", "values", "y"];
+export const matrixKeys = ["table", "groups", "x"];
+export const usesNanPolicy = (m: Method) =>
+  /^(describe|ttest\.|ci\.mean|pearson$)/.test(m);
+export const usesAlternative = (m: Method) =>
+  /^(ttest|ztest|pearson|power|rank\.mannwhitney|rank\.wilcoxon|permutation)/.test(
+    m,
+  );
 export function parameters(m: Method, f: Form): Params {
   const p: Params = {};
   for (const k of Object.keys(catalog[m][2])) {
     if (arrayKeys.includes(k)) {
       if (!f[k].trim()) throw Error("Enter sample values.");
       p[k] = vector(f[k]);
-      p.nan_policy = f.nan_policy;
-    } else if (k === "table") p[k] = f[k].trim().split("\n").map(vector);
-    else if (["family", "operation"].includes(k)) p[k] = f[k];
+      if (usesNanPolicy(m)) p.nan_policy = f.nan_policy;
+    } else if (
+      k === "table" ||
+      k === "groups" ||
+      (k === "x" && m.startsWith("regression."))
+    )
+      p[k] = f[k].trim().split("\n").map(vector);
+    else if (["family", "operation", "correction"].includes(k)) p[k] = f[k];
     else p[k] = parseNumber(f[k]);
   }
   if (m === "distribution" && f.family !== "normal") p.df = parseNumber(f.df);
   if (!["describe", "distribution"].includes(m)) p.alpha = parseNumber(f.alpha);
-  if (/^(ttest|ztest|pearson|power)/.test(m)) p.alternative = f.alternative;
+  if (usesAlternative(m)) p.alternative = f.alternative;
   return p;
 }
 export const fmt = (x: unknown) =>
@@ -196,6 +332,12 @@ export function snippets(m: Method, p: Params) {
   };
 }
 export function explain(r: Result) {
+  if (r.method === "bayes.beta_binomial")
+    return "The credible interval describes posterior uncertainty in the success probability, conditional on the Beta prior and observed data. It is not a frequentist confidence interval.";
+  if (r.method === "bootstrap.mean")
+    return "The seeded percentile bootstrap estimates sampling uncertainty under independent observations. Reuse the same seed and repetitions for reproducibility; very small or skewed samples can be unreliable.";
+  if (r.method === "adjust.pvalues")
+    return "Interpret adjusted p-values against α for the whole family of tests; Holm and Bonferroni control family-wise error, whereas Benjamini–Hochberg controls false discovery rate under suitable dependence assumptions.";
   if (r.pValue !== null)
     return (
       (r.decision === "reject"

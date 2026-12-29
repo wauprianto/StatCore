@@ -1,3 +1,6 @@
+import { computeGroupComparison } from "./groupComparison.js";
+import { computeRegression } from "./regression.js";
+import { computeResampling } from "./resampling.js";
 import {
   critical,
   chiTail,
@@ -56,6 +59,17 @@ const methodKeys = {
   "power.proportions": "p_a p_b power alpha alternative",
   chisquare: "table alpha",
   pearson: "group_a group_b alpha alternative nan_policy",
+  "anova.oneway": "groups alpha",
+  "anova.welch": "groups alpha",
+  "rank.mannwhitney": "group_a group_b alpha alternative",
+  "rank.wilcoxon": "group_a group_b alpha alternative",
+  "rank.kruskal": "groups alpha",
+  "regression.linear": "x y alpha",
+  "regression.logistic": "x y alpha",
+  "bootstrap.mean": "values repetitions seed alpha",
+  "permutation.mean": "group_a group_b repetitions seed alpha alternative",
+  "bayes.beta_binomial": "k n prior_a prior_b alpha",
+  "adjust.pvalues": "values correction alpha",
 };
 export type Method = keyof typeof methodKeys;
 export const methods = Object.freeze(Object.keys(methodKeys) as Method[]);
@@ -80,7 +94,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "0.2.0-beta.1",
+      sdk: "0.3.0-beta.1",
       runtime: "typescript",
       reference: "docs/methods.md",
     },
@@ -139,6 +153,11 @@ function compute(method: Method, p: Params, r: Result) {
     "INVALID_ALTERNATIVE",
   );
   check(policy === "raise" || policy === "omit", "INVALID_POLICY");
+  if (method.startsWith("anova.") || method.startsWith("rank."))
+    return computeGroupComparison(method, p, r);
+  if (method.startsWith("regression.")) return computeRegression(method, p, r);
+  if (/^(bootstrap|permutation|bayes|adjust)\./.test(method))
+    return computeResampling(method, p, r);
   if (method !== "describe" && method !== "distribution") r.alpha = alpha;
   const tail = alpha / (alt === "two-sided" ? 2 : 1);
   const estimate = (estimand: string, value: number, unit = "data") =>

@@ -9,7 +9,7 @@ from numbers import Integral, Real
 import numpy as np
 import scipy
 
-VERSION = "0.1.0a1"
+VERSION = "0.3.0b1"
 METHODS: dict = {}
 
 
@@ -51,8 +51,13 @@ class Result(dict):
             parts.append(f"{est['estimand']} = {est['value']:.8g}")
         if self["confidenceInterval"]:
             ci = self["confidenceInterval"]
+            interval_label = (
+                "credible interval" if self["method"].startswith("bayes.") else "CI"
+            )
+            if ind and self["method"].startswith("bayes."):
+                interval_label = "interval kredibel"
             parts.append(
-                f"{ci['level']:.3%} CI [{ci['low'] if ci['low'] is not None else '-∞'}, {ci['high'] if ci['high'] is not None else '+∞'}]"
+                f"{ci['level']:.3%} {interval_label} [{ci['low'] if ci['low'] is not None else '-∞'}, {ci['high'] if ci['high'] is not None else '+∞'}]"
             )
         if self["details"]:
             parts.append(json.dumps(self["details"], ensure_ascii=False))

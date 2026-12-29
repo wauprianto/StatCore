@@ -66,3 +66,8 @@ npm run e2e
 ```
 
 Smoke tests install an npm tarball offline into an empty directory, compile a strict consumer and run it. Parity tests compare schema-validated results except runtime provenance. Chromium exercises the built site at widths 375, 768, 860, 1121 and 1440 and blocks requests outside its static file list. This checks the tested flows in Chromium. Other browsers, screen readers and physical devices need separate verification.
+
+
+## V3 research tools
+
+Open Modeling & groups, Rank methods, or Research methods in the left navigation. Regression accepts one predictor observation per line, with one numeric/binary outcome per observation; CSV import supports choosing an outcome and multiple numeric predictors. Do not include a constant/intercept column. ANOVA and Kruskal–Wallis accept one independent group per line. Resampling exposes repetitions and seed. Bayesian output labels the posterior credible interval. Multiple correction lists original and adjusted p-values. The Details tab exposes the complete diagnostics and assumptions; the Export menu offers a reproducible Markdown report with original inputs and provenance. Review reports for private data before sharing. See [Advanced methods](advanced.md).
