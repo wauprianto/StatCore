@@ -2,6 +2,14 @@ name: Python release
 on:
   workflow_dispatch:
     inputs:
+      commit:
+        description: Reviewed commit SHA for the 1.0.0 launch
+        required: false
+        type: string
+      manifest:
+        description: SHA-256 of the approved 1.0.0 checksum file
+        required: false
+        type: string
       destination:
         type: choice
         description: Registry with a configured trusted publisher
@@ -11,7 +19,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: startsWith(github.ref, 'refs/tags/v') && vars.STATCORE_RELEASE_ENABLED == 'true'
+    if: startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/tags/v1.0.0' && vars.STATCORE_RELEASE_ENABLED == 'true'
     uses: ./.github/workflows/ci.yml
   security:
     needs: verify
@@ -46,3 +54,68 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: ${{ inputs.destination == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+  release_files:
+    if: >-
+      github.repository == 'wauprianto/StatCore' && github.ref == 'refs/tags/v1.0.0' &&
+      (github.actor == 'github-actions[bot]' || github.actor == 'wauprianto') &&
+      inputs.commit == github.sha && inputs.manifest != '' &&
+      (inputs.destination == 'testpypi' || inputs.destination == 'pypi')
+    uses: ./.github/workflows/verify-bundle.yml
+    with:
+      commit: ${{ inputs.commit }}
+      manifest: ${{ inputs.manifest }}
+      destination: ${{ inputs.destination }}
+  publish_approved:
+    needs: release_files
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.destination }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-release
+          path: bundle
+      - name: Confirm approved SHA-256 manifest
+        env:
+          MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          [[ "$MANIFEST" =~ ^[0-9a-f]{64}$ ]]
+          echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
+          (cd bundle && sha256sum -c SHA256SUMS)
+      - name: Stage only the two approved distributions
+        run: |
+          mkdir dist
+          cp bundle/statcore_labs-1.0.0-py3-none-any.whl bundle/statcore_labs-1.0.0.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          repository-url: ${{ inputs.destination == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+          attestations: true
+  installed:
+    needs: publish_approved
+    uses: ./.github/workflows/verify-registry.yml
+    with:
+      destination: ${{ inputs.destination }}
+  promote:
+    needs: installed
+    if: inputs.destination == 'testpypi' && github.ref == 'refs/tags/v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch both production workflows after verified staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          gh workflow run release-python.yml --ref v1.0.0 -f destination=pypi \
+            -f commit="$GITHUB_SHA" -f manifest="$MANIFEST"
+          gh workflow run release-npm.yml --ref v1.0.0 -f channel=latest \
+            -f commit="$GITHUB_SHA" -f manifest="$MANIFEST"

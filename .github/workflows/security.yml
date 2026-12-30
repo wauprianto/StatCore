@@ -25,11 +25,7 @@ jobs:
         run: |
           detect-secrets scan > "$RUNNER_TEMP/scan.json"
           python -c 'import json,sys; sys.exit(bool(json.load(open(sys.argv[1]))["results"]))' "$RUNNER_TEMP/scan.json"
-      - name: Python registry dispatch enabled
-        if: vars.STATCORE_RELEASE_ENABLED == 'true' && github.repository == 'wauprianto/StatCore'
-        run: echo "Python publishing requires the reviewed tag and registry environment."
-      - name: npm registry dispatch enabled
-        if: vars.STATCORE_NPM_RELEASE_ENABLED == 'true' && github.repository == 'wauprianto/StatCore'
-        run: echo "npm publishing requires the reviewed tag and registry environment."
+      - name: Run offline release validation tests
+        run: python scripts/test_release.py
       - name: Audit pinned Python environment
         run: pip-audit -r requirements-ci.lock --disable-pip --no-deps

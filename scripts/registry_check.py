@@ -1,0 +1,143 @@
+"""Verify an uploaded version by digest and replay the reference in a clean project."""
+
+import base64
+import hashlib
+import json
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from release_assets import digest, names, require, verify
+
+REFERENCE = 0.03376928288476102
+
+
+def query(url):
+    for attempt in range(10):
+        try:
+            with urllib.request.urlopen(url, timeout=20) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code != 404 or attempt == 9:
+                raise
+            time.sleep(6)
+    raise ValueError("No registry metadata")
+
+
+def python_files(data, folder, v):
+    files = names(v)[:2]
+    actual = {p["filename"]: p["digests"]["sha256"] for p in data["urls"]}
+    require(not any(p["yanked"] for p in data["urls"]), "Yanked file")
+    require(actual == {f: digest(folder / f) for f in files}, "Registry files differ")
+
+
+def python_smoke(index, folder, v, cwd):
+    domain = {"testpypi": "test.pypi.org", "pypi": "pypi.org"}[index]
+    data = query(f"https://{domain}/pypi/statcore-labs/{v}/json")
+    python_files(data, folder, v)
+    subprocess.run([sys.executable, "-m", "venv", "env"], cwd=cwd, check=True)
+    bin_dir = cwd / "env/bin"
+    pip = [str(bin_dir / "python"), "-m", "pip", "--isolated"]
+    subprocess.run(
+        [
+            *pip,
+            "download",
+            f"statcore-labs=={v}",
+            "--index-url",
+            f"https://{domain}/simple/",
+            "--no-deps",
+            "--no-cache-dir",
+            "--only-binary=:all:",
+            "--retries",
+            "3",
+        ],
+        cwd=cwd,
+        check=True,
+    )
+    wheel = names(v)[0]
+    require(digest(cwd / wheel) == digest(folder / wheel), "Wheel mismatch")
+    subprocess.run(
+        [
+            *pip,
+            "install",
+            "--index-url",
+            "https://pypi.org/simple/",
+            "--only-binary=:all:",
+            wheel,
+        ],
+        cwd=cwd,
+        check=True,
+    )
+    subprocess.run([*pip, "check"], cwd=cwd, check=True)
+    raw = subprocess.check_output(
+        [
+            str(bin_dir / "statcore"),
+            "run",
+            "--input",
+            str(Path("examples/request.json").resolve()),
+        ],
+        cwd=cwd,
+    )
+    return json.loads(raw)
+
+
+def js_smoke(folder, v, cwd):
+    name = "@wauprianto/statcore"
+    url = "https://registry.npmjs.org/@wauprianto%2fstatcore"
+    info = query(f"{url}/{v}")
+    package = folder / names(v)[3]
+    sri = "sha512-" + base64.b64encode(hashlib.sha512(package.read_bytes()).digest()).decode()
+    require(info["dist"]["integrity"] == sri, "npm integrity mismatch")
+    require(query(url)["dist-tags"]["latest"] == v, "Wrong latest tag")
+    (cwd / "package.json").write_text('{"private":true,"type":"module"}', encoding="utf-8")
+    subprocess.run(
+        [
+            "npm",
+            "install",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+            "--registry=https://registry.npmjs.org",
+            f"{name}@{v}",
+        ],
+        cwd=cwd,
+        check=True,
+    )
+    recorded = json.loads((cwd / "package-lock.json").read_text())["packages"][
+        "node_modules/" + name
+    ]
+    require(recorded["integrity"] == sri, "Installed tarball mismatch")
+    code = (
+        'import {runRequest} from "@wauprianto/statcore";'
+        'import {readFileSync} from "node:fs";'
+        'console.log(JSON.stringify(runRequest(JSON.parse(readFileSync(0,"utf8")))))'
+    )
+    return json.loads(
+        subprocess.check_output(
+            ["node", "--input-type=module", "-e", code],
+            input=Path("examples/request.json").read_bytes(),
+            cwd=cwd,
+        )
+    )
+
+
+def smoke(index, folder, tag):
+    verify(folder, tag)
+    v = tag[1:]
+    with TemporaryDirectory() as work:
+        if index == "npm":
+            result = js_smoke(folder, v, Path(work))
+        else:
+            result = python_smoke(index, folder, v, Path(work))
+        require(result["status"] == "ok" and result["decision"] == "reject", "Welch decision")
+        require(result["provenance"]["sdk"] == v, "Installed SDK version")
+        require(abs(result["pValue"] - REFERENCE) < 1e-10, "Welch p-value")
+        print(index, v, "verified by digest and clean install", result["pValue"])
+
+
+if __name__ == "__main__":
+    smoke(sys.argv[1], Path(sys.argv[2]).resolve(), sys.argv[3])

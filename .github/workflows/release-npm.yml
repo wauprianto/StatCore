@@ -2,6 +2,14 @@ name: npm release
 on:
   workflow_dispatch:
     inputs:
+      commit:
+        description: Reviewed commit SHA for the 1.0.0 launch
+        required: false
+        type: string
+      manifest:
+        description: SHA-256 of the approved 1.0.0 checksum file
+        required: false
+        type: string
       channel:
         description: npm distribution tag
         type: choice
@@ -11,7 +19,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: startsWith(github.ref, 'refs/tags/v') && vars.STATCORE_NPM_RELEASE_ENABLED == 'true'
+    if: startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/tags/v1.0.0' && vars.STATCORE_NPM_RELEASE_ENABLED == 'true'
     uses: ./.github/workflows/studio.yml
   security:
     needs: verify
@@ -54,3 +62,48 @@ jobs:
         env:
           CHANNEL: ${{ inputs.channel }}
         run: npm publish ./*.tgz --access public --provenance --ignore-scripts --tag "$CHANNEL"
+  release_files:
+    if: >-
+      github.repository == 'wauprianto/StatCore' && github.ref == 'refs/tags/v1.0.0' &&
+      (github.actor == 'github-actions[bot]' || github.actor == 'wauprianto') &&
+      inputs.commit == github.sha && inputs.manifest != '' &&
+      inputs.channel == 'latest'
+    uses: ./.github/workflows/verify-bundle.yml
+    with:
+      commit: ${{ inputs.commit }}
+      manifest: ${{ inputs.manifest }}
+      destination: npm
+  publish_approved:
+    needs: release_files
+    runs-on: ubuntu-latest
+    environment: npm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-release
+          path: bundle
+      - name: Confirm approved SHA-256 manifest
+        env:
+          MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          [[ "$MANIFEST" =~ ^[0-9a-f]{64}$ ]]
+          echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
+          (cd bundle && sha256sum -c SHA256SUMS)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Publish only the approved tarball to the public npm registry
+        run: |
+          npm --version
+          npm publish ./bundle/wauprianto-statcore-1.0.0.tgz --registry=https://registry.npmjs.org --access public --provenance --ignore-scripts --tag latest
+  installed:
+    needs: publish_approved
+    uses: ./.github/workflows/verify-registry.yml
+    with:
+      destination: npm

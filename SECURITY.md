@@ -4,7 +4,7 @@ The Python SDK accepts local files and arrays. The CLI reads up to 5,000,000 byt
 
 Report potential vulnerabilities through the repository's private security reporting option if enabled. If unavailable, open a minimal issue asking for a confidential channel without sample data, credentials or exploit details. Use synthetic data for numerical discrepancies.
 
-CI uses read-only access to source. Release permissions are confined to the manual publication job. Review third-party pins and registry settings before any release. Security findings require investigation before distribution. Static and dependency checks have limited scope.
+Testing uses read-only access to source. Attestation, GitHub Release creation, workflow dispatch and registry publishing use separate jobs with narrow permissions. Review third-party pins and registry settings before any release. Security findings require investigation before distribution. Static and dependency checks have limited scope.
 
 ## Scope and supported versions
 
@@ -14,4 +14,4 @@ Report issues against the latest 1.x release and include the exact SDK version. 
 - The static host serves local assets and configures a restrictive Content Security Policy. No dataset upload or remote plugin loader is configured. A compromised browser, device or host is outside this model.
 - Input adapters execute trusted application code with normal process privileges. Never import a script or dependency named by an untrusted dataset.
 - Request JSON and Markdown can include raw observations. Even a result can identify people through diagnostics, individual fitted values and small groups. Use synthetic examples in public discussion.
-- Build jobs have read-only repository permissions. Registry jobs run only by manual dispatch with matching tags and explicit enablement. CodeQL checks Python and TypeScript locally on GitHub runners. It reports finding counts without publishing source excerpts. High or critical unreviewed findings block a stable release.
+- Build jobs have read-only repository permissions. Registry jobs require dispatch, matching tags and explicit enablement. The [1.0.0 launch](docs/release.md) checks the owner-selected release commit and manifest, with independent verification runs before production. CodeQL checks Python and TypeScript locally on GitHub runners. It reports finding counts without publishing source excerpts. High or critical unreviewed findings block a stable release.
