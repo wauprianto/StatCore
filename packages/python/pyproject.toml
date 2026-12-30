@@ -4,13 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "statcore-labs"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Local statistical inference with structured, reproducible results"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
 dependencies = ["numpy>=1.26,<3", "scipy>=1.13,<2"]
+
+[project.urls]
+Homepage = "https://github.com/wauprianto/StatCore"
+Documentation = "https://statcore-studio.vercel.app/docs/v1/"
+Issues = "https://github.com/wauprianto/StatCore/issues"
+Changelog = "https://github.com/wauprianto/StatCore/blob/main/CHANGELOG.md"
 
 [project.scripts]
 statcore = "statcore_labs.cli:main"

@@ -270,12 +270,12 @@ function Install() {
       <small>Getting started</small>
       <h1>Install from source</h1>
       <p className="lead">
-        This release candidate is available from GitHub. Start in a clean
-        directory.
+        Get StatCore 1.0.0 from GitHub. Start in a clean directory and use the
+        tag for the version you want to reproduce.
       </p>
       <Code
         source={
-          "git clone https://github.com/wauprianto/StatCore.git\ncd StatCore"
+          "git clone --branch v1.0.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore"
         }
       />
       <h2>Python 3.11–3.14</h2>
@@ -393,7 +393,7 @@ function Docs() {
           <img src="/core.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.0 RC1</code>
+        <code>v1.0.0</code>
         <a href={repo} className="git">
           GitHub <ArrowUpRight size={15} />
         </a>

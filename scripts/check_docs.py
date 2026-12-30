@@ -25,10 +25,15 @@ assert read("apps/playground/package.json")["dependencies"]["@wauprianto/statcor
 assert read("package.json")["version"] == version
 assert version in Path("CITATION.cff").read_text()
 assert version in Path("CHANGELOG.md").read_text()
+assert version == read("apps/playground/package.json")["version"]
+for package in ("", "packages/typescript", "apps/playground"):
+    assert read("package-lock.json")["packages"][package]["version"] == version
+assert f"v{version}" in Path("apps/playground/src/docs.tsx").read_text()
+assert f'sdk: "{version}"' in Path("packages/typescript/src/index.ts").read_text()
 assert Path("apps/playground/dist/docs/v1/index.html").is_file()
 paths = [
     *Path(".").glob("*.md"),
-    *Path("docs").glob("*.md"),
+    *Path("docs").rglob("*.md"),
     *Path("packages").glob("*/README.md"),
 ]
 checked = 0

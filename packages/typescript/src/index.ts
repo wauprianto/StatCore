@@ -70,7 +70,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "1.0.0-rc.1",
+      sdk: "1.0.0",
       runtime: "typescript",
       reference: "docs/methods.md",
     },

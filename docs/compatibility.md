@@ -1,19 +1,19 @@
 # API v1 compatibility and migration
 
-V4 is the milestone for the first 1.0 release candidate. Python spells the version `1.0.0rc1`. TypeScript uses `1.0.0-rc.1`. The existing JSON wire version stays `1.0`. A candidate can change before final approval.
+Both SDKs use version `1.0.0`. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. The method names, statistical defaults and schemas are unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
 | Python SDK and CLI | CPython 3.11–3.14 | Linux tests, pinned 3.12 reference environment and clean wheel/sdist installs |
 | macOS 15 (Intel) and Windows | CPython 3.12 | CLI replay and adapter smoke test |
-| TypeScript SDK | Node 24, ESM, TypeScript 5.9 | Declarations, clean archive and example consumer |
+| TypeScript SDK | Node 24, ESM, TypeScript 7.1 | Declarations, clean archive and example consumer |
 | Studio and docs | Modern browser with modules, workers and structured data | Chromium at five viewport widths. Safari, Firefox and assistive technologies still need separate checks |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
 
 ## Moving from 0.3
 
-Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndependent`, `statcore test` and `statcore describe` continue to work. Existing results retain their shape. There is no migration of user data. The release candidate adds the following interfaces.
+Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndependent`, `statcore test` and `statcore describe` continue to work. Existing results retain their shape. There is no migration of user data. Version 1.0 adds the following interfaces.
 
 - [Request schema](../packages/contracts/schemas/input-v1.json) wraps the method ID and its parameter object. For CLI `run`, pass that whole file. For CLI `test`, pass just its parameters. For example, compare [this request](../examples/request.json) to [its parameters](../examples/welch.json) with the default α = 0.05.
 - `run_request` and `runRequest` return the [standard result](../packages/contracts/schemas/result-v1.json). Inspect status first. An invalid envelope returns `INVALID_INPUT_OR_RANGE`. An unknown method returns `UNSUPPORTED_METHOD`. TypeScript now rejects missing required names before computation, matching Python. Select logic by error code instead of wording.
