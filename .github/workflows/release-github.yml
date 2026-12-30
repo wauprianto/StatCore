@@ -1,0 +1,115 @@
+name: GitHub release 1.0.0
+on:
+  create:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: statcore-github-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  assemble:
+    if: >-
+      github.repository == 'wauprianto/StatCore' && github.actor == 'wauprianto' &&
+      github.ref == 'refs/heads/release/v1.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      manifest: ${{ steps.check.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Require the reviewed main commit and successful push checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/git/matching-refs/tags/v1.0.0" --jq 'map(select(.ref=="refs/tags/v1.0.0")) | length')" = 0
+          for file in ci studio security codeql; do
+            run=$(gh api "$repo/actions/workflows/$file.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0]')
+            id=$(jq -er --arg sha "$GITHUB_SHA" 'select(.head_sha==$sha and .conclusion=="success" and .event=="push" and .head_branch=="main") | .id' <<<"$run")
+            echo "Verified $file workflow $id"
+            case "$file" in
+              ci) gh run download "$id" -n statcore-dist -D verified/py ;;
+              studio) gh run download "$id" -n statcore-typescript -D verified/js ;;
+            esac
+          done
+      - name: Check archive contents, filenames, version and source
+        id: check
+        run: |
+          set -euo pipefail
+          python3 scripts/release_assets.py verified bundle v1.0.0
+          echo "manifest=$(sha256sum bundle/SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cp docs/releases/v1.0.0.md notes.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-1.0.0
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            bundle/*
+            notes.md
+  attest:
+    needs: assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-1.0.0
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: "bundle/*"
+  publish:
+    needs: [assemble, attest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-1.0.0
+      - name: Create the release without moving any existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MANIFEST: ${{ needs.assemble.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
+          (cd bundle && sha256sum -c SHA256SUMS)
+          repo="repos/$GH_REPO"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/git/matching-refs/tags/v1.0.0" --jq 'map(select(.ref=="refs/tags/v1.0.0")) | length')" = 0
+          gh release create v1.0.0 bundle/* --target "$GITHUB_SHA" --title "StatCore 1.0.0" --notes-file notes.md
+          test "$(gh api "$repo/commits/v1.0.0" --jq .sha)" = "$GITHUB_SHA"
+          gh release download v1.0.0 -D confirm
+          echo "$MANIFEST  confirm/SHA256SUMS" | sha256sum -c -
+          (cd confirm && sha256sum -c SHA256SUMS)
+  stage:
+    needs: [assemble, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the approved tag to TestPyPI only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MANIFEST: ${{ needs.assemble.outputs.manifest }}
+        run: |
+          gh workflow run release-python.yml --ref v1.0.0 -f destination=testpypi \
+            -f commit="$GITHUB_SHA" -f manifest="$MANIFEST"

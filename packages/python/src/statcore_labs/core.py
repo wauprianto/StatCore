@@ -9,7 +9,7 @@ from numbers import Integral, Real
 import numpy as np
 import scipy
 
-VERSION = "1.0.0rc1"
+VERSION = "1.0.0"
 METHODS: dict = {}
 
 

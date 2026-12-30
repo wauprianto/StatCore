@@ -51,6 +51,6 @@ const result = analyze("anova.welch", {
 console.log(result);
 ```
 
-These examples use local preview builds. Studio supports numeric rows or CSV column selection for regression, one group per line for ANOVA/rank groups and exports JSON/CSV or a Markdown research record with parameters, result and provenance. The report may contain original inputs; review before sharing. All calculation history is session-local. No third-party AI or database is involved.
+These examples use the local SDKs. Studio supports numeric rows or CSV column selection for regression, one group per line for ANOVA/rank groups and exports JSON/CSV or a Markdown research record with parameters, result and provenance. The report may contain original inputs; review before sharing. All calculation history is session-local. No third-party AI or database is involved.
 
 Run `python scripts/benchmark_v3.py` after building the TypeScript SDK to measure repeated local runtimes on synthetic inputs. Timings are hardware/environment dependent and exclude process startup. The benchmark is not a claim of production concurrency or universal method accuracy.

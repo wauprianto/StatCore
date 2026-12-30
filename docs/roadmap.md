@@ -1,16 +1,18 @@
 # Roadmap
 
-## Current candidate
+## 1.0
 
-The 25 method identifiers in the [registry](../packages/contracts/methods.json) cover basic inference, models, rank methods, simulation and Bayesian proportions. Studio and its versioned documentation build together with Vite. This keeps one dependency lock, one static deployment and no documentation service. Documentation pages reuse the live example catalog.
+The [registry](../packages/contracts/methods.json) defines 25 shared method identifiers. Both SDKs use the v1 request and result schemas. The available operations for probability distributions differ by runtime. See [compatibility](compatibility.md) for details.
 
-## Before stable 1.0
+The [release checklist](release.md) covers the archives, their checksums, installation checks and package registries. Use the GitHub release as the reference for each version.
 
-- Collect independent feedback on numerical edge cases, accessible use and changes from the previous preview.
-- Review cross-runtime examples, error semantics, license inventory, supply-chain findings and [release evidence](release.md).
-- Test additional browsers and devices and document all limitations. Record migration notes with any accepted API change.
-- Verify registry names, account ownership and trusted publishers. Publish only after the maintainer approves the exact candidate.
+## Next maintenance work
 
-## Community launch
+- Collect independent calculations for boundary cases, especially extreme tails and near-singular fits.
+- Expand accessibility checks, browser coverage and native Apple Silicon tests.
+- Add bilingual teaching examples and investigate reproducible bug reports before expanding the method list.
+- Review upstream security updates and repeat installation tests on supported runtimes.
 
-Start with a public worked example and an issue template. Review reports and publish useful aggregate updates as capacity allows. Activate support links only after verified approval. Prioritize independent fixtures and clearer explanations before adding new models. Reconsider alternative numerical backends only with a reproducible performance bottleneck.
+## Community
+
+Contributions can start with a [worked example](tutorial-id.md), a documentation edit or a synthetic dataset. See [support](../SUPPORT.md) for ways to help. Keep funding proposals separate from the scientific review process.

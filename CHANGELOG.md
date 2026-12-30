@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 · Stable
+
+- Release both SDKs and the CLI with a shared version and the existing v1 wire format. Preserve all 25 method identifiers, the numerical algorithms and the candidate's statistical defaults.
+- Provide [download and verification instructions](docs/releases/v1.0.0.md), reference calculations and component inventories for the release archives.
+- Check Studio with TypeScript 7.1, Vite 8 and Vite's browser declarations, and refresh the pinned Node and Python setup actions. Run a CodeQL review for each language before release.
+- Keep the GitHub Sponsors proposal separate from the software release.
+
 ## V4 · 1.0.0-rc.1 · release candidate
 
 - Preserve the V3 JSON schemas and 25 method IDs. Generate typed requests and defaults from the registry.
