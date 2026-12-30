@@ -1,13 +1,120 @@
 """Regression checks for release validation, with no credentials or network."""
 
+import io
 import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from check_sarif import review
-from registry_check import NEW_METHODS, check_new_methods, check_numerics, python_files
+from registry_check import (
+    NEW_METHODS,
+    NPM_METADATA_SECONDS,
+    NPM_NAME,
+    check_new_methods,
+    check_npm_registry,
+    check_numerics,
+    python_files,
+    python_metadata,
+)
 from release_assets import check_parity, compare_manifest, digest, names, verify, version
+
+
+class RegistryPolling(unittest.TestCase):
+    def setUp(self):
+        self.v = version()
+        self.info = {"name": NPM_NAME, "version": self.v, "dist": {"integrity": "expected"}}
+        self.tags = {"dist-tags": {"latest": self.v}}
+        self.elapsed = 0
+        self.clock = self.enterContext(patch("registry_check.time"))
+        self.clock.monotonic.side_effect = lambda: self.elapsed
+        self.clock.sleep.side_effect = self.advance
+        self.open = self.enterContext(patch("registry_check.urllib.request.urlopen"))
+        self.enterContext(patch("registry_check.print"))
+
+    def advance(self, seconds):
+        self.assertGreater(seconds, 0)
+        self.elapsed += seconds
+
+    @staticmethod
+    def response(data):
+        return io.BytesIO(json.dumps(data).encode())
+
+    def delayed_registry(self, url, timeout):
+        # The 1.1.1 verification started about 145 seconds before npm listed it.
+        if url.endswith("/" + self.v):
+            if self.elapsed < 145:
+                raise HTTPError(url, 404, "Pending", {}, None)
+            return self.response(self.info)
+        if self.elapsed < self.latest_at:
+            return self.response({"dist-tags": {"latest": "1.0.0"}})
+        return self.response(self.tags)
+
+    def test_delayed_version_then_stale_latest(self):
+        self.latest_at = 180
+        self.open.side_effect = self.delayed_registry
+        check_npm_registry(self.v, "expected")
+        self.assertGreaterEqual(self.elapsed, self.latest_at)
+        self.assertLess(self.elapsed, NPM_METADATA_SECONDS)
+
+    def test_transient_errors_and_missing_tag_recover(self):
+        self.open.side_effect = [
+            HTTPError("url", 429, "Busy", {}, None),
+            HTTPError("url", 503, "Busy", {}, None),
+            TimeoutError(),
+            URLError(TimeoutError()),
+            self.response(self.info),
+            self.response({"dist-tags": {}}),
+            self.response(self.tags),
+        ]
+        check_npm_registry(self.v, "expected")
+        self.assertEqual(self.clock.sleep.call_count, 5)
+
+    def test_persistent_404_stops_at_deadline(self):
+        def missing(url, timeout):
+            self.assertLessEqual(timeout, min(20, NPM_METADATA_SECONDS - self.elapsed))
+            raise HTTPError(url, 404, "Not found", {}, None)
+
+        self.open.side_effect = missing
+        with self.assertRaisesRegex(TimeoutError, "HTTP 404"):
+            check_npm_registry(self.v, "expected")
+        self.assertEqual(self.elapsed, NPM_METADATA_SECONDS)
+
+    def test_latest_cannot_restart_the_deadline(self):
+        self.latest_at = NPM_METADATA_SECONDS + 1
+        self.open.side_effect = self.delayed_registry
+        with self.assertRaisesRegex(TimeoutError, "expected latest="):
+            check_npm_registry(self.v, "expected")
+        self.assertEqual(self.elapsed, NPM_METADATA_SECONDS)
+
+    def test_permanent_errors_fail_immediately(self):
+        for error in (HTTPError("url", 403, "Forbidden", {}, None), URLError("bad TLS")):
+            with self.subTest(error=error):
+                self.open.side_effect = error
+                with self.assertRaises(type(error)):
+                    check_npm_registry(self.v, "expected")
+        self.clock.sleep.assert_not_called()
+
+    def test_identity_and_integrity_mismatch_are_never_retried(self):
+        self.open.side_effect = [
+            self.response(dict(self.info, version="0.0.0")),
+            self.response(self.info),
+        ]
+        with self.assertRaisesRegex(ValueError, "identity mismatch"):
+            check_npm_registry(self.v, "expected")
+        with self.assertRaisesRegex(ValueError, "integrity mismatch"):
+            check_npm_registry(self.v, "different")
+        self.clock.sleep.assert_not_called()
+        self.assertEqual(self.open.call_count, 2)
+
+    def test_python_keeps_its_original_404_budget(self):
+        self.open.side_effect = HTTPError("url", 404, "Not found", {}, None)
+        with self.assertRaises(HTTPError):
+            python_metadata("url")
+        self.assertEqual(self.open.call_count, 10)
+        self.assertEqual(self.elapsed, 54)
 
 
 class LaunchChecks(unittest.TestCase):
