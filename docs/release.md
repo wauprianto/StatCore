@@ -28,3 +28,8 @@ References include [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publi
 ## Sponsorship
 
 Keep `.github/FUNDING.yml.example` inactive. The profile, tiers and funding link require separate owner approval and a verified public sponsor page. Account identity, payments and tax forms remain with the owner. Never share participant data or grant access to private repositories as a sponsor benefit.
+
+
+## npm trusted publishing for the next approved release
+
+The initial 1.0.0 package was staged and approved interactively, and registry installation was independently verified. Do not rerun publication of that version. For the next authorized release, configure the package's Trusted publishing settings immediately before the approved workflow run: GitHub owner `wauprianto`, repository `StatCore`, workflow `release-npm.yml`, environment `npm`. The current workflow uses direct `npm publish`, so grant that capability only if intended. Keep release variables disabled until the next approved release. Unvalidated configurations expire in two days; see the [official npm guidance](https://docs.npmjs.com/trusted-publishers/). Do not create long-lived tokens or change the existing tag.
