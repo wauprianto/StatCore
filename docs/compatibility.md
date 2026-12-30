@@ -1,6 +1,6 @@
 # API v1 compatibility and migration
 
-The stable release remains `1.0.0`; the development candidate for both SDKs is `1.1.0` and is not published. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
+This guide describes both SDKs at `1.1.0`; confirm availability in the desired registry before upgrading from `1.0.0`. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |

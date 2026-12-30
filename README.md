@@ -2,20 +2,20 @@
 
 **Statistical inference in Python, TypeScript and your browser.** MIT
 
-> Development candidate: 1.1.0 Research Intelligence (unreleased). Public registries and hosted Studio still serve the verified stable 1.0.0 release. New methods require a local checkout of this branch.
+> This source describes StatCore 1.1.0 Research Intelligence. Check the linked registries and the hosted Studio's version before using the new methods; use the matching source checkout for local analysis.
 
-[PyPI](https://pypi.org/project/statcore-labs/1.0.0/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.0.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
+[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.1.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
 ## Try Studio and TypeScript
 
-Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. The stable site offers 25 methods with synthetic samples or your own CSV, inspect assumptions, generate code and export JSON or CSV. Calculations stay in the browser.
+Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. The 1.1 Studio offers 33 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
 
-Install the published SDK in a Node 24 ESM project:
+After confirming 1.1.0 is available in npm, install the SDK in a Node 24 ESM project:
 
 ```sh
-npm install @wauprianto/statcore@1.0.0
+npm install @wauprianto/statcore@1.1.0
 ```
 
 ```typescript
@@ -28,19 +28,19 @@ const result = tTestIndependent({
 console.log(result.pValue);
 ```
 
-[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.0.0](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
+[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.1.0](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
-## Python 1.0.0
+## Python 1.1.0
 
-Use Python 3.11–3.14 in a virtual environment. Install the published package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
+Use Python 3.11–3.14 in a virtual environment. After confirming 1.1.0 is available on PyPI, install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install statcore-labs==1.0.0
+python -m pip install statcore-labs==1.1.0
 ```
 
-For the CLI examples below, use the [v1.0.0 source checkout](https://github.com/wauprianto/StatCore/tree/v1.0.0) or download the corresponding example files.
+For the CLI examples below, use the [v1.1.0 source checkout](https://github.com/wauprianto/StatCore/tree/v1.1.0) or download the corresponding example files.
 
 ```sh
 statcore run --input examples/request.json --locale id --format text
@@ -62,7 +62,7 @@ The synthetic groups differ by 6.4 units (A minus B). Welch's two-sided p-value 
 
 ## Explore
 
-- [Research Intelligence (1.1 development)](docs/research-intelligence.md) · [Palmer Penguins reproducible case study](docs/research-case-study.md)
+- [Research Intelligence (1.1)](docs/research-intelligence.md) · [Palmer Penguins reproducible case study](docs/research-case-study.md)
 - [Method guide and assumptions](docs/methods.md) · [Tutorial Bahasa Indonesia](docs/tutorial-id.md)
 - [Input contract](packages/contracts/schemas/input-v1.json) · [Result contract](packages/contracts/schemas/result-v1.json) · [Shared method registry](packages/contracts/methods.json)
 - [Validation and releases](docs/validation.md) · [Reference cases](tests/fixtures/reference.json)
@@ -76,4 +76,4 @@ Studio can export a **Request JSON** containing the method and inputs. Replay it
 - [Governance](GOVERNANCE.md) · [Conduct](CODE_OF_CONDUCT.md) · [Citation](CITATION.cff)
 - [Release checklist](docs/release.md) · [Roadmap](docs/roadmap.md) · [How to support StatCore](SUPPORT.md)
 
-The 25 stable method identifiers and 8 new development methods share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.0.0 installation and verification](docs/releases/v1.0.0.md).
+The 25 stable method identifiers and 8 new methods share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.1.0 installation and verification](docs/releases/v1.1.0.md).
