@@ -289,9 +289,8 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        This documentation describes the v1.1.0 development candidate
-        (unreleased). The verified public packages are still 1.0.0; install
-        those for stable analyses.
+        This documentation describes v1.1.0 Research Intelligence. Confirm that
+        the matching package version is available in the registry before installing.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -300,7 +299,7 @@ function Install() {
       </p>
       <Code
         source={
-          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.0.0"
+          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.1.0"
         }
       />
       <h2>TypeScript and Studio</h2>
@@ -308,15 +307,15 @@ function Install() {
         Use Node 24 with npm 11 in an ESM project. Install the published SDK or
         open Studio in this browser.
       </p>
-      <Code source={"npm install @wauprianto/statcore@1.0.0"} />
-      <h2>Development candidate and examples</h2>
+      <Code source={"npm install @wauprianto/statcore@1.1.0"} />
+      <h2>Source checkout and examples</h2>
       <p>
-        Use the reviewed development checkout to run the new methods locally. No
-        1.1.0 package has been published.
+        Use the matching tagged source checkout to build the SDKs and run the
+        same methods locally. The 1.1.0 tag is created by the reviewed release workflow.
       </p>
       <Code
         source={
-          "git clone --branch codex/statcore-v1.1-research --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
+          "git clone --branch v1.1.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
         }
       />
       <a className="jump" href="#requests">
@@ -413,7 +412,7 @@ function Docs() {
           <img src="/core.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.1.0 preview</code>
+        <code>v1.1.0</code>
         <a href={repo} className="git">
           GitHub <ArrowUpRight size={15} />
         </a>
