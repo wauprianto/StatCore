@@ -1,6 +1,8 @@
 """StatCore Python public API."""
 
 from . import (
+    advanced,
+    diagnostics,
     distributions,
     group_comparison,
     hypothesis,
@@ -20,6 +22,8 @@ __all__ = [
     "run_request",
     "analyze",
     "describe",
+    "advanced",
+    "diagnostics",
     "distributions",
     "hypothesis",
     "group_comparison",

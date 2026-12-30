@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 · Research Intelligence (unreleased)
+
+- Add cross-language diagnostics: normality (D’Agostino–Pearson), Brown–Forsythe variance test, Tukey IQR flags and multicollinearity (VIF).
+- Add Spearman association, Hedges’ g, Holm-adjusted pairwise Welch comparisons and HC3 ordinary least squares inference.
+- Extend the local Studio with method guidance, research reporting and research visualizations.
+- Keep the existing v1 wire contract and the 25 baseline methods; new features are introduced on the development branch.
+
 ## 1.0.0 · Stable
 
 - Release both SDKs and the CLI with a shared version and the existing v1 wire format. Preserve all 25 method identifiers, the numerical algorithms and the candidate's statistical defaults.

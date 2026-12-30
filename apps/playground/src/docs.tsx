@@ -25,6 +25,7 @@ import {
   parameters,
   labels,
   matches,
+  usesMatrixX,
   snippets,
   fmt,
 } from "./catalog";
@@ -152,6 +153,12 @@ function MethodPage({ id }: { id: Method }) {
     [result.estimate?.estimand, result.estimate?.value],
     ["Mean", result.details.mean],
     ["Rejected", result.details.rejectedCount],
+    [
+      "Flagged observations",
+      result.method === "diagnostics.outliers" ? result.details.count : null,
+    ],
+    ["Maximum VIF", result.details.maxVif],
+    ["Pairwise comparisons", result.details.comparisonCount],
   ].filter(([, v]) => typeof v === "number");
   return (
     <>
@@ -212,7 +219,7 @@ function MethodPage({ id }: { id: Method }) {
                   <code>{k}</code>
                 </td>
                 <td>
-                  {k === "x" && id.startsWith("regression.")
+                  {k === "x" && usesMatrixX(id)
                     ? "Predictor matrix, one row per observation"
                     : (
                         {
@@ -251,12 +258,24 @@ function MethodPage({ id }: { id: Method }) {
       <a
         className="jump"
         href={
-          repo +
-          "/blob/main/docs/" +
-          (groups.slice(3).some(([, ids]) => ids.includes(id))
-            ? "advanced"
-            : "methods") +
-          ".md"
+          [
+            "diagnostics.normality",
+            "diagnostics.levene",
+            "diagnostics.outliers",
+            "diagnostics.vif",
+            "spearman",
+            "effect.hedges_g",
+            "anova.posthoc_welch",
+            "regression.linear_hc3",
+          ].includes(id)
+            ? repo +
+              "/blob/codex/statcore-v1.1-research/docs/research-intelligence.md"
+            : repo +
+              "/blob/main/docs/" +
+              (groups.slice(3).some(([, ids]) => ids.includes(id))
+                ? "advanced"
+                : "methods") +
+              ".md"
         }
       >
         Read the method notes on GitHub <ArrowUpRight size={15} />
@@ -268,10 +287,11 @@ function Install() {
   return (
     <>
       <small>Getting started</small>
-      <h1>Install StatCore 1.0.0</h1>
+      <h1>Install StatCore</h1>
       <p className="lead">
-        Install the stable SDK from the public PyPI or npm registry. Use the
-        versioned GitHub release for example files and source builds.
+        This documentation describes the v1.1.0 development candidate
+        (unreleased). The verified public packages are still 1.0.0; install
+        those for stable analyses.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -289,13 +309,14 @@ function Install() {
         open Studio in this browser.
       </p>
       <Code source={"npm install @wauprianto/statcore@1.0.0"} />
-      <h2>Source build and examples</h2>
+      <h2>Development candidate and examples</h2>
       <p>
-        Clone the release tag to get the example requests and run Studio locally.
+        Use the reviewed development checkout to run the new methods locally. No
+        1.1.0 package has been published.
       </p>
       <Code
         source={
-          "git clone --branch v1.0.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\nnpm ci\nnpm run dev"
+          "git clone --branch codex/statcore-v1.1-research --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
         }
       />
       <a className="jump" href="#requests">
@@ -392,7 +413,7 @@ function Docs() {
           <img src="/core.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.0.0</code>
+        <code>v1.1.0 preview</code>
         <a href={repo} className="git">
           GitHub <ArrowUpRight size={15} />
         </a>

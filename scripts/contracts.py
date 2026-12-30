@@ -80,12 +80,14 @@ registry = {}
 for name, func in sorted(METHODS.items()):
     params = inspect.signature(func).parameters
     fields = {key: types.get(key, num) for key in params}
-    if name.startswith("regression."):
+    if name.startswith("regression.") or name == "diagnostics.vif":
         fields["x"] = {
             "type": "array",
             "minItems": 2,
             "items": {"type": "array", "minItems": 1, "items": num},
         }
+    if name in {"diagnostics.normality", "diagnostics.outliers"}:
+        fields["values"] = {"type": "array", "minItems": 1, "items": num}
     if name == "bayes.beta_binomial":
         fields["n"] = dict(integer, maximum=100000)
     body = obj(**fields)

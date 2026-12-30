@@ -122,6 +122,64 @@ cases.extend(
         ["regression.linear", dict(x=[[1, 2], [2, 4], [3, 6], [4, 8]], y=[2, 3, 5, 6])],
     ]
 )
+
+# V1.1: independent numerical diagnostics, robust inference and comparative studies.
+for n in [20, 40, 80]:
+    values = [rng.gauss(0.7, 1.3) + (i % 9 == 0) * 2 for i in range(n)]
+    related = [v + rng.gauss(0, 0.7) for v in values]
+    design = [[v, w] for v, w in zip(values, related, strict=True)]
+    response = [2 + 0.4 * v - 1.1 * w + rng.gauss(0, 0.5 + abs(v)) for v, w in design]
+    grouped = [
+        values[: n // 3],
+        related[: n // 2],
+        [rng.gauss(1, 0.8) for _ in range(n // 2 + 2)],
+    ]
+    cases.extend(
+        [
+            ["diagnostics.normality", dict(values=values)],
+            ["diagnostics.levene", dict(groups=grouped)],
+            ["diagnostics.outliers", dict(values=values)],
+            ["diagnostics.vif", dict(x=design)],
+            ["regression.linear_hc3", dict(x=design, y=response)],
+            ["effect.hedges_g", dict(group_a=values, group_b=related[: n - 2])],
+            ["anova.posthoc_welch", dict(groups=grouped, alpha=0.01)],
+        ]
+    )
+    for alt in ["two-sided", "less", "greater"]:
+        cases.append(
+            [
+                "spearman",
+                dict(group_a=[round(v) for v in values], group_b=related, alternative=alt),
+            ]
+        )
+cases.extend(
+    [
+        ["diagnostics.normality", dict(values=list(range(20)))],
+        ["diagnostics.normality", dict(values=[1] * 20)],
+        ["diagnostics.normality", dict(values=[1, 2, 3])],
+        ["diagnostics.levene", dict(groups=[[1, 1, 1], [2, 2, 2]])],
+        ["diagnostics.outliers", dict(values=[1, 1, 1, 1, 1, 10])],
+        ["diagnostics.outliers", dict(values=[1, 2, None, 4])],
+        ["diagnostics.vif", dict(x=[[1], [2], [3], [4], [5]])],
+        ["diagnostics.vif", dict(x=[[1, 2], [2, 4], [3, 6], [4, 8], [5, 10]])],
+        [
+            "spearman",
+            dict(group_a=[1, None, 3, 5, 6], group_b=[1, 3, 4, None, 8], nan_policy="omit"),
+        ],
+        ["spearman", dict(group_a=[1, 2, 3, 4, 5], group_b=[5, 4, 3, 2, 1])],
+        ["spearman", dict(group_a=[1, 1, 1], group_b=[1, 2, 3])],
+        [
+            "effect.hedges_g",
+            dict(group_a=[1, None, 3, 4], group_b=[3, 4, 5], nan_policy="omit"),
+        ],
+        ["effect.hedges_g", dict(group_a=[1, 1], group_b=[2, 2])],
+        ["anova.posthoc_welch", dict(groups=[[1, 2, 3], [3, 3, 3]])],
+        [
+            "regression.linear_hc3",
+            dict(x=[[1, 2], [2, 4], [3, 6], [4, 8], [5, 10]], y=[2, 3, 4, 5, 6]),
+        ],
+    ]
+)
 cases.extend([[method, {"bogus": 1}] for method in sorted(METHODS)])
 cases.extend([[method, {}] for method in sorted(METHODS)])
 cases.extend(

@@ -2,6 +2,7 @@
 export type AnalysisRequest =
   | { method: "adjust.pvalues"; params: { alpha?: number; correction?: "holm" | "bonferroni" | "bh" | "benjamini-hochberg" | "fdr_bh"; values: ReadonlyArray<number> } }
   | { method: "anova.oneway"; params: { alpha?: number; groups: ReadonlyArray<ReadonlyArray<number>> } }
+  | { method: "anova.posthoc_welch"; params: { alpha?: number; groups: ReadonlyArray<ReadonlyArray<number>> } }
   | { method: "anova.welch"; params: { alpha?: number; groups: ReadonlyArray<ReadonlyArray<number>> } }
   | { method: "bayes.beta_binomial"; params: { alpha?: number; k: number; n: number; prior_a?: number; prior_b?: number } }
   | { method: "bootstrap.mean"; params: { alpha?: number; repetitions?: number; seed?: number; values: ReadonlyArray<number> } }
@@ -9,9 +10,14 @@ export type AnalysisRequest =
   | { method: "ci.mean"; params: { alpha?: number; nan_policy?: "raise" | "omit"; values: ReadonlyArray<number | null> } }
   | { method: "ci.wilson"; params: { alpha?: number; k: number; n: number } }
   | { method: "describe"; params: { nan_policy?: "raise" | "omit"; values: ReadonlyArray<number | null> } }
+  | { method: "diagnostics.levene"; params: { alpha?: number; groups: ReadonlyArray<ReadonlyArray<number>> } }
+  | { method: "diagnostics.normality"; params: { alpha?: number; values: ReadonlyArray<number> } }
+  | { method: "diagnostics.outliers"; params: { values: ReadonlyArray<number> } }
+  | { method: "diagnostics.vif"; params: { x: ReadonlyArray<ReadonlyArray<number>> } }
   | { method: "distribution"; params: { family: "chi2"; operation: "cdf" | "sf"; x: number; df: number } }
   | { method: "distribution"; params: { family: "normal"; operation: "cdf" | "sf" | "pdf" | "ppf"; x: number; loc?: number; scale?: number } }
   | { method: "distribution"; params: { family: "t"; operation: "cdf" | "sf" | "pdf" | "ppf"; x: number; df: number } }
+  | { method: "effect.hedges_g"; params: { group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
   | { method: "pearson"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
   | { method: "permutation.mean"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number>; repetitions?: number; seed?: number } }
   | { method: "power.means"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; delta: number; power?: number; sd: number } }
@@ -20,7 +26,9 @@ export type AnalysisRequest =
   | { method: "rank.mannwhitney"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number> } }
   | { method: "rank.wilcoxon"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number> } }
   | { method: "regression.linear"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
+  | { method: "regression.linear_hc3"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
   | { method: "regression.logistic"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
+  | { method: "spearman"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
   | { method: "ttest.one"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; mu?: number; nan_policy?: "raise" | "omit"; values: ReadonlyArray<number | null> } }
   | { method: "ttest.paired"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
   | { method: "ttest.pooled"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
@@ -39,6 +47,15 @@ export const parameters = {
     ]
   },
   "anova.oneway": {
+    "required": [
+      "groups"
+    ],
+    "allowed": [
+      "groups",
+      "alpha"
+    ]
+  },
+  "anova.posthoc_welch": {
     "required": [
       "groups"
     ],
@@ -119,6 +136,40 @@ export const parameters = {
       "nan_policy"
     ]
   },
+  "diagnostics.levene": {
+    "required": [
+      "groups"
+    ],
+    "allowed": [
+      "groups",
+      "alpha"
+    ]
+  },
+  "diagnostics.normality": {
+    "required": [
+      "values"
+    ],
+    "allowed": [
+      "values",
+      "alpha"
+    ]
+  },
+  "diagnostics.outliers": {
+    "required": [
+      "values"
+    ],
+    "allowed": [
+      "values"
+    ]
+  },
+  "diagnostics.vif": {
+    "required": [
+      "x"
+    ],
+    "allowed": [
+      "x"
+    ]
+  },
   "distribution": {
     "required": [
       "family",
@@ -134,6 +185,17 @@ export const parameters = {
       "p",
       "loc",
       "scale"
+    ]
+  },
+  "effect.hedges_g": {
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "allowed": [
+      "group_a",
+      "group_b",
+      "nan_policy"
     ]
   },
   "pearson": {
@@ -233,6 +295,17 @@ export const parameters = {
       "alpha"
     ]
   },
+  "regression.linear_hc3": {
+    "required": [
+      "x",
+      "y"
+    ],
+    "allowed": [
+      "x",
+      "y",
+      "alpha"
+    ]
+  },
   "regression.logistic": {
     "required": [
       "x",
@@ -242,6 +315,19 @@ export const parameters = {
       "x",
       "y",
       "alpha"
+    ]
+  },
+  "spearman": {
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "allowed": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative",
+      "nan_policy"
     ]
   },
   "ttest.one": {

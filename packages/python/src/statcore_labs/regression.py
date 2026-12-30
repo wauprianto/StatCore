@@ -181,6 +181,99 @@ def linear(x, y, alpha=0.05):
     )
 
 
+@register("regression.linear_hc3")
+def linear_hc3(x, y, alpha=0.05):
+    """Fit OLS with HC3 sandwich errors and residual-df t/F approximations."""
+    design, response, transform = _design(x, y)
+    n, k = design.shape
+    df = n - k
+    mean = response.mean()
+    centered = response - mean
+    sst = float(centered @ centered)
+    if sst == 0:
+        raise Invalid("DEGENERATE_VARIANCE")
+    if math.sqrt(sst / n) < 1e-13 * abs(mean):
+        raise Invalid("NEAR_CONSTANT")
+    q, r = _qr(design)
+    gamma = np.linalg.solve(r, q.T @ centered)
+    prediction_centered = design @ gamma
+    residual = centered - prediction_centered
+    sse = float(residual @ residual)
+    # Perfect or numerically exact fits cannot support classical t/F inference.
+    if sse <= sst * 1e-24:
+        raise Invalid("DEGENERATE_VARIANCE")
+    mse = sse / df
+    fitted = mean + prediction_centered
+    coefficients = transform @ gamma
+    coefficients[0] += mean
+    inv_r = np.linalg.solve(r, np.eye(k))
+    h = np.clip((q * q).sum(axis=1), 0, 1)
+    if np.any(1 - h <= 1e-12):
+        raise Invalid("DEGENERATE_VARIANCE")
+    # C @ C.T = HC3 covariance in standardized predictor units.
+    # Form its square-root factor directly; do not square the conditioning.
+    factor = inv_r @ (q * (residual / (1 - h))[:, None]).T
+    scale = float(np.max(np.abs(factor)))
+    if scale == 0 or not math.isfinite(scale):
+        raise Invalid("DEGENERATE_VARIANCE")
+    # Full covariance must be estimable. Fail closed if numerically singular.
+    _qr((factor / scale).T, with_q=False)
+    original_factor = transform @ factor
+    standard_errors = np.sqrt((original_factor * original_factor).sum(axis=1))
+    # Joint Wald F test of slopes is invariant to predictor scaling.
+    # Solve against the covariance square-root instead of inverting covariance.
+    _, robust_r = _qr((factor[1:] / scale).T, with_q=False)
+    z = np.linalg.solve(robust_r.T, gamma[1:] / scale)
+    robust_f = float(z @ z) / (k - 1)
+    standardized = []
+    cooks = []
+    warnings = ["HC3_NOT_CLUSTER_ROBUST"]
+    if n < 50 or df < 20:
+        warnings.append("HC3_SMALL_SAMPLE_APPROXIMATION")
+    if np.max(h) > 0.5:
+        warnings.append("HC3_HIGH_LEVERAGE")
+    for e, leverage in zip(residual, h, strict=True):
+        rem = 1 - leverage
+        standardized.append(e / math.sqrt(mse * rem) if rem > 1e-12 else None)
+        cooks.append(e * e * leverage / (k * mse * rem * rem) if rem > 1e-12 else None)
+    if any(v is None for v in standardized):
+        warnings.append("HIGH_LEVERAGE_DIAGNOSTIC_UNDEFINED")
+    r2 = max(0.0, min(1.0, 1 - sse / sst))
+    return dict(
+        **_inference(robust_f, stats.f.sf(robust_f, k - 1, df), df, alpha),
+        estimate=estimate("R squared", r2, "proportion"),
+        sampleSizes={"A": sizes(n)},
+        assumptions=dict.fromkeys(
+            ("independentErrors", "linearMean", "largeSampleApproximation"),
+            "unknown",
+        ),
+        options={
+            "intercept": True,
+            "standardErrors": "HC3",
+            "coefficientInference": "t",
+            "modelInference": "Wald F",
+        },
+        warnings=warnings,
+        details=dict(
+            modelDf=k - 1,
+            residualDf=df,
+            coefficients=_coefficient_rows(coefficients, standard_errors, alpha, df),
+            adjustedR2=1 - (1 - r2) * (n - 1) / df,
+            sse=sse,
+            sst=sst,
+            rmse=math.sqrt(sse / n),
+            residualStandardError=math.sqrt(mse),
+            fitted=fitted.tolist(),
+            residuals=residual.tolist(),
+            leverage=h.tolist(),
+            standardizedResiduals=standardized,
+            cooksDistance=cooks,
+            varianceInflationFactors=(n * (inv_r * inv_r).sum(axis=1)[1:]).tolist(),
+            durbinWatson=float(np.dot(np.diff(residual), np.diff(residual))) / sse,
+        ),
+    )
+
+
 def _logistic_values(a, y, beta):
     z = a @ beta
     abs_z = np.abs(z)

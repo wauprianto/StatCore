@@ -29,6 +29,20 @@
     ],
     "typescript": true
   },
+  "anova.posthoc_welch": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "groups",
+      "alpha"
+    ],
+    "python": "statcore_labs.advanced.posthoc_welch",
+    "required": [
+      "groups"
+    ],
+    "typescript": true
+  },
   "anova.welch": {
     "defaults": {
       "alpha": 0.05
@@ -141,6 +155,56 @@
     ],
     "typescript": true
   },
+  "diagnostics.levene": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "groups",
+      "alpha"
+    ],
+    "python": "statcore_labs.diagnostics.levene",
+    "required": [
+      "groups"
+    ],
+    "typescript": true
+  },
+  "diagnostics.normality": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "values",
+      "alpha"
+    ],
+    "python": "statcore_labs.diagnostics.normality",
+    "required": [
+      "values"
+    ],
+    "typescript": true
+  },
+  "diagnostics.outliers": {
+    "defaults": {},
+    "parameters": [
+      "values"
+    ],
+    "python": "statcore_labs.diagnostics.outliers",
+    "required": [
+      "values"
+    ],
+    "typescript": true
+  },
+  "diagnostics.vif": {
+    "defaults": {},
+    "parameters": [
+      "x"
+    ],
+    "python": "statcore_labs.diagnostics.vif",
+    "required": [
+      "x"
+    ],
+    "typescript": true
+  },
   "distribution": {
     "defaults": {
       "df": null,
@@ -184,6 +248,22 @@
         "ppf"
       ]
     }
+  },
+  "effect.hedges_g": {
+    "defaults": {
+      "nan_policy": "raise"
+    },
+    "parameters": [
+      "group_a",
+      "group_b",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.advanced.hedges_g",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": true
   },
   "pearson": {
     "defaults": {
@@ -333,6 +413,22 @@
     ],
     "typescript": true
   },
+  "regression.linear_hc3": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "x",
+      "y",
+      "alpha"
+    ],
+    "python": "statcore_labs.regression.linear_hc3",
+    "required": [
+      "x",
+      "y"
+    ],
+    "typescript": true
+  },
   "regression.logistic": {
     "defaults": {
       "alpha": 0.05
@@ -346,6 +442,26 @@
     "required": [
       "x",
       "y"
+    ],
+    "typescript": true
+  },
+  "spearman": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "nan_policy": "raise"
+    },
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative",
+      "nan_policy"
+    ],
+    "python": "statcore_labs.advanced.spearman",
+    "required": [
+      "group_a",
+      "group_b"
     ],
     "typescript": true
   },

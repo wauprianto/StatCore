@@ -265,7 +265,8 @@ export function computeRegression(method: string, p: Params, r: Result): void {
     n = a.length,
     k = a[0].length;
   r.sampleSizes = { A: { original: n, included: n, omitted: 0 } };
-  if (method === "regression.linear") {
+  if (method === "regression.linear" || method === "regression.linear_hc3") {
+    const robust = method === "regression.linear_hc3";
     const df = n - k,
       mean = sum(y) / n,
       centered = y.map((v) => v - mean),
@@ -282,7 +283,7 @@ export function computeRegression(method: string, p: Params, r: Result): void {
       invR = inverseUpper(upper),
       coef = matvec(transform, gamma);
     coef[0] += mean;
-    const se = multiply(transform, invR).map((row) =>
+    let se = multiply(transform, invR).map((row) =>
         Math.sqrt(mse * dot(row, row)),
       ),
       leverage = q.map((row) => Math.max(0, Math.min(1, dot(row, row)))),
@@ -299,7 +300,35 @@ export function computeRegression(method: string, p: Params, r: Result): void {
       f = Math.max(0, sst - sse) / (k - 1) / mse;
     if (standardized.some((v) => v === null))
       r.warnings.push("HIGH_LEVERAGE_DIAGNOSTIC_UNDEFINED");
-    inference(r, f, fTail(f, k - 1, df), df, alpha);
+    let modelStatistic = f;
+    if (robust) {
+      check(
+        leverage.every((h) => 1 - h > 1e-12),
+        "DEGENERATE_VARIANCE",
+      );
+      const weightedQ = q.map((row, i) =>
+        row.map((v) => (v * residual[i]) / (1 - leverage[i])),
+      );
+      const factor = multiply(invR, transpose(weightedQ));
+      const scale = Math.max(
+        ...factor.map((row) => Math.max(...row.map(Math.abs))),
+      );
+      check(scale > 0 && Number.isFinite(scale), "DEGENERATE_VARIANCE");
+      const normalized = factor.map((row) => row.map((v) => v / scale));
+      qr(transpose(normalized), false);
+      const originalFactor = multiply(transform, factor);
+      se = originalFactor.map((row) => Math.sqrt(dot(row, row)));
+      const { r: robustR } = qr(transpose(normalized.slice(1)), false);
+      const z = solveLowerTranspose(
+        robustR,
+        gamma.slice(1).map((v) => v / scale),
+      );
+      modelStatistic = dot(z, z) / (k - 1);
+      r.warnings.push("HC3_NOT_CLUSTER_ROBUST");
+      if (n < 50 || df < 20) r.warnings.push("HC3_SMALL_SAMPLE_APPROXIMATION");
+      if (Math.max(...leverage) > 0.5) r.warnings.push("HC3_HIGH_LEVERAGE");
+    }
+    inference(r, modelStatistic, fTail(modelStatistic, k - 1, df), df, alpha);
     r.estimate = { estimand: "R squared", value: r2, unit: "proportion" };
     r.assumptions = {
       independentErrors: "unknown",
@@ -308,6 +337,19 @@ export function computeRegression(method: string, p: Params, r: Result): void {
       normalErrors: "unknown",
     };
     r.options = { intercept: true, standardErrors: "classical" };
+    if (robust) {
+      r.assumptions = {
+        independentErrors: "unknown",
+        linearMean: "unknown",
+        largeSampleApproximation: "unknown",
+      };
+      r.options = {
+        intercept: true,
+        standardErrors: "HC3",
+        coefficientInference: "t",
+        modelInference: "Wald F",
+      };
+    }
     const differences = residual.slice(1).map((v, i) => v - residual[i]);
     r.details = {
       modelDf: k - 1,

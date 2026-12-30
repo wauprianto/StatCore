@@ -1,4 +1,6 @@
 import { parameters } from "./inputs.js";
+import { computeAdvanced } from "./advanced.js";
+import { computeDiagnostics } from "./diagnostics.js";
 import { computeGroupComparison } from "./groupComparison.js";
 import { computeRegression } from "./regression.js";
 import { computeResampling } from "./resampling.js";
@@ -70,7 +72,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "1.0.0",
+      sdk: "1.1.0",
       runtime: "typescript",
       reference: "docs/methods.md",
     },
@@ -132,6 +134,9 @@ function compute(method: Method, p: Params, r: Result) {
     "INVALID_ALTERNATIVE",
   );
   check(policy === "raise" || policy === "omit", "INVALID_POLICY");
+  if (method.startsWith("diagnostics.")) return computeDiagnostics(method, p, r);
+  if (method === "spearman" || method === "effect.hedges_g" || method === "anova.posthoc_welch")
+    return computeAdvanced(method, p, r);
   if (method.startsWith("anova.") || method.startsWith("rank."))
     return computeGroupComparison(method, p, r);
   if (method.startsWith("regression.")) return computeRegression(method, p, r);

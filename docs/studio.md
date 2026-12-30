@@ -13,7 +13,7 @@ npm run dev
 
 Open the local address printed by Vite. For the production bundle, run `npm run build` and serve `apps/playground/dist` over HTTP. Use the headers in [vercel.json](../vercel.json) on a static host. The development server uses a local connection for hot reload.
 
-Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for 25 method guides. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
+Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for 25 stable method guides. The 1.1 development build adds eight methods and their guides, bringing the local total to 33. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
 
 ## First analysis
 
@@ -74,3 +74,8 @@ Smoke tests install an npm tarball offline into an empty directory, compile a st
 ## V3 research tools
 
 Open Modeling & groups, Rank methods, or Research methods in the left navigation. Regression accepts one predictor observation per line, with one numeric/binary outcome per observation; CSV import supports choosing an outcome and multiple numeric predictors. Do not include a constant/intercept column. ANOVA and Kruskal–Wallis accept one independent group per line. Resampling exposes repetitions and seed. Bayesian output labels the posterior credible interval. Multiple correction lists original and adjusted p-values. The Details tab exposes the complete diagnostics and assumptions; the Export menu offers a reproducible Markdown report with original inputs and provenance. Review reports for private data before sharing. See [Advanced methods](advanced.md).
+
+
+## Research Intelligence (1.1 development)
+
+The candidate adds a design-first method selector, Normal Q–Q plot with point inspection, group-value and IQR plots, Spearman scatterplot, VIF and Holm-adjusted comparison tables, HC3 coefficient inference, and bilingual result interpretation. Research reports include the exact request, complete result, assumptions and version provenance. VIF CSV import selects predictors only; no outcome is needed. See [the new methods](research-intelligence.md) and [reproducible case study](research-case-study.md). These additions are not yet in the hosted stable 1.0.0 build.
