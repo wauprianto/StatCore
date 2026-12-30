@@ -94,6 +94,45 @@
       "additionalProperties": false,
       "properties": {
         "method": {
+          "const": "anova.posthoc_welch"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "groups": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              "maxItems": 30,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "groups"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
           "const": "anova.welch"
         },
         "params": {
@@ -395,6 +434,141 @@
       "additionalProperties": false,
       "properties": {
         "method": {
+          "const": "diagnostics.levene"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "groups": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              "maxItems": 30,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "groups"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "diagnostics.normality"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "values": {
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "diagnostics.outliers"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "values": {
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "diagnostics.vif"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "x"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
           "const": "distribution"
         },
         "params": {
@@ -446,6 +620,63 @@
             "family",
             "operation",
             "x"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "effect.hedges_g"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "group_a": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
           ],
           "type": "object"
         }
@@ -910,6 +1141,52 @@
       "additionalProperties": false,
       "properties": {
         "method": {
+          "const": "regression.linear_hc3"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "x": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            "y": {
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
           "const": "regression.logistic"
         },
         "params": {
@@ -942,6 +1219,75 @@
           "required": [
             "x",
             "y"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "spearman"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "nan_policy": {
+              "enum": [
+                "raise",
+                "omit"
+              ]
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
           ],
           "type": "object"
         }

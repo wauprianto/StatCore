@@ -11,13 +11,30 @@ export const groups: [string, Method[]][] = [
       "ztest.two",
       "chisquare",
       "pearson",
+      "spearman",
     ],
   ],
   ["Explore", ["describe", "distribution", "ci.mean", "ci.wilson"]],
   ["Sample planning", ["power.means", "power.proportions"]],
   [
     "Modeling & groups",
-    ["regression.linear", "regression.logistic", "anova.oneway", "anova.welch"],
+    [
+      "regression.linear",
+      "regression.linear_hc3",
+      "regression.logistic",
+      "anova.oneway",
+      "anova.welch",
+      "anova.posthoc_welch",
+    ],
+  ],
+  [
+    "Statistical diagnostics",
+    [
+      "diagnostics.normality",
+      "diagnostics.levene",
+      "diagnostics.outliers",
+      "diagnostics.vif",
+    ],
   ],
   ["Rank methods", ["rank.mannwhitney", "rank.wilcoxon", "rank.kruskal"]],
   [
@@ -27,6 +44,7 @@ export const groups: [string, Method[]][] = [
       "permutation.mean",
       "bayes.beta_binomial",
       "adjust.pvalues",
+      "effect.hedges_g",
     ],
   ],
 ];
@@ -206,6 +224,86 @@ export const catalog: Record<Method, [string, string, Params]> = {
     "Update a Beta prior after observing binomial successes; compute equal-tailed posterior credible limits.",
     { k: 14, n: 20, prior_a: 1, prior_b: 1 },
   ],
+  "diagnostics.normality": [
+    "Normality (D’Agostino–Pearson)",
+    "Assess departure from normality with skewness and kurtosis; not proof of normality.",
+    {
+      values: [
+        4, 7, 8, 9, 11, 12, 13, 14, 14, 15, 16, 16, 17, 18, 19, 20, 20, 21, 22,
+        23, 24, 26, 29, 38,
+      ],
+    },
+  ],
+  "diagnostics.levene": [
+    "Brown–Forsythe variance test",
+    "Compare absolute deviations from group medians to assess variance homogeneity.",
+    {
+      groups: [
+        [12, 13, 11, 15, 14],
+        [16, 18, 17, 19, 15],
+        [8, 14, 15, 12, 20],
+      ],
+    },
+  ],
+  "diagnostics.outliers": [
+    "Tukey IQR outlier flags",
+    "Flag observations outside quartile fences without deleting any data.",
+    { values: [6, 8, 9, 10, 11, 12, 13, 14, 45] },
+  ],
+  "diagnostics.vif": [
+    "Multicollinearity (VIF)",
+    "Assess predictor variance inflation without a response variable.",
+    {
+      x: [
+        [1, 2],
+        [2, 1],
+        [3, 4],
+        [4, 2],
+        [5, 5],
+        [6, 3],
+        [7, 6],
+        [8, 4],
+      ],
+    },
+  ],
+  spearman: [
+    "Spearman correlation",
+    "Measure monotonic association using average ranks and approximate inference.",
+    { group_a: [1, 2, 2, 4, 5, 7, 8, 9], group_b: [2, 3, 5, 4, 6, 6, 9, 8] },
+  ],
+  "effect.hedges_g": [
+    "Hedges’ g",
+    "Estimate the standardized mean difference with small-sample correction.",
+    { group_a: a, group_b: b },
+  ],
+  "anova.posthoc_welch": [
+    "Post-hoc Welch comparisons",
+    "Compare all pairs of group means with Holm multiplicity adjustment.",
+    {
+      groups: [
+        [12, 13, 11, 15, 14],
+        [16, 18, 17, 19, 15],
+        [8, 14, 15, 12, 20],
+      ],
+    },
+  ],
+  "regression.linear_hc3": [
+    "Robust linear regression (HC3)",
+    "Fit ordinary least squares with heteroskedasticity-consistent HC3 covariance.",
+    {
+      x: [
+        [1, 2],
+        [2, 1],
+        [3, 4],
+        [4, 2],
+        [5, 5],
+        [6, 3],
+        [7, 6],
+        [8, 4],
+      ],
+      y: [5, 8, 9, 12, 12, 17, 17, 20],
+    },
+  ],
   "adjust.pvalues": [
     "Multiple testing correction",
     "Adjust a family of p-values using Holm, Bonferroni or Benjamini–Hochberg.",
@@ -279,11 +377,21 @@ function parseNumber(v: string) {
 export const arrayKeys = ["group_a", "group_b", "values", "y"];
 export const matrixKeys = ["table", "groups", "x"];
 export const usesNanPolicy = (m: Method) =>
-  /^(describe|ttest\.|ci\.mean|pearson$)/.test(m);
+  /^(describe|ttest\.|ci\.mean|pearson$|spearman$|effect\.hedges_g$)/.test(m);
 export const usesAlternative = (m: Method) =>
-  /^(ttest|ztest|pearson|power|rank\.mannwhitney|rank\.wilcoxon|permutation)/.test(
+  /^(ttest|ztest|pearson|spearman|power|rank\.mannwhitney|rank\.wilcoxon|permutation)/.test(
     m,
   );
+export const usesAlpha = (m: Method) =>
+  ![
+    "describe",
+    "distribution",
+    "diagnostics.outliers",
+    "diagnostics.vif",
+    "effect.hedges_g",
+  ].includes(m);
+export const usesMatrixX = (m: Method) =>
+  m.startsWith("regression.") || m === "diagnostics.vif";
 export function parameters(m: Method, f: Form): Params {
   const p: Params = {};
   for (const k of Object.keys(catalog[m][2])) {
@@ -291,17 +399,13 @@ export function parameters(m: Method, f: Form): Params {
       if (!f[k].trim()) throw Error("Enter sample values.");
       p[k] = vector(f[k]);
       if (usesNanPolicy(m)) p.nan_policy = f.nan_policy;
-    } else if (
-      k === "table" ||
-      k === "groups" ||
-      (k === "x" && m.startsWith("regression."))
-    )
+    } else if (k === "table" || k === "groups" || (k === "x" && usesMatrixX(m)))
       p[k] = f[k].trim().split("\n").map(vector);
     else if (["family", "operation", "correction"].includes(k)) p[k] = f[k];
     else p[k] = parseNumber(f[k]);
   }
   if (m === "distribution" && f.family !== "normal") p.df = parseNumber(f.df);
-  if (!["describe", "distribution"].includes(m)) p.alpha = parseNumber(f.alpha);
+  if (usesAlpha(m)) p.alpha = parseNumber(f.alpha);
   if (usesAlternative(m)) p.alternative = f.alternative;
   return p;
 }
@@ -332,6 +436,30 @@ export function snippets(m: Method, p: Params) {
   };
 }
 export function explain(r: Result) {
+  if (r.method === "diagnostics.normality")
+    return (
+      (r.decision === "reject"
+        ? "The test detects departure from normality."
+        : "The test does not detect sufficient evidence of departure from normality.") +
+      " This does not establish normality; examine a Q–Q plot, sample size and study design."
+    );
+  if (r.method === "diagnostics.levene")
+    return (
+      (r.decision === "reject"
+        ? "The test indicates different group variances."
+        : "There is insufficient evidence of different group variances.") +
+      " Equal variance is not established by a non-significant result."
+    );
+  if (r.method === "diagnostics.outliers")
+    return "Tukey fences flag unusual observations for investigation. A flag does not prove error and no observations are automatically removed.";
+  if (r.method === "diagnostics.vif")
+    return "VIF quantifies coefficient variance inflation due to predictor dependence. Thresholds are heuristics, not tests; consider design and interpretability.";
+  if (r.method === "effect.hedges_g")
+    return "Hedges’ g is the bias-adjusted mean difference (A minus B) standardized by the pooled sample SD. No p-value or interval is estimated by this method.";
+  if (r.method === "anova.posthoc_welch")
+    return "Review Holm-adjusted p-values for the whole family of pairwise Welch tests. No omnibus decision is returned; preserve the comparison family and study design.";
+  if (r.method === "regression.linear_hc3")
+    return "OLS coefficients are estimated with HC3 robust covariance. The robust joint F and coefficient t reference distributions are approximate; HC3 does not correct dependence, omitted variables or misspecification.";
   if (r.method === "bayes.beta_binomial")
     return "The credible interval describes posterior uncertainty in the success probability, conditional on the Beta prior and observed data. It is not a frequentist confidence interval.";
   if (r.method === "bootstrap.mean")
@@ -383,6 +511,14 @@ export function explain(r: Result) {
 export function matches(id: Method, search: string, group: string) {
   const tag: Partial<Record<Method, string>> = {
     "regression.linear": "ols regresi",
+    "regression.linear_hc3": "hc3 robust standard errors heteroscedasticity",
+    "diagnostics.normality": "normality normalitas skew kurtosis",
+    "diagnostics.levene": "homogenitas variance levene brown forsythe",
+    "diagnostics.outliers": "outlier iqr pencilan",
+    "diagnostics.vif": "multicollinearity multikolinearitas vif",
+    "anova.posthoc_welch": "post hoc multiple comparisons holm",
+    "effect.hedges_g": "effect size cohen d hedges",
+    spearman: "rank correlation korelasi",
     "regression.logistic": "logit regresi",
     "ttest.welch": "uji t independent",
     describe: "deskriptif mean median",

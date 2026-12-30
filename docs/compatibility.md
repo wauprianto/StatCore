@@ -1,6 +1,6 @@
 # API v1 compatibility and migration
 
-Both SDKs use version `1.0.0`. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. The method names, statistical defaults and schemas are unchanged.
+The stable release remains `1.0.0`; the development candidate for both SDKs is `1.1.0` and is not published. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
@@ -26,3 +26,5 @@ Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndepend
 After 1.0, patches fix defects and document numerical changes. Minor releases may add methods and optional capabilities. Renaming public exports, changing required fields, changing a default estimand or removing a method requires a major version. The public surface consists of the documented SDK exports, CLI commands, registry semantics and v1 request and result schemas. Helper modules, UI layout and wording may evolve.
 
 Before removal, announce a replacement in the changelog, document a migration example and keep the old interface for at least two minor releases through the rest of its major line. Security corrections may require immediate restriction with a published explanation. Current fixtures check the previous schemas, registry defaults, categorical decisions and numerical tolerances. Review any change to frozen snapshots with a compatibility note. Never loosen a test simply to ship a release.
+
+1.1.0 adds eight method identifiers. Existing method identifiers and their parameters are preserved; previously supported requests remain valid. Applications that enumerate method identifiers should handle additional values.

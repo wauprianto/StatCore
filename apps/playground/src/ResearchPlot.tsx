@@ -1,12 +1,349 @@
-import React from "react";
-import type { Result } from "@wauprianto/statcore";
+import React, { useState } from "react";
+import { analyze, type Params, type Result } from "@wauprianto/statcore";
 import { fmt } from "./catalog";
 
 const finiteArray = (v: unknown): v is number[] =>
   Array.isArray(v) &&
   v.every((x) => typeof x === "number" && Number.isFinite(x));
 
-export function ResearchPlot({ r }: { r: Result }) {
+function DetailGrid({
+  title,
+  rows,
+  columns,
+}: {
+  title: string;
+  rows: Params[];
+  columns: [string, string][];
+}) {
+  const [limit, setLimit] = useState(20);
+  return (
+    <div className="plot research-plot">
+      <div className="between">
+        <strong>{title}</strong>
+        <small>{rows.length} rows</small>
+      </div>
+      <div className="research-detail-table" tabIndex={0} aria-label={title}>
+        <table>
+          <thead>
+            <tr>
+              {columns.map(([key, label]) => (
+                <th key={key}>{label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, limit).map((row, i) => (
+              <tr key={i}>
+                {columns.map(([key]) => (
+                  <td key={key}>
+                    {typeof row[key] === "boolean"
+                      ? row[key]
+                        ? "Yes"
+                        : "No"
+                      : fmt(row[key])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 20 && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setLimit(limit === rows.length ? 20 : rows.length)}
+        >
+          {limit === rows.length ? "Show fewer rows" : "Show all rows"}
+        </button>
+      )}
+    </div>
+  );
+}
+type Point = { x: number; y: number; flag?: boolean };
+function PointPlot({
+  points,
+  title,
+  xLabel,
+  yLabel,
+}: {
+  points: Point[];
+  title: string;
+  xLabel: string;
+  yLabel: string;
+}) {
+  const stride = Math.max(1, Math.ceil(points.length / 500));
+  const visible = points.filter((_, i) => i % stride === 0);
+  const [index, setIndex] = useState(0);
+  if (!visible.length) return null;
+  const selected = visible[Math.min(index, visible.length - 1)];
+  // Normalize first, preventing overflow for large finite input values.
+  const normal = (key: "x" | "y") => {
+    let scale = 1;
+    for (const p of points) scale = Math.max(scale, Math.abs(p[key]));
+    let low = Infinity,
+      high = -Infinity;
+    for (const p of points) {
+      low = Math.min(low, p[key] / scale);
+      high = Math.max(high, p[key] / scale);
+    }
+    return {
+      low: low * scale,
+      high: high * scale,
+      unit: (v: number) =>
+        high === low ? 0.5 : (v / scale - low) / (high - low),
+    };
+  };
+  const xx = normal("x"),
+    yy = normal("y");
+  const x = (v: number) => 54 + 472 * xx.unit(v),
+    y = (v: number) => 166 - 138 * yy.unit(v);
+  return (
+    <div className="plot research-plot">
+      <div className="between">
+        <strong>{title}</strong>
+        <small>{points.length} observations</small>
+      </div>
+      <svg
+        viewBox="0 0 560 215"
+        role="img"
+        aria-label={title + "; " + xLabel + " by " + yLabel}
+      >
+        {[28, 74, 120, 166].map((v) => (
+          <line
+            key={v}
+            x1="54"
+            x2="526"
+            y1={v}
+            y2={v}
+            stroke="var(--line)"
+            strokeDasharray="4 5"
+          />
+        ))}
+        <text x="50" y="32" textAnchor="end" fill="var(--sub)" fontSize="10">
+          {fmt(yy.high)}
+        </text>
+        <text x="50" y="170" textAnchor="end" fill="var(--sub)" fontSize="10">
+          {fmt(yy.low)}
+        </text>
+        <text x="54" y="183" fill="var(--sub)" fontSize="10">
+          {fmt(xx.low)}
+        </text>
+        <text x="526" y="183" textAnchor="end" fill="var(--sub)" fontSize="10">
+          {fmt(xx.high)}
+        </text>
+        <text
+          x="290"
+          y="203"
+          textAnchor="middle"
+          fill="var(--sub)"
+          fontSize="12"
+        >
+          {xLabel} · {yLabel}
+        </text>
+        {visible.map((pt, i) => (
+          <circle
+            key={i}
+            cx={x(pt.x)}
+            cy={y(pt.y)}
+            r={pt === selected ? 6 : 3.5}
+            stroke={pt === selected ? "var(--text)" : "none"}
+            fill={pt.flag ? "var(--amber)" : "var(--curve)"}
+            opacity=".85"
+            onClick={() => setIndex(i)}
+          >
+            <title>
+              {xLabel} {fmt(pt.x)}; {yLabel} {fmt(pt.y)}
+            </title>
+          </circle>
+        ))}
+      </svg>
+      <div className="point-control">
+        <label>
+          Inspect plotted point{" "}
+          <input
+            type="range"
+            min="0"
+            max={visible.length - 1}
+            value={Math.min(index, visible.length - 1)}
+            onChange={(e) => setIndex(Number(e.target.value))}
+          />
+        </label>
+        <small>
+          {xLabel}: {fmt(selected.x)} · {yLabel}: {fmt(selected.y)}
+          {selected.flag ? " · Flagged" : ""}
+        </small>
+      </div>
+      {stride > 1 && (
+        <small>
+          Display deterministically thinned to {visible.length} points; analysis
+          uses all valid observations.
+        </small>
+      )}
+    </div>
+  );
+}
+const number = (x: unknown): x is number =>
+  typeof x === "number" && Number.isFinite(x);
+function AdvancedPlot({ r, params }: { r: Result; params: Params }) {
+  if (r.method === "diagnostics.outliers") {
+    const flags = Array.isArray(r.details.outliers)
+      ? (r.details.outliers as Params[])
+      : [];
+    const lo = r.details.lowerFence,
+      hi = r.details.upperFence;
+    const values = Array.isArray(params.values) ? params.values : [];
+    const points = values.flatMap((v, i) =>
+      number(v)
+        ? [
+            {
+              x: i + 1,
+              y: v,
+              flag: number(lo) && number(hi) && (v < lo || v > hi),
+            },
+          ]
+        : [],
+    );
+    return (
+      <>
+        <PointPlot
+          title="Observations and IQR flags"
+          points={points}
+          xLabel="Observation"
+          yLabel="Value"
+        />
+        <DetailGrid
+          title="Flagged observations"
+          rows={flags}
+          columns={[
+            ["index", "Index (0-based)"],
+            ["value", "Value"],
+          ]}
+        />
+        <small>
+          Review reasons for flagged values before considering exclusion.
+        </small>
+      </>
+    );
+  }
+  if (r.method === "diagnostics.vif" && Array.isArray(r.details.predictors)) {
+    const rows = r.details.predictors as Params[];
+    return (
+      <DetailGrid
+        title="Variance inflation by predictor"
+        rows={rows}
+        columns={[
+          ["term", "Predictor"],
+          ["vif", "VIF"],
+          ["tolerance", "Tolerance"],
+        ]}
+      />
+    );
+  }
+  if (r.method === "anova.posthoc_welch" && Array.isArray(r.details.pairwise))
+    return (
+      <DetailGrid
+        title="Pairwise Welch comparisons"
+        rows={r.details.pairwise as Params[]}
+        columns={[
+          ["group1", "Group 1"],
+          ["group2", "Group 2"],
+          ["diff", "Difference"],
+          ["t", "t"],
+          ["df", "df"],
+          ["pValue", "Raw p"],
+          ["adjustedPValue", "Adjusted p"],
+          ["reject", "Reject H₀"],
+        ]}
+      />
+    );
+  if (r.method === "spearman") {
+    const a = Array.isArray(params.x)
+      ? params.x
+      : Array.isArray(params.group_a)
+        ? params.group_a
+        : [];
+    const b = Array.isArray(params.y)
+      ? params.y
+      : Array.isArray(params.group_b)
+        ? params.group_b
+        : [];
+    const points = a.flatMap((v, i) =>
+      number(v) && number(b[i]) ? [{ x: v, y: b[i] }] : [],
+    );
+    return (
+      <PointPlot
+        title="Observed pairs (original values)"
+        points={points}
+        xLabel="X"
+        yLabel="Y"
+      />
+    );
+  }
+  if (r.method === "diagnostics.levene" || r.method === "effect.hedges_g") {
+    const groups =
+      r.method === "diagnostics.levene" && Array.isArray(params.groups)
+        ? params.groups
+        : [params.group_a, params.group_b];
+    const points = groups.flatMap((group, i) =>
+      Array.isArray(group)
+        ? group.filter(number).map((y) => ({ x: i + 1, y }))
+        : [],
+    );
+    return (
+      <PointPlot
+        points={points}
+        title="Observed values by group"
+        xLabel="Group"
+        yLabel="Value"
+      />
+    );
+  }
+  if (r.method === "diagnostics.normality") {
+    const v = (Array.isArray(params.values) ? params.values : [])
+      .filter(number)
+      .sort((a, b) => a - b);
+    // At most 500 quantiles, sampled by original rank (including both extremes).
+    // This display does not change the full-sample normality test.
+    const count = Math.min(v.length, 500);
+    const points = Array.from({ length: count }, (_, j) => {
+      const i = Math.round((j * (v.length - 1)) / Math.max(1, count - 1));
+      const quantile = analyze("distribution", {
+        family: "normal",
+        operation: "ppf",
+        x: (i + 0.5) / v.length,
+      }).estimate?.value;
+      return number(quantile) ? [{ x: quantile, y: v[i] }] : [];
+    }).flat();
+    return (
+      <>
+        <PointPlot
+          title="Normal Q–Q plot"
+          points={points}
+          xLabel="Theoretical normal quantile"
+          yLabel="Observed quantile"
+        />
+        <small>
+          Approximately linear alignment supports visual consistency with a
+          normal distribution, not proof.
+          {count < v.length
+            ? ` Display shows ${count} of ${v.length} ordered observations; the test uses all.`
+            : ""}
+        </small>
+      </>
+    );
+  }
+  return null;
+}
+
+export function ResearchPlot({ r, params }: { r: Result; params: Params }) {
+  if (
+    r.method.startsWith("diagnostics.") ||
+    r.method === "spearman" ||
+    r.method === "anova.posthoc_welch" ||
+    r.method === "effect.hedges_g"
+  )
+    return <AdvancedPlot r={r} params={params} />;
   if (
     r.method.startsWith("regression.") &&
     finiteArray(r.details.fitted) &&

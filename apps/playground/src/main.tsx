@@ -42,14 +42,17 @@ import {
   arrayKeys,
   usesNanPolicy,
   usesAlternative,
+  usesAlpha,
+  usesMatrixX,
   fmt,
-  explain,
   snippets,
   type Form,
 } from "./catalog";
 import { Chart } from "./Chart";
 import { ResearchPlot } from "./ResearchPlot";
 import "./style.css";
+import "./research.css";
+import { interpretResearch, researchReport } from "./ResearchReport";
 
 type Run = { method: Method; params: Params; form: Form; result: Result };
 type Csv = { headers: string[]; rows: string[][] };
@@ -59,14 +62,15 @@ function initialMethod(): Method {
   return Object.hasOwn(catalog, id) ? (id as Method) : "ttest.welch";
 }
 const tabs = ["Results", "Details", "Code"] as const;
-const icons = [
-  FlaskConical,
-  BarChart3,
-  Calculator,
-  ChartSpline,
-  Activity,
-  BookOpen,
-];
+const icons: Record<string, typeof Activity> = {
+  "Hypothesis tests": FlaskConical,
+  Explore: BarChart3,
+  "Sample planning": Calculator,
+  "Modeling & groups": ChartSpline,
+  "Statistical diagnostics": ShieldCheck,
+  "Rank methods": Activity,
+  "Research methods": BookOpen,
+};
 const errorLabels: Form = {
   INVALID_INPUT_OR_RANGE: "Check the input values and supported numeric range.",
   NONFINITE_VALUE:
@@ -93,18 +97,7 @@ function download(
     type === "request"
       ? JSON.stringify({ method: r.method, params }, null, 2)
       : type === "md"
-        ? "# StatCore reproducible analysis\n\nMethod: " +
-          r.method +
-          "\n\nSDK: " +
-          r.provenance.sdk +
-          "\n\n## Interpretation\n" +
-          explain(r) +
-          "\n\n## Inputs (check for sensitive data before sharing)\n\n" +
-          "\x60\x60\x60json\n" +
-          JSON.stringify(params, null, 2) +
-          "\n\x60\x60\x60\n\n## Full result and provenance\n\n\x60\x60\x60json\n" +
-          JSON.stringify(r, null, 2) +
-          "\n\x60\x60\x60\n"
+        ? researchReport(r, params)
         : type === "json"
           ? JSON.stringify(r, null, 2)
           : rows
@@ -146,70 +139,112 @@ function Results({ run }: { run: Run }) {
     [copy, setCopy] = useState("");
   const code = snippets(m, params)[lang];
   const ci = r.confidenceInterval;
+  const interpretation = interpretResearch(r);
+  const [interpretationLang, setInterpretationLang] = useState<"en" | "id">(
+    "en",
+  );
   const statisticName =
-    m === "pearson"
-      ? "Pearson r"
-      : m === "chisquare" || m === "rank.kruskal"
-        ? "χ² statistic"
-        : m.startsWith("ztest")
-          ? "z-statistic"
-          : m.startsWith("anova") || m === "regression.linear"
-            ? "F statistic"
-            : m === "regression.logistic"
-              ? "Likelihood-ratio χ²"
-              : m === "rank.mannwhitney"
-                ? "U statistic"
-                : m === "rank.wilcoxon"
-                  ? "W+ statistic"
-                  : m === "permutation.mean"
-                    ? "Mean difference"
-                    : "t-statistic";
+    m === "spearman"
+      ? "Spearman ρ"
+      : m === "diagnostics.normality"
+        ? "Normality statistic"
+        : m === "diagnostics.levene"
+          ? "Levene statistic"
+          : m === "pearson"
+            ? "Pearson r"
+            : m === "chisquare" || m === "rank.kruskal"
+              ? "χ² statistic"
+              : m.startsWith("ztest")
+                ? "z-statistic"
+                : m.startsWith("anova") || m.startsWith("regression.linear")
+                  ? "F statistic"
+                  : m === "regression.logistic"
+                    ? "Likelihood-ratio χ²"
+                    : m === "rank.mannwhitney"
+                      ? "U statistic"
+                      : m === "rank.wilcoxon"
+                        ? "W+ statistic"
+                        : m === "permutation.mean"
+                          ? "Mean difference"
+                          : "t-statistic";
   const observedN = Object.values(r.sampleSizes).reduce(
     (n, x) => n + x.included,
     0,
   );
-  const metrics = r.hypothesis
-    ? [
-        [statisticName, r.statistic],
-        ["p-value", r.pValue],
-        r.df !== null
-          ? ["Degrees of freedom", r.df]
-          : m === "rank.wilcoxon"
-            ? ["Nonzero pairs", r.sampleSizes.A?.included ?? observedN]
-            : ["Observations", observedN],
-      ]
-    : m === "describe"
+  const metrics =
+    r.hypothesis && r.pValue !== null
       ? [
-          ["Mean", r.details.mean],
-          ["Median", r.details.median],
-          ["Sample SD", r.details.sampleSd],
+          [statisticName, r.statistic],
+          ["p-value", r.pValue],
+          r.df !== null
+            ? ["Degrees of freedom", r.df]
+            : m === "rank.wilcoxon"
+              ? ["Nonzero pairs", r.sampleSizes.A?.included ?? observedN]
+              : ["Observations", observedN],
         ]
-      : ci
+      : m === "effect.hedges_g"
         ? [
-            ["Estimate", r.estimate?.value],
-            ["Lower", ci.low],
-            ["Upper", ci.high],
+            ["Hedges’ g", r.estimate?.value],
+            ["Mean difference", r.details.meanDifference],
+            ["Pooled SD", r.details.pooledSD],
           ]
-        : m === "distribution"
+        : m === "anova.posthoc_welch"
           ? [
-              [String(params.operation).toUpperCase(), r.estimate?.value],
-              ["Input", params.x],
+              ["Comparisons", r.details.comparisonCount],
+              ["α", r.alpha],
             ]
-          : m === "adjust.pvalues"
+          : m === "diagnostics.outliers"
             ? [
-                ["Rejected", r.details.rejectedCount],
-                [
-                  "Total tests",
-                  Array.isArray(r.details.adjustedPValues)
-                    ? r.details.adjustedPValues.length
-                    : null,
-                ],
-                ["α", r.alpha],
+                ["Flagged", r.details.count],
+                ["IQR", r.details.iqr],
+                ["Observations", observedN],
               ]
-            : [
-                ["Per group", r.estimate?.value],
-                ["Total required", r.details.total],
-              ];
+            : m === "diagnostics.vif"
+              ? [
+                  ["Max VIF", r.details.maxVif],
+                  [
+                    "Predictors",
+                    Array.isArray(r.details.predictors)
+                      ? r.details.predictors.length
+                      : null,
+                  ],
+                  ["Observations", observedN],
+                ]
+              : m === "describe"
+                ? [
+                    ["Mean", r.details.mean],
+                    ["Median", r.details.median],
+                    ["Sample SD", r.details.sampleSd],
+                  ]
+                : ci
+                  ? [
+                      ["Estimate", r.estimate?.value],
+                      ["Lower", ci.low],
+                      ["Upper", ci.high],
+                    ]
+                  : m === "distribution"
+                    ? [
+                        [
+                          String(params.operation).toUpperCase(),
+                          r.estimate?.value,
+                        ],
+                        ["Input", params.x],
+                      ]
+                    : m === "adjust.pvalues"
+                      ? [
+                          ["Rejected", r.details.rejectedCount],
+                          [
+                            "Total tests",
+                            Array.isArray(r.details.adjustedPValues)
+                              ? r.details.adjustedPValues.length
+                              : null,
+                          ],
+                          ["α", r.alpha],
+                        ]
+                      : [
+                          ["Per group", r.estimate?.value],
+                          ["Total required", r.details.total],
+                        ];
   const table = (data: Params) => (
     <dl>
       {Object.entries(data).map(([k, v]) => (
@@ -247,7 +282,7 @@ function Results({ run }: { run: Run }) {
               ))}
             </div>
             <Chart r={r} />
-            <ResearchPlot r={r} />
+            <ResearchPlot r={r} params={params} />
             {m.startsWith("regression.") &&
               Array.isArray(r.details.coefficients) && (
                 <div className="preview advanced-coefficients">
@@ -334,7 +369,28 @@ function Results({ run }: { run: Run }) {
                 <Info size={17} />
                 <strong>Interpretation</strong>
               </div>
-              <p>{explain(r)}</p>
+              <div
+                className="research-language"
+                aria-label="Interpretation language"
+              >
+                <button
+                  type="button"
+                  aria-pressed={interpretationLang === "en"}
+                  onClick={() => setInterpretationLang("en")}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={interpretationLang === "id"}
+                  onClick={() => setInterpretationLang("id")}
+                >
+                  Indonesia
+                </button>
+              </div>
+              <p lang={interpretationLang}>
+                {interpretation[interpretationLang]}
+              </p>
               {r.warnings.map((w) => (
                 <small key={w}>{w.replaceAll("_", " ")}</small>
               ))}
@@ -462,7 +518,10 @@ function App() {
     output = useRef<HTMLDivElement>(null);
   const [title, desc, defaults] = catalog[method];
   const regressionMode = method.startsWith("regression.");
-  const columns = Object.keys(defaults).filter((k) => arrayKeys.includes(k));
+  const matrixMode = usesMatrixX(method);
+  const columns = Object.keys(defaults).filter(
+    (k) => arrayKeys.includes(k) && !(matrixMode && k === "x"),
+  );
   const [predictorColumns, setPredictorColumns] = useState<number[]>([]);
 
   const dirty =
@@ -603,28 +662,37 @@ function App() {
     work({ csv }, (d) => {
       setCsv(d.csv);
       setMap([0, d.csv.headers.length > 1 ? 1 : 0]);
-      setPredictorColumns(d.csv.headers.length > 1 ? [1] : []);
+      setPredictorColumns(
+        regressionMode
+          ? d.csv.headers.length > 1
+            ? [1]
+            : []
+          : d.csv.headers.map((_, i) => i),
+      );
     });
   }
   function apply() {
     if (!csv) return;
     try {
       const f = { ...form };
-      if (regressionMode) {
+      if (matrixMode) {
         const predictors = predictorColumns
-          .filter((i) => i !== map[0])
+          .filter((i) => !regressionMode || i !== map[0])
           .sort((a, b) => a - b);
-        if (!predictors.length)
+        if (!predictors.length || (!regressionMode && predictors.length < 2))
           throw Error(
-            "Choose at least one predictor column distinct from the outcome.",
+            regressionMode
+              ? "Choose at least one predictor column distinct from the outcome."
+              : "Choose at least two predictor columns.",
           );
         const read = (row: string[], index: number) => {
           const v = row[index]?.trim();
           if (!v || !Number.isFinite(Number(v)))
-            throw Error("Regression requires numeric, complete rows.");
+            throw Error("Predictor matrices require numeric, complete rows.");
           return v;
         };
-        f.y = csv.rows.map((row) => read(row, map[0])).join(", ");
+        if (regressionMode)
+          f.y = csv.rows.map((row) => read(row, map[0])).join(", ");
         f.x = csv.rows
           .map((row) => predictors.map((i) => read(row, i)).join(", "))
           .join("\n");
@@ -719,7 +787,7 @@ function App() {
             </p>
           )}
           {filtered.map(([name, keys]) => {
-            const Icon = icons[groups.findIndex((g) => g[0] === name)];
+            const Icon = icons[name] ?? Activity;
             return (
               <div key={name}>
                 <h4>
@@ -814,6 +882,45 @@ function App() {
             </div>
             <p>{desc}</p>
           </div>
+          <details className="method-selector panel">
+            <summary>
+              Choose a statistical method{" "}
+              <span>Study design first · diagnostics second</span>
+            </summary>
+            <div className="method-selector-body">
+              <p>
+                Review independence, measurement scale and study design first.
+                Diagnostics inform judgment but cannot prove model assumptions.
+              </p>
+              <div className="method-selector-grid">
+                {[
+                  ["Compare independent means", "ttest.welch"],
+                  ["Compare paired measurements", "ttest.paired"],
+                  ["Check normality", "diagnostics.normality"],
+                  ["Check group spread", "diagnostics.levene"],
+                  ["Inspect potential outliers", "diagnostics.outliers"],
+                  ["Check predictor dependence", "diagnostics.vif"],
+                  ["Monotonic association", "spearman"],
+                  ["Standardized difference", "effect.hedges_g"],
+                  ["Multiple group comparisons", "anova.posthoc_welch"],
+                  ["Model with robust SE", "regression.linear_hc3"],
+                ]
+                  .filter(([, id]) => Object.hasOwn(catalog, id))
+                  .map(([label, id]) => (
+                    <button
+                      className="btn"
+                      key={id}
+                      disabled={busy}
+                      type="button"
+                      onClick={() => choose(id as Method)}
+                    >
+                      {label}
+                      <ArrowRight size={14} />
+                    </button>
+                  ))}
+              </div>
+            </div>
+          </details>
           <div className="workspaceGrid">
             <section className="panel inputs">
               <div className="bar between">
@@ -833,7 +940,7 @@ function App() {
                 }}
               >
                 <fieldset disabled={busy}>
-                  {columns.length > 0 && (
+                  {(columns.length > 0 || matrixMode) && (
                     <button
                       className="import"
                       type="button"
@@ -851,7 +958,7 @@ function App() {
                     )
                     .map((k) => (
                       <label key={k}>
-                        {k === "x" && regressionMode
+                        {k === "x" && matrixMode
                           ? "Predictors (one observation per row; no intercept column)"
                           : k === "x" && form.operation === "ppf"
                             ? "Cumulative probability"
@@ -859,13 +966,13 @@ function App() {
                         {arrayKeys.includes(k) ||
                         k === "table" ||
                         k === "groups" ||
-                        (k === "x" && regressionMode) ? (
+                        (k === "x" && matrixMode) ? (
                           <textarea
                             maxLength={5000000}
                             rows={
                               k === "table" ||
                               k === "groups" ||
-                              (k === "x" && regressionMode)
+                              (k === "x" && matrixMode)
                                 ? 5
                                 : 2
                             }
@@ -909,12 +1016,12 @@ function App() {
                         )}
                       </label>
                     ))}
-                  {columns.length > 0 && (
+                  {(columns.length > 0 || matrixMode) && (
                     <small className="hint">
                       Separate numbers with commas or new lines.
                     </small>
                   )}
-                  {method !== "describe" && method !== "distribution" && (
+                  {usesAlpha(method) && (
                     <label>
                       {method === "bayes.beta_binomial"
                         ? "Posterior tail probability (α)"
@@ -1096,15 +1203,18 @@ function App() {
                   </select>
                 </label>
               ))}
-              {regressionMode && (
+              {matrixMode && (
                 <fieldset className="predictors">
                   <legend>Predictor columns</legend>
                   {csv.headers.map((v, j) => (
                     <label key={j} className="omit">
                       <input
                         type="checkbox"
-                        disabled={j === map[0]}
-                        checked={predictorColumns.includes(j) && j !== map[0]}
+                        disabled={regressionMode && j === map[0]}
+                        checked={
+                          predictorColumns.includes(j) &&
+                          (!regressionMode || j !== map[0])
+                        }
                         onChange={(e) =>
                           setPredictorColumns((old) =>
                             e.target.checked

@@ -177,6 +177,59 @@ with (
     assert not page.evaluate("localStorage.length || sessionStorage.length")
     assert not errors, errors
     assert not blocked, blocked
+    # Candidate research tools: navigate from the design-first guide, inspect
+    # the Q–Q plot and bilingual interpretation, and replay a predictor-only import.
+    page.locator(".method-selector summary").click()
+    click("Check normality")
+    expect(metrics).to_be_visible()
+    expect(
+        page.get_by_role(
+            "img", name="Normal Q–Q plot; Theoretical normal quantile by Observed quantile"
+        )
+    ).to_be_visible()
+    page.get_by_role("slider", name="Inspect plotted point").fill("3")
+    click("Indonesia")
+    expect(page.locator(".insight p")).to_have_attribute("lang", "id")
+    expect(page.locator(".insight p")).to_contain_text("normalitas")
+    if screenshot_dir:
+        page.screenshot(
+            path=str(Path(screenshot_dir) / "StatCore-1.1-Normality.png"), full_page=True
+        )
+    click("Multicollinearity (VIF)")
+    expect(page.get_by_text("Variance inflation by predictor", exact=True)).to_be_visible()
+    click("Import CSV")
+    page.locator("dialog textarea").fill("X1,X2\n1,3\n2,5\n3,6\n4,4\n5,5\n6,4")
+    click("Preview data")
+    expect(page.get_by_role("checkbox", name="X1", exact=True)).to_be_checked()
+    expect(page.get_by_role("checkbox", name="X2", exact=True)).to_be_checked()
+    click("Use columns")
+    click("Run analysis")
+    expect(metrics).to_be_visible()
+    click("Export")
+    with page.expect_download() as event:
+        click("Download Request JSON")
+    request = json.loads(event.value.path().read_text())
+    assert request["method"] == "diagnostics.vif"
+    assert "y" not in request["params"]
+    assert run_request(request)["status"] == "ok"
+    click("Post-hoc Welch comparisons")
+    expect(page.get_by_text("Pairwise Welch comparisons", exact=True)).to_be_visible()
+    expect(page.get_by_role("columnheader", name="Adjusted p")).to_be_visible()
+    click("Export")
+    with page.expect_download() as event:
+        click("Download Research report")
+    report = event.value.path().read_text()
+    assert "anova.posthoc_welch" in report and "pairwise" in report
+    assert "Full result and provenance" in report
+    if screenshot_dir:
+        page.screenshot(
+            path=str(Path(screenshot_dir) / "StatCore-1.1-Posthoc.png"), full_page=True
+        )
+    for width in (375, 768, 1440):
+        page.set_viewport_size({"width": width, "height": 830})
+        layout()
+    assert not errors, errors
+    assert not blocked, blocked
     if screenshot_dir:
         page.set_viewport_size({"width": 390, "height": 844})
         expect(page.get_by_role("button", name="Open navigation")).to_be_visible()

@@ -1,0 +1,80 @@
+.method-selector {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  min-width: 0;
+}
+.method-selector summary {
+  color: var(--text);
+  font-weight: 650;
+  cursor: pointer;
+}
+.method-selector summary span {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--sub);
+  margin-left: 0.75rem;
+}
+.method-selector-body {
+  padding-top: 0.6rem;
+  color: var(--sub);
+}
+.method-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.method-selector-grid .btn {
+  justify-content: space-between;
+  text-align: left;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+.method-selector-grid .btn svg {
+  flex: none;
+}
+.research-language {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+}
+.research-language button {
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
+}
+.research-language button[aria-pressed="true"] {
+  border-color: var(--curve);
+  color: var(--curve);
+}
+.research-detail-table {
+  overflow-x: auto;
+}
+.research-detail-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 360px;
+}
+.research-detail-table th,
+.research-detail-table td {
+  padding: 0.45rem;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.research-plot .point-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+@media (max-width: 600px) {
+  .method-selector summary span {
+    display: block;
+    margin-left: 1rem;
+    margin-top: 0.3rem;
+  }
+}

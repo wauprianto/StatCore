@@ -47,12 +47,38 @@ def test_local_adapter():
 
 
 def test_wire_v1_frozen():
-    # Compare with canonical JSON from V3, independent of indentation or line endings.
+    # Verify the frozen v1.0 contract after removing only the eight additive methods.
+    # Original digests remain unchanged: schema/default changes to old methods fail.
+    additions = {
+        "anova.posthoc_welch",
+        "diagnostics.levene",
+        "diagnostics.normality",
+        "diagnostics.outliers",
+        "diagnostics.vif",
+        "effect.hedges_g",
+        "regression.linear_hc3",
+        "spearman",
+    }
     root = ROOT / "packages/contracts"
     for file, expected in {
         "schemas/input-v1.json": "527b83ab2348ee87d368e03c1d51fdacdc757a8b38d3e0cde6934524568c9379",  # pragma: allowlist secret (public contract digest)
         "schemas/result-v1.json": "6ecaa0040397b6c5e18c8786ba3efad5453f98493415405839b54a164106bd5c",  # pragma: allowlist secret (public contract digest)
         "methods.json": "95985b64c9b85315c0ff7cfb8b85d24cd4f4a6ec2fcc358e51b8cbf90be458bf",  # pragma: allowlist secret (public contract digest)
     }.items():
-        body = json.dumps(json.loads((root / file).read_text()), sort_keys=True).encode()
+        data = json.loads((root / file).read_text())
+        if file == "schemas/input-v1.json":
+            assert additions <= {v["properties"]["method"]["const"] for v in data["oneOf"]}
+            data["oneOf"] = [
+                v for v in data["oneOf"] if v["properties"]["method"]["const"] not in additions
+            ]
+        elif file == "schemas/result-v1.json":
+            enum = data["then"]["properties"]["method"]["enum"]
+            assert additions <= set(enum)
+            data["then"]["properties"]["method"]["enum"] = [
+                m for m in enum if m not in additions
+            ]
+        else:
+            assert additions <= set(data)
+            data = {m: v for m, v in data.items() if m not in additions}
+        body = json.dumps(data, sort_keys=True).encode()
         assert hashlib.sha256(body).hexdigest() == expected, file

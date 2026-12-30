@@ -127,4 +127,44 @@ export const notes: Record<Method, [string, string, string]> = {
     "Define the family before testing. Check independence or positive dependence for BH. Compare adjusted values to your chosen α.",
     "O(n log n)",
   ],
+  "diagnostics.normality": [
+    "Combine transformed skewness and kurtosis into K² = Z²skew + Z²kurtosis, compared with chi-square(2).",
+    "Requires at least 20 independent observations; the approximation may be weak near the lower bound. A non-significant result does not prove normality. Inspect the Q–Q plot and study design.",
+    "O(n)",
+  ],
+  "diagnostics.levene": [
+    "Apply one-way ANOVA to absolute deviations from each group median (Brown–Forsythe).",
+    "Groups must be independent. Unequal variance is not established or disproved by a single diagnostic; prefer a test compatible with the study design.",
+    "O(n log n)",
+  ],
+  "diagnostics.outliers": [
+    "Compute type-7 quartiles and flag values below Q₁ − 1.5×IQR or above Q₃ + 1.5×IQR.",
+    "These descriptive flags are not tests of contamination. Investigate data quality and retain original observations unless justified otherwise.",
+    "O(n log n)",
+  ],
+  "diagnostics.vif": [
+    "Compute variance inflation factor 1/(1−R²ⱼ) for each predictor in a centered full-rank predictor matrix.",
+    "Perfect collinearity is undefined and reported as invalid. VIF is descriptive; common cutoffs (5 or 10) are contextual heuristics, not universal rules.",
+    "O(np²), p predictors",
+  ],
+  spearman: [
+    "Correlate average ranks. Approximate the null test using a t reference with n−2 degrees of freedom.",
+    "Use independent paired observations and inspect ties. The p-value is approximate, especially with small samples. A monotonic association is not causal.",
+    "O(n log n)",
+  ],
+  "effect.hedges_g": [
+    "Multiply the pooled-SD standardized mean difference by 1−3/(4df−1), with df=nA+nB−2.",
+    "Use independent groups and check the plausibility of the pooled standardization. This effect estimate alone has no confidence interval or significance test.",
+    "O(n)",
+  ],
+  "anova.posthoc_welch": [
+    "Apply the Welch unequal-variance t-test to every pair and adjust all p-values together using Holm’s step-down method.",
+    "Define the full comparison family in advance. The method reports each adjusted decision, not an omnibus p-value or a Tukey HSD test.",
+    "O(n + k² log k), k groups",
+  ],
+  "regression.linear_hc3": [
+    "Fit OLS by QR, then compute HC3 sandwich covariance using squared residuals divided by (1−leverage)².",
+    "Robust inference addresses heteroskedasticity, not correlated errors or model misspecification. Reference coefficient t and joint Wald F tests are approximations; high leverage requires caution.",
+    "O(np²)",
+  ],
 };
