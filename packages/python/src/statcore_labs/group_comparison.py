@@ -5,7 +5,7 @@ import math
 import numpy as np
 from scipy import stats
 
-from .core import Invalid, real, register, sizes
+from .core import Invalid, real, register, sample_moments, sizes
 
 MAX_VALUES = 50000
 
@@ -38,10 +38,11 @@ def _groups(groups):
 
 
 def _summary(arrays):
-    return [
-        dict(n=len(a), mean=float(np.mean(a)), variance=float(np.var(a, ddof=1)))
-        for a in arrays
-    ]
+    result = []
+    for a in arrays:
+        avg, variance = sample_moments(a)
+        result.append(dict(n=len(a), mean=avg, variance=variance))
+    return result
 
 
 def _group_sizes(arrays):

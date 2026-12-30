@@ -2,7 +2,7 @@ from math import sqrt
 
 from scipy import stats
 
-from .core import count, estimate, interval, register, samples
+from .core import count, estimate, interval, register, sample_moments, samples
 
 
 def t_bounds(label, mean, se, df, alpha, alt):
@@ -19,14 +19,15 @@ def t_bounds(label, mean, se, df, alpha, alt):
 @register("ci.mean")
 def mean(values, *, alpha=0.05, nan_policy="raise"):
     (a,), ns = samples(values, nan_policy=nan_policy)
-    s = a.std(ddof=1)
+    avg, variance = sample_moments(a)
+    s = sqrt(variance)
     return dict(
-        estimate=estimate("mean", a.mean()),
+        estimate=estimate("mean", avg),
         df=len(a) - 1,
         sampleSizes=ns,
         alpha=alpha,
         confidenceInterval=t_bounds(
-            "mean", a.mean(), s / sqrt(len(a)), len(a) - 1, alpha, "two-sided"
+            "mean", avg, s / sqrt(len(a)), len(a) - 1, alpha, "two-sided"
         ),
         warnings=["CONSTANT_SAMPLE"] if not s else [],
         options=dict(nanPolicy=nan_policy),

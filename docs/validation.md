@@ -10,3 +10,13 @@ Reference lock targets Linux Python 3.12. Direct requirements for additional Pyt
 
 
 V3 adds numerical comparison to SciPy for group and rank inference, NumPy least squares/SciPy root solving for regression, exact/analytic and SciPy references for resampling and Beta posteriors, negative/degenerate cases, and seeded cross-runtime full-envelope parity. `scripts/benchmark_v3.py` measures synthetic workloads without network requests. The V3 Studio tests also cover regression CSV mapping, reproducible Markdown export and credible-interval/multiplicity labels. Funding activation is separate from release verification.
+
+## Cross-runtime reference checks
+
+From the repository root, install the Python package and development dependencies in a virtual environment. With Node 24, run `npm ci`, `npm run sdk` and `npm run parity`. The last command runs both the seeded comparison and the [reference suite](../scripts/reference_parity.py). The latter also runs independently with `python scripts/reference_parity.py`. To check installed archives, use a Python environment containing the wheel and jsonschema, and set `STATCORE_NODE_PROJECT` to a consumer directory with the npm package installed. Leave the source directory off PYTHONPATH when testing the wheel.
+
+Both runtimes receive identical JSON. Check public method names, direct calls, request replay, adapters, required parameters, unknown parameters, SDK version and result schema. The [shared fixtures](../tests/fixtures/reference.json) cover all 33 methods. The [Penguins example](../examples/research-penguins.py) verifies the CSV digest and constructs nine requests from the same 342 complete records. Each runtime is checked separately against [23 frozen R values](../tests/fixtures/penguins-r-reference.json) and against the other runtime. Running these checks does not require R. The [R script](../examples/research-penguins-reference.R) documents the independent calculations.
+
+Use relative tolerance 1e-8 and absolute tolerance 1e-12. P-values, adjusted p-values, variance, sample SD and distribution values below 1e-10 use zero absolute tolerance. Compare categories and error codes exactly. Runtime-specific provenance fields may differ. The distribution operations available only in Python remain outside the shared API.
+
+Boundary cases include constant decimal data, cancellation, large offsets, directional tests and exact or nearly perfect correlation. For three observations with x = (−1, 0, 1) and y = (−1, ε, 1), the two-sided Pearson p-value is 2 atan(|ε|/√3)/π. This checks the small tail without rounding the correlation to one.

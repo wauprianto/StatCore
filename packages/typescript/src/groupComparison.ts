@@ -1,3 +1,4 @@
+import { moments } from "./moments.js";
 import type { Params, Result, Alternative } from "./index.js";
 import {
   numeric as num,
@@ -8,7 +9,7 @@ import {
 } from "./probability.js";
 const MAX_VALUES = 50000;
 const sum = (a: number[]) => a.reduce((s, v) => s + v, 0);
-const mean = (a: number[]) => sum(a) / a.length;
+
 const sizes = (original: number, included = original) => ({
   original,
   included,
@@ -29,12 +30,8 @@ function groups(data: unknown) {
 }
 function summary(a: number[][]) {
   return a.map((g) => {
-    const avg = mean(g);
-    return {
-      n: g.length,
-      mean: avg,
-      variance: sum(g.map((v) => (v - avg) ** 2)) / (g.length - 1),
-    };
+    const { mean, v } = moments(g);
+    return { n: g.length, mean, variance: v };
   });
 }
 function rank(a: number[]) {

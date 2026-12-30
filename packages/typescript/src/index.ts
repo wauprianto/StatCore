@@ -1,3 +1,4 @@
+import { moments, sum } from "./moments.js";
 import { parameters } from "./inputs.js";
 import { computeAdvanced } from "./advanced.js";
 import { computeDiagnostics } from "./diagnostics.js";
@@ -79,22 +80,12 @@ function empty(method: string): Result {
   };
 }
 const { sqrt, min, abs } = Math;
-function sum(a: number[]) {
-  let s = 0,
-    c = 0;
-  for (const v of a) {
-    const y = v - c,
-      t = s + y;
-    c = t - s - y;
-    s = t;
-  }
-  return s;
-}
-function moments(a: number[]) {
-  const mean = sum(a) / a.length,
-    dev = a.map((x) => x - mean),
-    ss = sum(dev.map((x) => x * x));
-  return { mean, dev, ss, v: ss / (a.length - 1) };
+// Match the floating-point boundary labels returned by Python's public API.
+function literalFor(value: number, floating: boolean) {
+  if (value !== 0 && (abs(value) < 1e-4 || abs(value) >= 1e16))
+    return value.toExponential().replace(/e-(?=\d$)/, "e-0");
+  if (floating && Object.is(value, -0)) return "-0.0";
+  return floating && Number.isInteger(value) ? value.toFixed(1) : String(value);
 }
 function vector(x: unknown, omit: boolean) {
   check(Array.isArray(x) && !x.some(Array.isArray), "INVALID_SHAPE");
@@ -134,8 +125,13 @@ function compute(method: Method, p: Params, r: Result) {
     "INVALID_ALTERNATIVE",
   );
   check(policy === "raise" || policy === "omit", "INVALID_POLICY");
-  if (method.startsWith("diagnostics.")) return computeDiagnostics(method, p, r);
-  if (method === "spearman" || method === "effect.hedges_g" || method === "anova.posthoc_welch")
+  if (method.startsWith("diagnostics."))
+    return computeDiagnostics(method, p, r);
+  if (
+    method === "spearman" ||
+    method === "effect.hedges_g" ||
+    method === "anova.posthoc_welch"
+  )
     return computeAdvanced(method, p, r);
   if (method.startsWith("anova.") || method.startsWith("rank."))
     return computeGroupComparison(method, p, r);
@@ -154,10 +150,7 @@ function compute(method: Method, p: Params, r: Result) {
       alt === "two-sided"
         ? 2 * sf(abs(stat), df)
         : sf(alt === "less" ? -stat : stat, df);
-    const literal =
-      method === "ttest.one" && Number.isInteger(nullValue)
-        ? nullValue.toFixed(1)
-        : String(nullValue);
+    const literal = literalFor(nullValue, method === "ttest.one");
     r.hypothesis = {
       H0: label + " = " + literal,
       H1:
@@ -345,8 +338,43 @@ function compute(method: Method, p: Params, r: Result) {
   size("A", raw.length, n);
   if (two) size("B", second.length, m);
   if (paired) a = a.map((v, i) => v - b[i]);
-  const A = moments(a);
   r.options = { nanPolicy: policy };
+  if (method === "pearson") {
+    check(
+      !a.every((v) => v === a[0]) && !b.every((v) => v === b[0]),
+      "DEGENERATE_VARIANCE",
+    );
+    function unit(values: number[]) {
+      // Scale differences before centering so affine copies share a direction.
+      let origin = values[0];
+      let span = values.reduce((s, v) => Math.max(s, abs(v - origin)), 0);
+      if (span === Infinity) {
+        origin = 0;
+        span = values.reduce((s, v) => Math.max(s, abs(v)), 0);
+      }
+      const scaled = values.map((v) => (v - origin) / span);
+      const avg = sum(scaled) / values.length;
+      const dev = scaled.map((v) => v - avg);
+      const norm = sqrt(sum(dev.map((v) => v * v)));
+      check(norm >= 1e-12 * abs(origin / span + avg), "NEAR_CONSTANT");
+      return dev.map((v) => v / norm);
+    }
+    const x = unit(a),
+      y = unit(b);
+    let corr = Math.max(-1, min(1, sum(x.map((v, i) => v * y[i]))));
+    // Compute sqrt(1-r²) without subtracting two nearly equal numbers.
+    const minus = sum(x.map((v, i) => (v - y[i]) ** 2));
+    const plus = sum(x.map((v, i) => (v + y[i]) ** 2));
+    const sine = sqrt(minus * plus) / 2;
+    if (sine === 0) corr = Math.sign(corr);
+    test("rho", 0, (corr * sqrt(n - 2)) / sine, n - 2);
+    r.statistic = corr;
+    estimate("Pearson r", corr, "correlation");
+    assumed("independentPairs", "bivariateNormal");
+    r.options.alternative = alt;
+    return;
+  }
+  const A = moments(a);
   if (method === "describe") {
     const sorted = a.slice().sort((x, y) => x - y);
     function q(f: number) {
@@ -381,27 +409,6 @@ function compute(method: Method, p: Params, r: Result) {
     r.options.quantile = "type7";
     return;
   }
-  const B = moments(b);
-  if (method === "pearson") {
-    check(A.ss > 0 && B.ss > 0, "DEGENERATE_VARIANCE");
-    check(
-      [A, B].every((s) => sqrt(s.ss) >= 1e-12 * abs(s.mean)),
-      "NEAR_CONSTANT",
-    );
-    const corr = Math.max(
-      -1,
-      min(
-        1,
-        sum(A.dev.map((v, i) => (v / sqrt(A.ss)) * (B.dev[i] / sqrt(B.ss)))),
-      ),
-    );
-    test("rho", 0, corr * sqrt((n - 2) / (1 - corr * corr)), n - 2);
-    r.statistic = corr;
-    estimate("Pearson r", corr, "correlation");
-    assumed("independentPairs", "bivariateNormal");
-    r.options.alternative = alt;
-    return;
-  }
   const label = two ? "mean(A)-mean(B)" : "mean",
     mu = p.mu === undefined ? 0 : num(p.mu);
   let df = n - 1,
@@ -411,6 +418,7 @@ function compute(method: Method, p: Params, r: Result) {
     definition = paired ? "sample SD of differences" : "sample SD";
   const pooled = method === "ttest.pooled";
   if (two && !paired) {
+    const B = moments(b);
     value -= B.mean;
     df = n + m - 2;
     denom = sqrt((A.ss + B.ss) / df);
@@ -493,7 +501,14 @@ export function tTestIndependent({
   alternative?: Alternative;
   nanPolicy?: "raise" | "omit";
   equalVar?: boolean;
-}) {
+}): Result {
+  if (typeof equalVar !== "boolean") {
+    return {
+      ...empty("ttest.independent"),
+      status: "invalid",
+      error: { code: "INVALID_PARAMETERS", message: "invalid parameters" },
+    };
+  }
   return analyze(equalVar ? "ttest.pooled" : "ttest.welch", {
     group_a: groupA,
     group_b: groupB,
