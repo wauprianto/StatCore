@@ -268,16 +268,11 @@ function Install() {
   return (
     <>
       <small>Getting started</small>
-      <h1>Install from source</h1>
+      <h1>Install StatCore 1.0.0</h1>
       <p className="lead">
-        Get StatCore 1.0.0 from GitHub. Start in a clean directory and use the
-        tag for the version you want to reproduce.
+        Install the stable SDK from the public PyPI or npm registry. Use the
+        versioned GitHub release for example files and source builds.
       </p>
-      <Code
-        source={
-          "git clone --branch v1.0.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore"
-        }
-      />
       <h2>Python 3.11–3.14</h2>
       <p>
         Activate a virtual environment first. On Windows use the activation
@@ -285,20 +280,24 @@ function Install() {
       </p>
       <Code
         source={
-          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install ./packages/python\nstatcore run --input examples/request.json"
+          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.0.0"
         }
       />
       <h2>TypeScript and Studio</h2>
       <p>
-        Use Node 24 with npm 11. Run these commands from the repository root and
-        open the local address printed by Vite.
+        Use Node 24 with npm 11 in an ESM project. Install the published SDK or
+        open Studio in this browser.
       </p>
-      <Code source={"npm ci\nnpm run dev"} />
+      <Code source={"npm install @wauprianto/statcore@1.0.0"} />
+      <h2>Source build and examples</h2>
       <p>
-        For a separate application, build the ESM package locally and install
-        its tarball in the consuming application.
+        Clone the release tag to get the example requests and run Studio locally.
       </p>
-      <Code source={"npm run sdk\nnpm pack --workspace @wauprianto/statcore"} />
+      <Code
+        source={
+          "git clone --branch v1.0.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\nnpm ci\nnpm run dev"
+        }
+      />
       <a className="jump" href="#requests">
         Replay an analysis <ArrowRight size={17} />
       </a>

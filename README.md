@@ -2,24 +2,45 @@
 
 **Statistical inference in Python, TypeScript and your browser.** 1.0.0 · MIT
 
-[Release notes](docs/releases/v1.0.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
+[PyPI](https://pypi.org/project/statcore-labs/1.0.0/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.0.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
 ## Try Studio and TypeScript
 
-From the repository root with Node 24, run `npm ci` then `npm run dev`. Open the local address printed by Vite. Explore 25 methods with synthetic samples or your own CSV, inspect assumptions, generate code and export JSON or CSV. Calculations stay in the browser.
+Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. Explore 25 methods with synthetic samples or your own CSV, inspect assumptions, generate code and export JSON or CSV. Calculations stay in the browser.
+
+Install the published SDK in a Node 24 ESM project:
+
+```sh
+npm install @wauprianto/statcore@1.0.0
+```
+
+```typescript
+import { tTestIndependent } from "@wauprianto/statcore";
+
+const result = tTestIndependent({
+  groupA: [81, 85, 90, 87, 92],
+  groupB: [76, 79, 83, 80, 85],
+});
+console.log(result.pValue);
+```
 
 [Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.0.0](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
 ## Python 1.0.0
 
-From a checkout of this repository, use Python 3.11+ in a virtual environment. Install from the source tree. The package name and version here identify a local build.
+Use Python 3.11–3.14 in a virtual environment. Install the published package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install ./packages/python
+python -m pip install statcore-labs==1.0.0
+```
+
+For the CLI examples below, use the [v1.0.0 source checkout](https://github.com/wauprianto/StatCore/tree/v1.0.0) or download the corresponding example files.
+
+```sh
 statcore run --input examples/request.json --locale id --format text
 statcore describe --csv examples/sample.csv --column value --format json
 statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id

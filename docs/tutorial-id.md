@@ -1,6 +1,6 @@
 # Membandingkan dua kelompok dengan Welch
 
-Gunakan data sintetis pada contoh. Dari direktori utama, jalankan perintah berikut setelah instalasi.
+Gunakan data sintetis pada contoh. Dari direktori utama, jalankan perintah berikut setelah instalasi SDK melalui `python -m pip install statcore-labs==1.0.0` dalam lingkungan virtual.
 
     statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
 
@@ -17,7 +17,7 @@ Untuk membaca CSV dengan kolom value, jalankan perintah berikut. Kolom kosong ha
 ## Mengulang hasil dari Studio
 
 1. Buka [contoh Welch](https://statcore-studio.vercel.app/#ttest.welch) dan pilih **Export → Download Request JSON**. Berkas ini memuat data masukan. Simpan secara privat.
-2. Jalankan `statcore run --input statcore-ttest.welch.request.json --format text --locale id` setelah memasang SDK Python dari repositori.
+2. Jalankan `statcore run --input statcore-ttest.welch.request.json --format text --locale id` setelah memasang SDK Python dari PyPI.
 3. Bandingkan estimasi dan interval dengan hasil di Studio. Periksa juga jumlah observasi, arah pengujian dan tingkat signifikansi. Versi SDK di bagian provenance berbeda menurut bahasa.
 
 Tanpa mengunduh berkas, gunakan `examples/request.json` dalam repositori. Pilihan **Download JSON** menyimpan hasil analisis. Untuk menjalankan ulang, pilih **Download Request JSON**.
