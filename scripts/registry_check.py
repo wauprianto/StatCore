@@ -28,8 +28,6 @@ NEW_METHODS = {
 
 
 def check_new_methods(run_request, v):
-    if v != "1.1.0":
-        return
     cases = json.loads(Path("tests/fixtures/reference.json").read_text(encoding="utf-8"))
     checked = set()
     for method, params, expected in cases:
@@ -49,6 +47,22 @@ def check_new_methods(run_request, v):
         checked.add(method)
     require(checked == NEW_METHODS, "Missing new method verification")
     print(f"Replayed {len(checked)} new methods with numerical reference checks")
+
+
+def check_numerics(run_request, v):
+    constant = run_request({"method": "describe", "params": {"values": [0.1] * 6}})
+    require(constant["status"] == "ok" and constant["provenance"]["sdk"] == v, "describe")
+    details = constant["details"]
+    require(details["variance"] == details["sampleSd"] == 0, "Constant sample variance")
+    require(details["skew"] is details["excessKurtosis"] is None, "Constant sample shape")
+
+    eps = 1e-7
+    params = {"group_a": [-1, 0, 1], "group_b": [-1, eps, 1]}
+    pearson = run_request({"method": "pearson", "params": params})
+    require(pearson["status"] == "ok" and pearson["provenance"]["sdk"] == v, "pearson")
+    expected = 2 * math.atan(eps / math.sqrt(3)) / math.pi
+    require(math.isclose(pearson["pValue"], expected, rel_tol=1e-8), "Pearson tail")
+    print("Verified zero variance and a nonzero Pearson tail")
 
 
 def query(url):
@@ -128,6 +142,7 @@ def python_smoke(index, folder, v, cwd):
         )
 
     check_new_methods(run_request, v)
+    check_numerics(run_request, v)
     return json.loads(raw)
 
 
@@ -173,6 +188,7 @@ def js_smoke(folder, v, cwd):
         )
 
     check_new_methods(run_request, v)
+    check_numerics(run_request, v)
     return run_request(json.loads(Path("examples/request.json").read_text(encoding="utf-8")))
 
 

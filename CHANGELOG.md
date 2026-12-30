@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 · Numerical fixes for both SDKs
 
 - Correct repeated decimal samples in descriptive statistics, mean intervals, t tests, Pearson correlation and one-way ANOVA. Constant groups no longer acquire artificial within-group variation.
 - Improve summation and centering for mixed magnitudes and large offsets. Evaluate Pearson tails using normalized vector distances near perfect correlation.

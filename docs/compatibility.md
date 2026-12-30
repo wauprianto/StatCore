@@ -1,6 +1,6 @@
 # API v1 compatibility and migration
 
-This guide describes both SDKs at `1.1.0`; confirm availability in the desired registry before upgrading from `1.0.0`. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
+This guide covers both SDKs at `1.1.1`. Check the target registry for that version before upgrading. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
@@ -10,6 +10,12 @@ This guide describes both SDKs at `1.1.0`; confirm availability in the desired r
 | Studio and docs | Modern browser with modules, workers and structured data | Chromium at five viewport widths. Safari, Firefox and assistive technologies still need separate checks |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
+
+## Updating from 1.1.0
+
+The [1.1.1 patch](releases/v1.1.1.md) keeps all 33 method IDs and both v1 schemas. No data migration is needed. Rerun analyses that depend on constant groups, cancellation, large offsets or nearly perfect Pearson correlations. A previously reported test result may now carry `DEGENERATE_VARIANCE`. Check `status` before reading the statistic or p-value.
+
+For the JavaScript helper `tTestIndependent`, use the boolean `equalVar: false` for Welch or `equalVar: true` for pooled variance. Passing a string such as `"false"` now returns `INVALID_PARAMETERS`. Compare structured results by error code and numeric fields because hypothesis labels can change.
 
 ## Moving from 0.3
 

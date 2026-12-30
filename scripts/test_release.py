@@ -6,8 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from check_sarif import review
-from registry_check import NEW_METHODS, check_new_methods, python_files
-from release_assets import compare_manifest, digest, names, verify, version
+from registry_check import NEW_METHODS, check_new_methods, check_numerics, python_files
+from release_assets import check_parity, compare_manifest, digest, names, verify, version
 
 
 class LaunchChecks(unittest.TestCase):
@@ -40,6 +40,27 @@ class LaunchChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "files"):
             verify(self.root, "v" + self.version)
 
+    def test_parity_requires_full_counts_and_method_coverage(self):
+        def report(n):
+            return {
+                "python": self.version,
+                "typescript": self.version,
+                "schema": "1.0",
+                "cases": n,
+                "byMethod": {"describe": n - 1, "pearson": 1},
+                "status": {"ok": n},
+            }
+
+        methods = {"describe", "pearson"}
+        check_parity(report(472), methods, self.version)
+        with self.assertRaisesRegex(ValueError, "Incomplete comparisons"):
+            check_parity(report(471), methods, self.version)
+        for n, reason in [(0, "method coverage"), (2, "Method totals")]:
+            results = report(472)
+            results["byMethod"]["pearson"] = n
+            with self.assertRaisesRegex(ValueError, reason):
+                check_parity(results, methods, self.version)
+
     def test_both_python_archives_must_match(self):
         data = {"urls": []}
         for name in names(self.version)[:2]:
@@ -62,7 +83,7 @@ class LaunchChecks(unittest.TestCase):
         expected = {method: values for method, _, values in cases if method in NEW_METHODS}
 
         def simulated(request):
-            result = {"status": "ok", "provenance": {"sdk": "1.1.0"}}
+            result = {"status": "ok", "provenance": {"sdk": self.version}}
             for key, value in expected[request["method"]].items():
                 current = result
                 parts = key.split(".")
@@ -71,7 +92,7 @@ class LaunchChecks(unittest.TestCase):
                 current[parts[-1]] = value
             return result
 
-        check_new_methods(simulated, "1.1.0")
+        check_new_methods(simulated, self.version)
 
         def broken(request):
             result = simulated(request)
@@ -80,7 +101,24 @@ class LaunchChecks(unittest.TestCase):
             return result
 
         with self.assertRaisesRegex(ValueError, "spearman: pValue differs"):
-            check_new_methods(broken, "1.1.0")
+            check_new_methods(broken, self.version)
+
+    def test_registry_rejects_rounding_regressions(self):
+        details = {"variance": 0, "sampleSd": 0, "skew": None, "excessKurtosis": None}
+        pearson = {"pValue": 3.67552596947861e-8}
+
+        def run(request):
+            fields = {"details": details} if request["method"] == "describe" else pearson
+            return {"status": "ok", "provenance": {"sdk": self.version}, **fields}
+
+        check_numerics(run, self.version)
+        details["variance"] = 1.93e-34
+        with self.assertRaisesRegex(ValueError, "Constant sample variance"):
+            check_numerics(run, self.version)
+        details["variance"] = 0
+        pearson["pValue"] = 0
+        with self.assertRaisesRegex(ValueError, "Pearson tail"):
+            check_numerics(run, self.version)
 
     def test_sarif_must_be_complete_and_reviewed(self):
         with self.assertRaises(ValueError):

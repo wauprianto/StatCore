@@ -5,7 +5,14 @@
 1. Review the API, [compatibility policy](compatibility.md), licensing, package ownership, citation, changelog, method registry and versioned notes. Authorize each publication destination before acting.
 2. Require successful Python, Studio, security and CodeQL runs for the pull request and the final merge commit. Investigate every security finding. Compare the exact Git tree, the release files and live Studio with the reviewed source.
 3. Inspect both CI archives. The Python archive includes a wheel, source distribution and CycloneDX inventory of the pinned Linux verification environment, including development tools. Consumers resolve NumPy and SciPy separately. The other archive includes the ESM package, a comparison summary and a production dependency inventory for the browser workspace. The TypeScript SDK has no runtime dependencies.
-4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle v1.0.0` from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
+4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle v1.1.1` from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
+
+## One-time 1.1.1 launch
+
+1. After all four PR and main workflows pass, create `release/v1.1.1` at the exact reviewed head of `main` as the maintainer. Keep the branch fixed. Leave previous tags, release branches, environments and general publishing variables unchanged.
+2. The launch checks the 472-case minimum, method coverage and both CI manifests. It installs the CI wheel and npm tarball in a fresh consumer project and runs the [reference suite](validation.md#cross-runtime-reference-checks) before attestation or tag creation.
+3. The workflow creates `v1.1.1` and a draft with the [release notes](releases/v1.1.1.md) and verified files. TestPyPI must match both Python digests and pass a fresh installation, including the Welch example, the eight 1.1 methods, a constant sample and a near-perfect Pearson correlation.
+4. Only then publish the draft and dispatch PyPI and npm `latest`. Each job rechecks the tag, release branch, SHA-256 manifest and TestPyPI installation. Confirm each production digest and installation independently. Follow the recovery procedure below if any step fails.
 
 ## One-time 1.0.0 launch
 
