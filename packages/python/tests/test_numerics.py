@@ -198,3 +198,21 @@ def test_unbalanced_welch(seed):
         assert result["pValue"] == pytest.approx(ref.pvalue, abs=1e-12)
         assert result["statistic"] == pytest.approx(ref.statistic, abs=1e-12)
         assert result["effectSize"]["definition"] == "pooled within-group SD"
+
+
+@pytest.mark.parametrize("alt", ["less", "greater", "two-sided"])
+def test_pearson_against_scipy(alt):
+    a, b = [1, 4, 4, 7, 9, 2], [2, 6, 9, 11, 8, -1]
+    ref = stats.pearsonr(a, b, alternative=alt)
+    out = h.pearson(a, b, alternative=alt)
+    assert out["statistic"] == pytest.approx(ref.statistic, rel=1e-12)
+    assert out["pValue"] == pytest.approx(ref.pvalue, rel=1e-12)
+
+
+def test_pearson_exact_and_near_boundary():
+    exact = h.pearson([-1e308, 0, 1e308], [3, 2, 1])
+    assert exact["statistic"] == -1 and exact["pValue"] == 0
+    eps = 1e-7
+    near = h.pearson([-1, 0, 1], [-1, eps, 1])
+    expected = 2 * math.atan(eps / math.sqrt(3)) / math.pi
+    assert near["pValue"] == pytest.approx(expected, rel=1e-8, abs=0)

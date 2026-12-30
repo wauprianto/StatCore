@@ -10,7 +10,7 @@
     "sdk": "tsc -p packages/typescript",
     "dev": "npm run sdk && vite apps/playground",
     "test": "npm run sdk && node --test tests/js/*.test.mjs",
-    "parity": "python scripts/parity.py",
+    "parity": "python scripts/parity.py && python scripts/reference_parity.py",
     "e2e": "python tests/e2e.py",
     "smoke": "npm run sdk && node scripts/smoke-js.mjs"
   },
@@ -23,5 +23,5 @@
     "typescript": "7.1.2",
     "vite": "8.4.6"
   },
-  "version": "1.1.0"
+  "version": "1.1.1"
 }

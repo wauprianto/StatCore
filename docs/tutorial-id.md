@@ -1,6 +1,6 @@
 # Membandingkan dua kelompok dengan Welch
 
-Gunakan data sintetis pada contoh. Dari direktori utama, jalankan perintah berikut setelah memastikan versi 1.1.0 tersedia di PyPI dan instalasi SDK melalui `python -m pip install statcore-labs==1.1.0` dalam lingkungan virtual.
+Contoh ini memakai data sintetis. Setelah versi 1.1.1 tersedia di PyPI, pasang SDK dalam lingkungan virtual dengan `python -m pip install statcore-labs==1.1.1`. Jalankan perintah berikut dari direktori utama proyek.
 
     statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
 

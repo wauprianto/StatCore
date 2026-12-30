@@ -76,3 +76,25 @@ test("the public registry matches the ESM surface", () => {
     }
   }
 });
+
+test("decimal constants have zero variance and undefined shape", () => {
+  const values = Array(6).fill(0.1);
+  const { details } = describe(values);
+  assert.equal(details.variance, 0);
+  assert.equal(details.skew, null);
+  assert.equal(details.excessKurtosis, null);
+  assert.equal(
+    analyze("ttest.one", { values }).error.code,
+    "DEGENERATE_VARIANCE",
+  );
+});
+
+test("Pearson preserves the limiting tail and handles an overflowing span", () => {
+  const result = analyze("pearson", {
+    group_a: [-1e308, 0, 1e308],
+    group_b: [3, 2, 1],
+  });
+  assert.equal(result.statistic, -1);
+  assert.equal(result.pValue, 0);
+  assert.deepEqual(result.warnings, ["P_ZERO_CHECK_PRECISION_OR_BOUNDARY"]);
+});

@@ -196,6 +196,7 @@ function Results({
     (n, x) => n + x.included,
     0,
   );
+  const pairedCorrelation = m === "pearson" || m === "spearman";
   const metrics =
     r.hypothesis && r.pValue !== null
       ? [
@@ -205,7 +206,9 @@ function Results({
             ? ["Degrees of freedom", r.df]
             : m === "rank.wilcoxon"
               ? ["Nonzero pairs", r.sampleSizes.A?.included ?? observedN]
-              : ["Observations", observedN],
+              : pairedCorrelation
+                ? ["Pairs", r.sampleSizes.A?.included ?? observedN]
+                : ["Observations", observedN],
         ]
       : m === "effect.hedges_g"
         ? [
@@ -316,7 +319,13 @@ function Results({
                         : label === "Degrees of freedom"
                           ? "df = "
                           : ""}
-                      {fmt(val)}
+                      {pairedCorrelation &&
+                      label === statisticName &&
+                      typeof val === "number" &&
+                      Math.abs(val) === 1 &&
+                      (r.pValue ?? 0) > 0
+                        ? `≈ ${fmt(val)}`
+                        : fmt(val)}
                     </b>
                     {label === "p-value" &&
                       r.alpha !== null &&

@@ -15,6 +15,8 @@ from tempfile import TemporaryDirectory
 from release_assets import digest, names, require, verify
 
 REFERENCE = 0.03376928288476102
+NPM_NAME = "@wauprianto/statcore"
+NPM_METADATA_SECONDS = 300
 NEW_METHODS = {
     "diagnostics.normality",
     "diagnostics.levene",
@@ -28,8 +30,6 @@ NEW_METHODS = {
 
 
 def check_new_methods(run_request, v):
-    if v != "1.1.0":
-        return
     cases = json.loads(Path("tests/fixtures/reference.json").read_text(encoding="utf-8"))
     checked = set()
     for method, params, expected in cases:
@@ -51,16 +51,70 @@ def check_new_methods(run_request, v):
     print(f"Replayed {len(checked)} new methods with numerical reference checks")
 
 
-def query(url):
+def check_numerics(run_request, v):
+    constant = run_request({"method": "describe", "params": {"values": [0.1] * 6}})
+    require(constant["status"] == "ok" and constant["provenance"]["sdk"] == v, "describe")
+    details = constant["details"]
+    require(details["variance"] == details["sampleSd"] == 0, "Constant sample variance")
+    require(details["skew"] is details["excessKurtosis"] is None, "Constant sample shape")
+
+    eps = 1e-7
+    params = {"group_a": [-1, 0, 1], "group_b": [-1, eps, 1]}
+    pearson = run_request({"method": "pearson", "params": params})
+    require(pearson["status"] == "ok" and pearson["provenance"]["sdk"] == v, "pearson")
+    expected = 2 * math.atan(eps / math.sqrt(3)) / math.pi
+    require(math.isclose(pearson["pValue"], expected, rel_tol=1e-8), "Pearson tail")
+    print("Verified zero variance and a nonzero Pearson tail")
+
+
+def query(url, timeout=20):
+    with urllib.request.urlopen(url, timeout=timeout) as response:
+        return json.load(response)
+
+
+def python_metadata(url):
     for attempt in range(10):
         try:
-            with urllib.request.urlopen(url, timeout=20) as response:
-                return json.load(response)
+            return query(url)
         except urllib.error.HTTPError as error:
             if error.code != 404 or attempt == 9:
                 raise
+            error.close()
             time.sleep(6)
     raise ValueError("No registry metadata")
+
+
+def npm_metadata(url, deadline, *, latest=None):
+    """Wait for npm processing and tag propagation within one shared deadline."""
+    delay = 5
+    reason = "no time left for this request"
+    while (remaining := deadline - time.monotonic()) > 0:
+        try:
+            data = query(url, timeout=min(20, remaining))
+        except urllib.error.HTTPError as error:
+            if error.code not in (404, 429, 500, 502, 503, 504):
+                raise
+            reason = f"HTTP {error.code}"
+            error.close()
+        except (TimeoutError, urllib.error.URLError) as error:
+            if not isinstance(getattr(error, "reason", error), TimeoutError):
+                raise
+            reason = "request timed out"
+        else:
+            if latest is None:
+                return data
+            current = data.get("dist-tags", {}).get("latest")
+            if current == latest:
+                return data
+            reason = f"expected latest={latest}, got {current!r}"
+
+        wait = min(delay, deadline - time.monotonic())
+        if wait <= 0:
+            break
+        print(f"Waiting {wait:g}s for {url} ({reason})", flush=True)
+        time.sleep(wait)
+        delay = min(20, delay * 2)
+    raise TimeoutError(f"npm metadata deadline reached for {url}: {reason}")
 
 
 def python_files(data, folder, v):
@@ -72,7 +126,7 @@ def python_files(data, folder, v):
 
 def python_smoke(index, folder, v, cwd):
     domain = {"testpypi": "test.pypi.org", "pypi": "pypi.org"}[index]
-    data = query(f"https://{domain}/pypi/statcore-labs/{v}/json")
+    data = python_metadata(f"https://{domain}/pypi/statcore-labs/{v}/json")
     python_files(data, folder, v)
     subprocess.run([sys.executable, "-m", "venv", "env"], cwd=cwd, check=True)
     bin_dir = cwd / "env/bin"
@@ -128,34 +182,45 @@ def python_smoke(index, folder, v, cwd):
         )
 
     check_new_methods(run_request, v)
+    check_numerics(run_request, v)
     return json.loads(raw)
 
 
+def check_npm_registry(v, sri):
+    url = "https://registry.npmjs.org/" + NPM_NAME.replace("/", "%2f")
+    # Leave the rest of the ten-minute job for installation and numerical tests.
+    deadline = time.monotonic() + NPM_METADATA_SECONDS
+    info = npm_metadata(f"{url}/{v}", deadline)
+    require(info["name"] == NPM_NAME and info["version"] == v, "npm package identity mismatch")
+    require(info["dist"]["integrity"] == sri, "npm integrity mismatch")
+    npm_metadata(url, deadline, latest=v)
+
+
 def js_smoke(folder, v, cwd):
-    name = "@wauprianto/statcore"
-    url = "https://registry.npmjs.org/@wauprianto%2fstatcore"
-    info = query(f"{url}/{v}")
     package = folder / names(v)[3]
     sri = "sha512-" + base64.b64encode(hashlib.sha512(package.read_bytes()).digest()).decode()
-    require(info["dist"]["integrity"] == sri, "npm integrity mismatch")
-    require(query(url)["dist-tags"]["latest"] == v, "Wrong latest tag")
+    check_npm_registry(v, sri)
     (cwd / "package.json").write_text('{"private":true,"type":"module"}', encoding="utf-8")
     subprocess.run(
         [
             "npm",
             "install",
             "--ignore-scripts",
+            "--save-exact",
+            "--cache",
+            str(cwd / "npm-cache"),
             "--no-audit",
             "--no-fund",
             "--registry=https://registry.npmjs.org",
-            f"{name}@{v}",
+            f"{NPM_NAME}@{v}",
         ],
         cwd=cwd,
         check=True,
     )
     recorded = json.loads((cwd / "package-lock.json").read_text())["packages"][
-        "node_modules/" + name
+        "node_modules/" + NPM_NAME
     ]
+    require(recorded["version"] == v, "Installed version mismatch")
     require(recorded["integrity"] == sri, "Installed tarball mismatch")
     code = (
         'import {runRequest} from "@wauprianto/statcore";'
@@ -173,6 +238,7 @@ def js_smoke(folder, v, cwd):
         )
 
     check_new_methods(run_request, v)
+    check_numerics(run_request, v)
     return run_request(json.loads(Path("examples/request.json").read_text(encoding="utf-8")))
 
 

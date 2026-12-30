@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 · Numerical fixes for both SDKs
+
+- Correct repeated decimal samples in descriptive statistics, mean intervals, t tests, Pearson correlation and one-way ANOVA. Constant groups no longer acquire artificial within-group variation.
+- Improve summation and centering for mixed magnitudes and large offsets. Evaluate Pearson tails using normalized vector distances near perfect correlation.
+- Reject non-boolean `equalVar` in JavaScript and align scientific notation in null hypotheses with Python.
+- Check both SDKs against the same frozen references, including the Palmer Penguins R results, during `npm run parity`.
+
 ## 1.1.0 · Research Intelligence
 
 - Add cross-language diagnostics: normality (D’Agostino–Pearson), Brown–Forsythe variance test, Tukey IQR flags and multicollinearity (VIF).

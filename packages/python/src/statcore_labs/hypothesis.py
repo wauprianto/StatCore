@@ -1,11 +1,21 @@
 """Parametric inference with explicit estimands and assumptions."""
 
-from math import sqrt
+from math import fsum, inf, sqrt
 
 import numpy as np
 from scipy import stats
 
-from .core import Invalid, count, estimate, inference, real, register, samples, sizes
+from .core import (
+    Invalid,
+    count,
+    estimate,
+    inference,
+    real,
+    register,
+    sample_moments,
+    samples,
+    sizes,
+)
 from .intervals import score, t_bounds
 
 
@@ -22,16 +32,15 @@ def _t(a, b, ns, mu, alpha, alt, policy, pooled=False, paired=False):
         a, b = a - b, None
         assumptions.append("matchedPairs")
     n = len(a)
-    value = a.mean()
-    va = a.var(ddof=1)
+    value, va = sample_moments(a)
     df = float(n - 1)
     denom = sqrt(va)
     se = denom / sqrt(n)
     definition = "sample SD of differences" if paired else "sample SD"
     if b is not None:
-        value -= b.mean()
+        other, vb = sample_moments(b)
+        value -= other
         m = len(b)
-        vb = b.var(ddof=1)
         df = float(n + m - 2)
         denom = sqrt(((n - 1) * va + (m - 1) * vb) / df)
         definition = "pooled within-group SD"
@@ -196,12 +205,33 @@ def chi_square(table, *, alpha=0.05):
 @register("pearson")
 def pearson(group_a, group_b, *, alpha=0.05, alternative="two-sided", nan_policy="raise"):
     (a, b), ns = samples(group_a, group_b, nan_policy=nan_policy, paired=True, minimum=3)
-    if np.ptp(a) == 0 or np.ptp(b) == 0:
+    if a.min() == a.max() or b.min() == b.max():
         raise Invalid("DEGENERATE_VARIANCE")
-    for v in (a, b):
-        if np.linalg.norm(v - v.mean()) < 1e-12 * abs(v.mean()):
+
+    def unit(values):
+        # Scale differences before centering so affine copies share a direction.
+        origin = float(values[0])
+        span = max(abs(float(values.min()) - origin), abs(float(values.max()) - origin))
+        if span == inf:
+            origin = 0.0
+            span = float(np.max(np.abs(values)))
+        scaled = (values - origin) / span
+        avg = fsum(scaled) / len(values)
+        dev = scaled - avg
+        norm = sqrt(fsum(dev * dev))
+        if norm < 1e-12 * abs(origin / span + avg):
             raise Invalid("NEAR_CONSTANT")
-    r, p = stats.pearsonr(a, b, alternative=alternative)
+        return dev / norm
+
+    x, y = unit(a), unit(b)
+    r = min(1.0, max(-1.0, fsum(x * y)))
+    # ||x-y|| ||x+y|| / 2 = sqrt(1-r²). Preserve the tail near ±1.
+    sine = sqrt(fsum((x - y) ** 2) * fsum((x + y) ** 2)) / 2
+    if sine == 0:
+        r = 1.0 if r > 0 else -1.0
+    df = len(a) - 2
+    t = r * sqrt(df) / sine if sine else r * inf
+    p = tail(stats.t(df), t, alternative)
     return inference(
         "rho",
         0,

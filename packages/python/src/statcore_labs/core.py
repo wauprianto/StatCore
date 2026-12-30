@@ -9,7 +9,7 @@ from numbers import Integral, Real
 import numpy as np
 import scipy
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHODS: dict = {}
 
 
@@ -199,6 +199,21 @@ def samples(*groups, paired=False, nan_policy="raise", minimum=2):
     if any(len(a) < minimum for a in good):
         raise Invalid("INSUFFICIENT_SAMPLE")
     return good, {label: sizes(len(a), len(b)) for label, a, b in zip("AB", arrays, good)}
+
+
+def centered(a):
+    """Subtract a nearby origin before averaging tightly clustered observations."""
+    origin = float(a[0])
+    if max(abs(float(a.min()) - origin), abs(float(a.max()) - origin)) > abs(origin) / 2:
+        origin = 0.0
+    shifted = a - origin
+    avg = math.fsum(shifted) / len(a)
+    return origin + avg, shifted - avg
+
+
+def sample_moments(a):
+    mean, dev = centered(a)
+    return mean, float(np.sum(dev * dev) / (len(a) - 1))
 
 
 def sizes(n, m=None):

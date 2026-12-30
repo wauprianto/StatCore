@@ -1,8 +1,8 @@
 # Roadmap
 
-## 1.0
+## 1.1
 
-The [registry](../packages/contracts/methods.json) defines 33 shared method identifiers in the 1.1.0 development candidate. Both SDKs use the v1 request and result schemas. The available operations for probability distributions differ by runtime. See [compatibility](compatibility.md) for details.
+The [registry](../packages/contracts/methods.json) defines 33 shared method identifiers in StatCore 1.1.1. Both SDKs use the v1 request and result schemas. The available operations for probability distributions differ by runtime. See [compatibility](compatibility.md) for details.
 
 The [release checklist](release.md) covers the archives, their checksums, installation checks and package registries. Use the GitHub release as the reference for each version.
 
