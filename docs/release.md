@@ -19,6 +19,10 @@ The release workflow dispatches `release-python.yml` on tag `v1.0.0` with the re
 
 If a job fails, inspect the first failed step and public registry state. If no package was uploaded, correct the provider configuration and rerun only the failed job. If a package is already present, compare its digests and complete the verification separately. Never overwrite a tag or substitute a different binary. Correct shipped code in a new version.
 
+## One-time 1.1.0 launch
+
+The maintainer-approved 1.1.0 launch uses the same immutable reviewed-main, release branch, tag and manifest gates as 1.0.0. The old tag and release branch remain unchanged. The launch requires all four push workflows for the final main commit, 472 parity cases, checksums and verified fresh installations. A draft GitHub release holds the verified bundle, and its immutable tag is created first. TestPyPI must pass before the draft is published or the production registry workflows run. Both general publication variables remain disabled; neither v1.0.0 nor v1.1.0 use the generic path. See [1.1.0 release notes](releases/v1.1.0.md).
+
 ## Other versions
 
 Keep `STATCORE_RELEASE_ENABLED` and `STATCORE_NPM_RELEASE_ENABLED` unset except for explicitly authorized manual dispatches on other reviewed tags. Their workflows require matching versions, trusted publishers and the corresponding GitHub environments. Verify TestPyPI before production and reserve `latest` for approved stable npm versions. Recheck the publication plan and remove obsolete launch jobs before the next stable release.

@@ -27,7 +27,7 @@ jobs:
         with:
           name: verified-release
           path: bundle
-      - name: Check the registry digest, install and replay Welch
+      - name: Check registry digest, clean install and all new methods
         env:
           DESTINATION: ${{ inputs.destination }}
-        run: python scripts/registry_check.py "$DESTINATION" bundle v1.0.0
+        run: python scripts/registry_check.py "$DESTINATION" bundle v1.1.0

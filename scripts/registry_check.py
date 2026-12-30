@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import math
 import subprocess
 import sys
 import time
@@ -14,6 +15,40 @@ from tempfile import TemporaryDirectory
 from release_assets import digest, names, require, verify
 
 REFERENCE = 0.03376928288476102
+NEW_METHODS = {
+    "diagnostics.normality",
+    "diagnostics.levene",
+    "diagnostics.outliers",
+    "diagnostics.vif",
+    "spearman",
+    "effect.hedges_g",
+    "anova.posthoc_welch",
+    "regression.linear_hc3",
+}
+
+
+def check_new_methods(run_request, v):
+    if v != "1.1.0":
+        return
+    cases = json.loads(Path("tests/fixtures/reference.json").read_text(encoding="utf-8"))
+    checked = set()
+    for method, params, expected in cases:
+        if method not in NEW_METHODS:
+            continue
+        result = run_request({"method": method, "params": params})
+        require(result["status"] == "ok", f"{method}: result status")
+        require(result["provenance"]["sdk"] == v, f"{method}: version")
+        for path, target in expected.items():
+            actual = result
+            for component in path.split("."):
+                actual = actual[component]
+            require(
+                math.isclose(actual, target, rel_tol=1e-8, abs_tol=1e-10),
+                f"{method}: {path} differs",
+            )
+        checked.add(method)
+    require(checked == NEW_METHODS, "Missing new method verification")
+    print(f"Replayed {len(checked)} new methods with numerical reference checks")
 
 
 def query(url):
@@ -82,6 +117,17 @@ def python_smoke(index, folder, v, cwd):
         ],
         cwd=cwd,
     )
+
+    def run_request(request):
+        path = cwd / "request.json"
+        path.write_text(json.dumps(request), encoding="utf-8")
+        return json.loads(
+            subprocess.check_output(
+                [str(bin_dir / "statcore"), "run", "--input", str(path)], cwd=cwd
+            )
+        )
+
+    check_new_methods(run_request, v)
     return json.loads(raw)
 
 
@@ -116,13 +162,18 @@ def js_smoke(folder, v, cwd):
         'import {readFileSync} from "node:fs";'
         'console.log(JSON.stringify(runRequest(JSON.parse(readFileSync(0,"utf8")))))'
     )
-    return json.loads(
-        subprocess.check_output(
-            ["node", "--input-type=module", "-e", code],
-            input=Path("examples/request.json").read_bytes(),
-            cwd=cwd,
+
+    def run_request(request):
+        return json.loads(
+            subprocess.check_output(
+                ["node", "--input-type=module", "-e", code],
+                input=json.dumps(request).encode("utf-8"),
+                cwd=cwd,
+            )
         )
-    )
+
+    check_new_methods(run_request, v)
+    return run_request(json.loads(Path("examples/request.json").read_text(encoding="utf-8")))
 
 
 def smoke(index, folder, tag):
