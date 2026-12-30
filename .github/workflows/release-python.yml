@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Reviewed commit SHA for the 1.0.0 launch
+        description: Reviewed commit SHA for the 1.1.0 launch
         required: false
         type: string
       manifest:
-        description: SHA-256 of the approved 1.0.0 checksum file
+        description: SHA-256 of the approved 1.1.0 checksum file
         required: false
         type: string
       destination:
@@ -19,7 +19,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/tags/v1.0.0' && vars.STATCORE_RELEASE_ENABLED == 'true'
+    if: startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/tags/v1.0.0' && github.ref != 'refs/tags/v1.1.0' && vars.STATCORE_RELEASE_ENABLED == 'true'
     uses: ./.github/workflows/ci.yml
   security:
     needs: verify
@@ -56,10 +56,13 @@ jobs:
           repository-url: ${{ inputs.destination == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
   release_files:
     if: >-
-      github.repository == 'wauprianto/StatCore' && github.ref == 'refs/tags/v1.0.0' &&
+      github.repository == 'wauprianto/StatCore' && github.ref == 'refs/tags/v1.1.0' &&
       (github.actor == 'github-actions[bot]' || github.actor == 'wauprianto') &&
       inputs.commit == github.sha && inputs.manifest != '' &&
       (inputs.destination == 'testpypi' || inputs.destination == 'pypi')
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/verify-bundle.yml
     with:
       commit: ${{ inputs.commit }}
@@ -89,7 +92,7 @@ jobs:
       - name: Stage only the two approved distributions
         run: |
           mkdir dist
-          cp bundle/statcore_labs-1.0.0-py3-none-any.whl bundle/statcore_labs-1.0.0.tar.gz dist/
+          cp bundle/statcore_labs-1.1.0-py3-none-any.whl bundle/statcore_labs-1.1.0.tar.gz dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: ${{ inputs.destination == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
@@ -101,21 +104,28 @@ jobs:
       destination: ${{ inputs.destination }}
   promote:
     needs: installed
-    if: inputs.destination == 'testpypi' && github.ref == 'refs/tags/v1.0.0'
+    if: inputs.destination == 'testpypi' && github.ref == 'refs/tags/v1.1.0'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
       actions: write
-      contents: read
+      contents: write
     steps:
-      - name: Dispatch both production workflows after verified staging
+      - name: Publish the verified draft and dispatch both production workflows after staging
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           MANIFEST: ${{ inputs.manifest }}
         run: |
           set -euo pipefail
-          gh workflow run release-python.yml --ref v1.0.0 -f destination=pypi \
+          test "$(gh api "repos/$GH_REPO/commits/v1.1.0" --jq .sha)" = "$GITHUB_SHA"
+          gh release view v1.1.0 --json isDraft,assets | jq -e '.isDraft and (.assets | length == 7)'
+          gh release download v1.1.0 -D approved
+          echo "$MANIFEST  approved/SHA256SUMS" | sha256sum -c -
+          (cd approved && sha256sum -c SHA256SUMS)
+          gh release edit v1.1.0 --draft=false --latest
+          gh release view v1.1.0 --json isDraft | jq -e '.isDraft == false'
+          gh workflow run release-python.yml --ref v1.1.0 -f destination=pypi \
             -f commit="$GITHUB_SHA" -f manifest="$MANIFEST"
-          gh workflow run release-npm.yml --ref v1.0.0 -f channel=latest \
+          gh workflow run release-npm.yml --ref v1.1.0 -f channel=latest \
             -f commit="$GITHUB_SHA" -f manifest="$MANIFEST"

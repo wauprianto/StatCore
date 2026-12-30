@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from check_sarif import review
-from registry_check import python_files
+from registry_check import NEW_METHODS, check_new_methods, python_files
 from release_assets import compare_manifest, digest, names, verify, version
 
 
@@ -56,6 +56,31 @@ class LaunchChecks(unittest.TestCase):
         data["urls"].pop()
         with self.assertRaises(ValueError):
             python_files(data, self.root, self.version)
+
+    def test_registry_checks_all_new_methods_and_rejects_wrong_result(self):
+        cases = json.loads(Path("tests/fixtures/reference.json").read_text())
+        expected = {method: values for method, _, values in cases if method in NEW_METHODS}
+
+        def simulated(request):
+            result = {"status": "ok", "provenance": {"sdk": "1.1.0"}}
+            for key, value in expected[request["method"]].items():
+                current = result
+                parts = key.split(".")
+                for part in parts[:-1]:
+                    current = current.setdefault(part, {})
+                current[parts[-1]] = value
+            return result
+
+        check_new_methods(simulated, "1.1.0")
+
+        def broken(request):
+            result = simulated(request)
+            if request["method"] == "spearman":
+                result["pValue"] = 0.99
+            return result
+
+        with self.assertRaisesRegex(ValueError, "spearman: pValue differs"):
+            check_new_methods(broken, "1.1.0")
 
     def test_sarif_must_be_complete_and_reviewed(self):
         with self.assertRaises(ValueError):

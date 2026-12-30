@@ -87,7 +87,10 @@ def verify(folder, tag):
     results = metadata(report)
     methods = metadata(Path("packages/contracts/methods.json"))
     require(results["python"] == results["typescript"] == v, "Parity version mismatch")
-    require(results["schema"] == "1.0" and results["cases"] >= 395, "Incomplete comparisons")
+    require(
+        results["schema"] == "1.0" and results["cases"] >= (472 if v == "1.1.0" else 395),
+        "Incomplete comparisons",
+    )
     require(methods.keys() <= results["byMethod"].keys(), "Incomplete method coverage")
     require(sum(results["status"].values()) == results["cases"], "Case totals")
     for path in (py_bom, js_bom):
