@@ -146,7 +146,7 @@ with (
     expect(metrics.locator("b").last).to_have_text("6")
     click("Spearman correlation")
     expect(metrics).to_contain_text("Degrees of freedom")
-    expect(metrics.locator("b").last).to_have_text("df = 3")
+    expect(metrics.locator("b").last).to_have_text("df = 6")
     page.keyboard.press("/")
     search = page.get_by_role("searchbox", name="Search methods")
     expect(search).to_be_focused()
