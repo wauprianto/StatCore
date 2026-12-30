@@ -55,6 +55,15 @@ def compare_manifest(path, expected):
     )
 
 
+def check_parity(results, methods, v):
+    require(results["python"] == results["typescript"] == v, "Parity version mismatch")
+    require(results["schema"] == "1.0" and results["cases"] >= 472, "Incomplete comparisons")
+    counts = results["byMethod"]
+    require(all(counts.get(method, 0) > 0 for method in methods), "Incomplete method coverage")
+    require(sum(counts.values()) == results["cases"], "Method totals")
+    require(sum(results["status"].values()) == results["cases"], "Case totals")
+
+
 def verify(folder, tag):
     v = version()
     require(tag == "v" + v, "Tag and packages disagree")
@@ -86,13 +95,7 @@ def verify(folder, tag):
         require("package/dist/index.d.ts" in archive.getnames(), "No declarations")
     results = metadata(report)
     methods = metadata(Path("packages/contracts/methods.json"))
-    require(results["python"] == results["typescript"] == v, "Parity version mismatch")
-    require(
-        results["schema"] == "1.0" and results["cases"] >= (472 if v == "1.1.0" else 395),
-        "Incomplete comparisons",
-    )
-    require(methods.keys() <= results["byMethod"].keys(), "Incomplete method coverage")
-    require(sum(results["status"].values()) == results["cases"], "Case totals")
+    check_parity(results, methods, v)
     for path in (py_bom, js_bom):
         bom = metadata(path)
         require(bom["bomFormat"] == "CycloneDX" and bom["components"], "Empty inventory")

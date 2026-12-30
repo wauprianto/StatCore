@@ -1,4 +1,4 @@
-name: GitHub release 1.1.0
+name: GitHub release 1.1.1
 on:
   create:
   workflow_dispatch:
@@ -11,7 +11,7 @@ jobs:
   assemble:
     if: >-
       github.repository == 'wauprianto/StatCore' && github.actor == 'wauprianto' &&
-      github.ref == 'refs/heads/release/v1.1.0'
+      github.ref == 'refs/heads/release/v1.1.1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           repo="repos/$GITHUB_REPOSITORY"
           test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh api "$repo/git/matching-refs/tags/v1.1.0" --jq 'map(select(.ref=="refs/tags/v1.1.0")) | length')" = 0
+          test "$(gh api "$repo/git/matching-refs/tags/v1.1.1" --jq 'map(select(.ref=="refs/tags/v1.1.1")) | length')" = 0
           for file in ci studio security codeql; do
             run=$(gh api "$repo/actions/workflows/$file.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0]')
             id=$(jq -er --arg sha "$GITHUB_SHA" 'select(.head_sha==$sha and .conclusion=="success" and .event=="push" and .head_branch=="main") | .id' <<<"$run")
@@ -44,12 +44,30 @@ jobs:
         id: check
         run: |
           set -euo pipefail
-          python3 scripts/release_assets.py verified bundle v1.1.0
+          python3 scripts/release_assets.py verified bundle v1.1.1
           echo "manifest=$(sha256sum bundle/SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          cp docs/releases/v1.1.0.md notes.md
+          cp docs/releases/v1.1.1.md notes.md
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Replay numerical references with the exact CI wheel and npm tarball
+        run: |
+          set -euo pipefail
+          unset PYTHONPATH
+          consumer=$(mktemp -d)
+          python -m venv "$consumer/env"
+          "$consumer/env/bin/python" -m pip install --only-binary=:all: -c requirements-ci.lock bundle/*.whl jsonschema
+          echo '{"private":true,"type":"module"}' > "$consumer/package.json"
+          npm install --prefix "$consumer" --offline --ignore-scripts --no-audit --no-fund "$PWD"/bundle/*.tgz
+          STATCORE_NODE_PROJECT="$consumer" "$consumer/env/bin/python" scripts/reference_parity.py
+          (cd bundle && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: release-1.1.0
+          name: release-1.1.1
           retention-days: 3
           if-no-files-found: error
           path: |
@@ -66,7 +84,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: release-1.1.0
+          name: release-1.1.1
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: "bundle/*"
@@ -79,7 +97,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: release-1.1.0
+          name: release-1.1.1
       - name: Create the immutable tag and verified draft release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,12 +109,12 @@ jobs:
           (cd bundle && sha256sum -c SHA256SUMS)
           repo="repos/$GH_REPO"
           test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh api "$repo/git/matching-refs/tags/v1.1.0" --jq 'map(select(.ref=="refs/tags/v1.1.0")) | length')" = 0
-          gh api --method POST "$repo/git/refs" -f ref=refs/tags/v1.1.0 -f sha="$GITHUB_SHA" >/dev/null
-          gh release create v1.1.0 bundle/* --verify-tag --draft --title "StatCore 1.1.0" --notes-file notes.md
-          gh release view v1.1.0 --json isDraft,isPrerelease,assets | jq -e '.isDraft and (.isPrerelease == false) and (.assets | length == 7)'
-          test "$(gh api "$repo/commits/v1.1.0" --jq .sha)" = "$GITHUB_SHA"
-          gh release download v1.1.0 -D confirm
+          test "$(gh api "$repo/git/matching-refs/tags/v1.1.1" --jq 'map(select(.ref=="refs/tags/v1.1.1")) | length')" = 0
+          gh api --method POST "$repo/git/refs" -f ref=refs/tags/v1.1.1 -f sha="$GITHUB_SHA" >/dev/null
+          gh release create v1.1.1 bundle/* --verify-tag --draft --title "StatCore 1.1.1" --notes-file notes.md
+          gh release view v1.1.1 --json isDraft,isPrerelease,assets | jq -e '.isDraft and (.isPrerelease == false) and (.assets | length == 7)'
+          test "$(gh api "$repo/commits/v1.1.1" --jq .sha)" = "$GITHUB_SHA"
+          gh release download v1.1.1 -D confirm
           echo "$MANIFEST  confirm/SHA256SUMS" | sha256sum -c -
           (cd confirm && sha256sum -c SHA256SUMS)
   stage:
@@ -113,5 +131,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           MANIFEST: ${{ needs.assemble.outputs.manifest }}
         run: |
-          gh workflow run release-python.yml --ref v1.1.0 -f destination=testpypi \
+          gh workflow run release-python.yml --ref v1.1.1 -f destination=testpypi \
             -f commit="$GITHUB_SHA" -f manifest="$MANIFEST"
