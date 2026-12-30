@@ -1,13 +1,13 @@
 """Compare complete Python and ESM outputs, excluding only runtime metadata."""
 
 import json
-import math
 import os
 import subprocess
 from collections import Counter
 from pathlib import Path
 from random import Random
 
+from compare_results import compare
 from jsonschema import Draft202012Validator
 from statcore_labs import __version__, run_request
 from statcore_labs.core import METHODS
@@ -204,27 +204,6 @@ actual = json.loads(
 )
 schema = Draft202012Validator(load("packages/contracts/schemas/result-v1.json"))
 
-
-def compare(a, b, path):
-    if isinstance(a, dict):
-        assert a.keys() == b.keys(), (path, a.keys(), b.keys())
-        for k in a:
-            if k != "provenance":
-                compare(a[k], b[k], path + "." + k)
-    elif isinstance(a, list):
-        for x, y in zip(a, b, strict=True):
-            compare(x, y, path)
-    elif type(a) in (float, int):
-        tol = (
-            0
-            if path.endswith("estimate.value") and "distribution" in path and 0 < a < 1e-10
-            else 1e-12
-        )
-        assert math.isclose(a, b, rel_tol=1e-8, abs_tol=tol), (path, a, b)
-    else:
-        assert a == b, (path, a, b)
-
-
 for (m, p), result in zip(cases, actual, strict=True):
     py = run_request({"method": m, "params": p})
     schema.validate(py)
@@ -245,8 +224,8 @@ if path := os.getenv("STATCORE_PARITY_REPORT"):
                 "seed": 516,
                 "relativeTolerance": 1e-8,
                 "absoluteTolerance": 1e-12,
-                "tailRule": "Zero absolute tolerance for positive distribution values below 1e-10",
-                "comparison": "Complete outputs excluding runtime provenance",
+                "tailRule": "Relative only for p-values, variance, sample SD and tiny distribution values (<1e-10)",
+                "comparison": "Complete outputs excluding backend-specific provenance",
             },
             indent=2,
             sort_keys=True,
