@@ -14,6 +14,8 @@ import {
   Menu,
   X,
   Code2,
+  Moon,
+  Sun,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import { type Method, runRequest } from "@wauprianto/statcore";
@@ -290,7 +292,8 @@ function Install() {
       <h1>Install StatCore</h1>
       <p className="lead">
         This documentation describes v1.1.0 Research Intelligence. Confirm that
-        the matching package version is available in the registry before installing.
+        the matching package version is available in the registry before
+        installing.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -311,7 +314,8 @@ function Install() {
       <h2>Source checkout and examples</h2>
       <p>
         Use the matching tagged source checkout to build the SDKs and run the
-        same methods locally. The 1.1.0 tag is created by the reviewed release workflow.
+        same methods locally. The 1.1.0 tag is created by the reviewed release
+        workflow.
       </p>
       <Code
         source={
@@ -373,7 +377,8 @@ function Docs() {
   const current = () => location.hash.slice(1) || "overview";
   const [id, set] = useState(current),
     [q, search] = useState(""),
-    [open, toggle] = useState(false);
+    [open, toggle] = useState(false),
+    [light, setLight] = useState(true);
   const close = () => {
     toggle(false);
     search("");
@@ -396,7 +401,9 @@ function Docs() {
     .filter(([, keys]) => keys.length);
   return (
     <div
-      className={open ? "opened" : ""}
+      className={
+        "docs-shell" + (open ? " opened" : "") + (light ? " docs-light" : "")
+      }
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
@@ -409,10 +416,17 @@ function Docs() {
           {open ? <X /> : <Menu />}
         </button>
         <a href="#overview" className="logo" onClick={close}>
-          <img src="/core.svg" width="30" alt="" />
+          <img src="/scientific-mark.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
         <code>v1.1.0</code>
+        <button
+          className="docs-theme"
+          aria-label="Change documentation theme"
+          onClick={() => setLight(!light)}
+        >
+          {light ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
         <a href={repo} className="git">
           GitHub <ArrowUpRight size={15} />
         </a>

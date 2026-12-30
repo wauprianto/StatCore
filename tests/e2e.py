@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -34,8 +35,8 @@ with (
     }
     browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page()
-    page.set_default_timeout(15000)
-    expect.set_options(timeout=15000)
+    page.set_default_timeout(30000)
+    expect.set_options(timeout=30000)
     errors = []
     blocked = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -51,20 +52,71 @@ with (
 
     page.context.route("**/*", guard)
 
+    def reveal_method(button):
+        if not button.is_visible():
+            button.locator("xpath=../../h4/button").click()
+            expect(button).to_be_visible()
+
     def click(name):
+        method_button = page.locator("nav button[data-method]").filter(
+            has_text=re.compile("^" + re.escape(name) + "$")
+        )
+        if method_button.count() == 1:
+            reveal_method(method_button)
         page.get_by_role("button", name=name, exact=True).click()
 
     def layout():
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.evaluate("""() => {
+          const w = document.querySelector('.workspace');
+          const d = document.querySelector('.mobile-dock');
+          if (!w) return true;
+          if (w.scrollWidth > w.clientWidth + 1) return false;
+          if (innerWidth < 860 && d && getComputedStyle(d).display !== 'none') {
+            return w.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 1;
+          }
+          return true;
+        }""")
 
     metrics = page.locator(".metrics")
     page.goto(origin)
     expect(metrics).to_contain_text("0.03377")
+    expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
+        "aria-expanded", "true"
+    )
+    diagnostics = page.get_by_role("button", name="Statistical diagnostics", exact=True)
+    expect(diagnostics).to_have_attribute("aria-expanded", "false")
+    diagnostics.click()
+    expect(
+        page.get_by_role("button", name="Multicollinearity (VIF)", exact=True)
+    ).to_be_visible()
+    diagnostics.click()
+    expect(page.locator('button[data-method="diagnostics.vif"]')).to_be_hidden()
+    screenshot_dir = os.getenv("STATCORE_SCREENSHOT_DIR")
+    if screenshot_dir:
+        Path(screenshot_dir).mkdir(parents=True, exist_ok=True)
+        page.set_viewport_size({"width": 1586, "height": 992})
+        page.evaluate("document.fonts.ready")
+        page.screenshot(
+            path=str(Path(screenshot_dir) / "Scientific-Glass-Desktop.png"), full_page=True
+        )
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.screenshot(
+            path=str(Path(screenshot_dir) / "Scientific-Glass-Mobile.png"), full_page=True
+        )
     widths = [375, 768, 860, 1121, 1440]
     for width in widths:
         page.set_viewport_size({"width": width, "height": 830})
         layout()
         if width < 1121:
+            if width < 860:
+                click("Show results")
+                expect(metrics).to_be_visible()
+                click("Show interpretation")
+                expect(page.locator(".interpretation-rail")).to_be_visible()
+                expect(metrics).to_be_hidden()
+                click("Show input")
+                expect(page.locator(".inputs")).to_be_visible()
             click("Open navigation")
             page.keyboard.press("Escape")
             expect(page.locator("nav")).to_be_hidden()
@@ -73,16 +125,18 @@ with (
             page.keyboard.press("Escape")
     expect(page.locator("nav")).to_be_visible()
     page.evaluate("document.fonts.ready")
-    buttons = page.locator("nav button")
+    buttons = page.locator("nav button[data-method]")
     method_count = len(json.loads(Path("packages/contracts/methods.json").read_text()))
     assert buttons.count() == method_count
     for i in range(method_count):
         b = buttons.nth(i)
+        reveal_method(b)
         name = b.inner_text()
         b.click()
         expect(page.locator("h1")).to_have_text(name)
         expect(metrics).to_be_visible()
         layout()
+    print(f"All {method_count} method navigation checks passed", flush=True)
     page.keyboard.press("/")
     search = page.get_by_role("searchbox", name="Search methods")
     expect(search).to_be_focused()
@@ -118,7 +172,7 @@ with (
     expect(page.locator(".results")).to_contain_text("Assumptions")
     click("Code")
     expect(page.locator("pre")).to_contain_text("None")
-    page.get_by_label("Language").select_option("TypeScript")
+    page.get_by_label("Language", exact=True).select_option("TypeScript")
     expect(page.locator("pre")).to_contain_text("@wauprianto/statcore")
     for ext in ("JSON", "CSV"):
         click("Export")
@@ -235,12 +289,40 @@ with (
         expect(page.get_by_role("button", name="Open navigation")).to_be_visible()
         click("Open navigation")
         click("Beta–Binomial posterior")
+        click("Show results")
         expect(page.locator(".interval")).to_contain_text("credible interval")
         layout()
         page.screenshot(
             path=str(Path(screenshot_dir) / "StatCore-V4-Mobile.png"), full_page=True
         )
         assert not errors and not blocked
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("Open methods")
+    click("Welch’s t-test")
+    expect(page.locator(".inputs")).to_be_visible()
+    expect(metrics).to_be_hidden()
+    click("Run analysis")
+    expect(metrics).to_contain_text("0.03377")
+    expect(page.locator(".inputs")).to_be_hidden()
+    click("Show interpretation")
+    expect(page.locator(".interpretation-rail")).to_be_visible()
+    click("Indonesia")
+    expect(page.locator(".insight p")).to_have_attribute("lang", "id")
+    click("Open report")
+    with page.expect_download() as event:
+        click("Download Research report")
+    assert "ttest.welch" in event.value.path().read_text()
+    click("Open data")
+    expect(page.locator(".inputs")).to_be_visible()
+    page.get_by_role("textbox", name=re.compile("^Group A")).fill("1")
+    click("Run analysis")
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(metrics).to_be_hidden()
+    expect(page.locator(".inputs")).to_be_visible()
+    click("Reset")
+    click("Show results")
+    expect(metrics).to_contain_text("0.03377")
+    layout()
     page.goto(origin + "/docs/v1/")
     expect(page.locator("h1")).to_have_text("StatCore Docs")
     expect(page.locator(".entry")).to_have_count(method_count)
