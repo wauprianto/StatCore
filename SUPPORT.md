@@ -6,4 +6,4 @@ A useful contribution can be as small as a synthetic counterexample, a clearer i
 - To propose a change, read [CONTRIBUTING.md](CONTRIBUTING.md) and check the [roadmap](docs/roadmap.md).
 - For a security concern, use [private disclosure](SECURITY.md).
 
-There is no active funding link in this project. Any future sponsorship would support maintenance, independent tests and teaching examples. Recognition will always be opt-in. Sponsorship grants no access to private applications, participant data, guaranteed support or privileged review.
+[Support StatCore on GitHub Sponsors](https://github.com/sponsors/wauprianto). Sponsorship helps sustain maintenance, independent numerical tests and teaching examples. All core software and documentation remain open source; financial contributions are voluntary. Recognition will always be opt-in. Sponsorship grants no access to private applications, participant data, guaranteed support or privileged review.
