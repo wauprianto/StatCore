@@ -16,7 +16,7 @@ export function Chart({ r }: { r: Result }) {
     ? Number(r.options.operation === "ppf" ? r.estimate?.value : r.options.x)
     : (r.statistic ?? 0);
   const range = Math.min(10, Math.max(4, Math.ceil(Math.abs(marker) + 0.4)));
-  const x = (v: number) => 28 + ((v + range) * 504) / (range * 2);
+  const x = (v: number) => 47 + ((v + range) * 466) / (range * 2);
   const base = 167,
     peak = density(0, df);
   const y = (v: number) => base - (133 * density(v, df)) / peak;
@@ -44,7 +44,7 @@ export function Chart({ r }: { r: Result }) {
         {df !== undefined && <small>df = {fmt(df)}</small>}
       </div>
       <svg
-        viewBox="0 0 560 202"
+        viewBox="0 0 560 215"
         role="img"
         aria-label={name + " · " + (mark || "Centered at zero") + " · " + alt}
       >
@@ -66,23 +66,33 @@ export function Chart({ r }: { r: Result }) {
             ) : null}
           </clipPath>
         </defs>
-        {[40, 82, 124, 167].map((n) => (
-          <path
-            key={n}
-            d={"M28 " + n + "H532"}
-            stroke="var(--line)"
-            strokeDasharray={n === 167 ? "0" : "4 5"}
-          />
+        {[34, 78.33, 122.67, 167].map((n) => (
+          <g key={n}>
+            <path
+              d={"M47 " + n + "H513"}
+              stroke="var(--line)"
+              strokeDasharray={n === 167 ? "0" : "4 5"}
+            />
+            <text
+              x="41"
+              y={n + 4}
+              textAnchor="end"
+              fill="var(--sub)"
+              fontSize="10"
+            >
+              {((peak * (base - n)) / 133).toPrecision(2)}
+            </text>
+          </g>
         ))}
         {Array.from({ length: 9 }, (_, i) => (
           <g key={i}>
             <path
-              d={"M" + (28 + i * 63) + " 30V167"}
+              d={"M" + (47 + i * 58.25) + " 30V167"}
               stroke="var(--line)"
               strokeDasharray="3 6"
             />
             <text
-              x={28 + i * 63}
+              x={47 + i * 58.25}
               y="190"
               textAnchor="middle"
               fill="var(--sub)"
@@ -92,11 +102,11 @@ export function Chart({ r }: { r: Result }) {
             </text>
           </g>
         ))}
-        <path d={path + "V167H28Z"} fill="url(#area)" />
+        <path d={path + "V167H47Z"} fill="url(#area)" />
         <path
-          d={path + "V167H28Z"}
+          d={path + "V167H47Z"}
           clipPath="url(#tail)"
-          fill="#ffad60"
+          fill="var(--tail-fill, #ffad60)"
           opacity=".85"
         />
         <path
@@ -106,22 +116,36 @@ export function Chart({ r }: { r: Result }) {
           strokeWidth="2.7"
           strokeLinecap="round"
         />
+        <text
+          x="280"
+          y="211"
+          textAnchor="middle"
+          fill="var(--sub)"
+          fontSize="11"
+        >
+          {dist ? "x" : t ? "t" : "z"}
+        </text>
         {mark && (
           <>
             <path
               d={"M" + m + " 33V167"}
-              stroke="var(--amber)"
+              stroke="var(--tail, var(--amber))"
               strokeDasharray="4 4"
               strokeWidth="1.5"
             />
-            <circle cx={m} cy={y(marker)} r="4.5" fill="var(--amber)" />
+            <circle
+              cx={m}
+              cy={y(marker)}
+              r="4.5"
+              fill="var(--tail, var(--amber))"
+            />
             <text
               x={label}
               y="22"
               textAnchor="middle"
               fontSize="13"
               fontWeight="600"
-              fill="var(--amber)"
+              fill="var(--tail, var(--amber))"
             >
               {mark}
             </text>

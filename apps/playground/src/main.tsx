@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createRoot } from "react-dom/client";
+import { version as studioVersion } from "../package.json";
 import {
   Activity,
   ArrowRight,
@@ -29,6 +30,10 @@ import {
   PanelLeft,
   Clock3,
   Table2,
+  Database,
+  FileText,
+  Layers3,
+  Target,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import type { Method, Params, Result } from "@wauprianto/statcore";
@@ -50,8 +55,16 @@ import {
 } from "./catalog";
 import { Chart } from "./Chart";
 import { ResearchPlot } from "./ResearchPlot";
+import {
+  GroupComparison,
+  IntervalCard,
+  independentGroupStats,
+  type GroupStat,
+} from "./ScientificResults";
 import "./style.css";
 import "./research.css";
+import "./scientific-glass.css";
+import "./scientific-glass-fidelity.css";
 import { interpretResearch, researchReport } from "./ResearchReport";
 
 type Run = { method: Method; params: Params; form: Form; result: Result };
@@ -62,6 +75,11 @@ function initialMethod(): Method {
   return Object.hasOwn(catalog, id) ? (id as Method) : "ttest.welch";
 }
 const tabs = ["Results", "Details", "Code"] as const;
+type MobilePane = "input" | "results" | "interpret";
+function scrollWorkspaceTop() {
+  document.querySelector(".workspace")?.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 });
+}
 const icons: Record<string, typeof Activity> = {
   "Hypothesis tests": FlaskConical,
   Explore: BarChart3,
@@ -132,7 +150,15 @@ function download(
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function Results({ run }: { run: Run }) {
+function Results({
+  run,
+  onReport,
+  groupStats,
+}: {
+  run: Run;
+  onReport: () => void;
+  groupStats: GroupStat[];
+}) {
   const { result: r, method: m, params } = run;
   const [tab, setTab] = useState<(typeof tabs)[number]>("Results"),
     [lang, setLang] = useState<"Python" | "TypeScript">("Python"),
@@ -171,6 +197,7 @@ function Results({ run }: { run: Run }) {
     (n, x) => n + x.included,
     0,
   );
+  const pairedCorrelation = m === "pearson" || m === "spearman";
   const metrics =
     r.hypothesis && r.pValue !== null
       ? [
@@ -180,7 +207,9 @@ function Results({ run }: { run: Run }) {
             ? ["Degrees of freedom", r.df]
             : m === "rank.wilcoxon"
               ? ["Nonzero pairs", r.sampleSizes.A?.included ?? observedN]
-              : ["Observations", observedN],
+              : pairedCorrelation
+                ? ["Pairs", r.sampleSizes.A?.included ?? observedN]
+                : ["Observations", observedN],
         ]
       : m === "effect.hedges_g"
         ? [
@@ -258,216 +287,302 @@ function Results({ run }: { run: Run }) {
     </dl>
   );
   return (
-    <section className="panel results">
-      <div className="tabs">
-        {tabs.map((t, i) => {
-          const Icon = [Activity, Table2, Code2][i];
-          return (
-            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-              <Icon size={16} />
-              {t}
-            </button>
-          );
-        })}
-      </div>
-      <div className="content" aria-live="polite">
-        {tab === "Results" ? (
-          <>
-            <div className="metrics">
-              {metrics.map(([label, val]) => (
-                <div key={String(label)}>
-                  <small>{String(label)}</small>
-                  <b>{fmt(val)}</b>
-                </div>
-              ))}
-            </div>
-            <Chart r={r} />
-            <ResearchPlot r={r} params={params} />
-            {m.startsWith("regression.") &&
-              Array.isArray(r.details.coefficients) && (
-                <div className="preview advanced-coefficients">
-                  <h3>Model coefficients</h3>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Term</th>
-                        <th>Estimate</th>
-                        <th>SE</th>
-                        <th>p-value</th>
-                        <th>CI lower</th>
-                        <th>CI upper</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(r.details.coefficients as Params[]).map((c, i) => (
-                        <tr key={i}>
-                          <td>{String(c.term)}</td>
-                          <td>{fmt(c.estimate)}</td>
-                          <td>{fmt(c.se)}</td>
-                          <td>{fmt(c.pValue)}</td>
-                          <td>{fmt(c.ciLow)}</td>
-                          <td>{fmt(c.ciHigh)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            {m === "adjust.pvalues" &&
-              Array.isArray(r.details.adjustedPValues) && (
-                <div className="preview">
-                  <h3>Adjusted p-values</h3>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Test</th>
-                        <th>Raw p</th>
-                        <th>Adjusted p</th>
-                        <th>Decision</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(r.details.adjustedPValues as number[]).map((v, i) => (
-                        <tr key={i}>
-                          <td>{i + 1}</td>
-                          <td>{fmt((params.values as number[])[i])}</td>
-                          <td>{fmt(v)}</td>
-                          <td>
-                            {v <= Number(r.alpha)
-                              ? "Reject H₀"
-                              : "Fail to reject"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            {ci && (
-              <div className="between interval">
-                <span>
-                  {fmt(ci.level * 100)}%{" "}
-                  {m.startsWith("bayes.")
-                    ? "credible interval"
-                    : "confidence interval"}
-                </span>
-                <b>
-                  [{ci.low === null ? "−∞" : fmt(ci.low)},{" "}
-                  {ci.high === null ? "+∞" : fmt(ci.high)}]
-                </b>
-              </div>
-            )}
-            {r.effectSize && (
-              <div className="between interval">
-                <span>{r.effectSize.name}</span>
-                <b>{fmt(r.effectSize.value)}</b>
-              </div>
-            )}
-            {m === "describe" && table(r.details)}
-            <div className="insight">
-              <div>
-                <Info size={17} />
-                <strong>Interpretation</strong>
-              </div>
-              <div
-                className="research-language"
-                aria-label="Interpretation language"
-              >
-                <button
-                  type="button"
-                  aria-pressed={interpretationLang === "en"}
-                  onClick={() => setInterpretationLang("en")}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={interpretationLang === "id"}
-                  onClick={() => setInterpretationLang("id")}
-                >
-                  Indonesia
-                </button>
-              </div>
-              <p lang={interpretationLang}>
-                {interpretation[interpretationLang]}
-              </p>
-              {r.warnings.map((w) => (
-                <small key={w}>{w.replaceAll("_", " ")}</small>
-              ))}
-            </div>
-          </>
-        ) : tab === "Details" ? (
-          <>
-            {r.hypothesis && (
-              <>
-                <h3>Hypotheses</h3>
-                {table(r.hypothesis)}
-              </>
-            )}
-            <h3>Assumptions</h3>
-            {Object.keys(r.assumptions).length ? (
-              table(r.assumptions)
-            ) : (
-              <p>See method definition.</p>
-            )}
-            <p>
-              Unknown assumptions need to be checked against your study design.
-            </p>
-            {Object.keys(r.sampleSizes).length > 0 && (
-              <>
-                <h3>Sample sizes</h3>
-                {table(r.sampleSizes)}
-              </>
-            )}
-            {r.estimate && table(r.estimate)}
-            {r.effectSize && table(r.effectSize)}
-            {table(r.options)}
-            {table(r.details)}
-            <a href={docRoot + "#" + m} target="_blank" rel="noreferrer">
-              Method guide ↗
-            </a>
-          </>
-        ) : (
-          <>
-            <div className="between">
-              <select
-                aria-label="Language"
-                value={lang}
-                onChange={(e) => {
-                  setLang(e.target.value as typeof lang);
-                  setCopy("");
-                }}
-              >
-                <option>Python</option>
-                <option>TypeScript</option>
-              </select>
+    <div className="result-layout">
+      <section className="panel results">
+        <div className="tabs">
+          {tabs.map((t, i) => {
+            const Icon = [Activity, Table2, Code2][i];
+            return (
               <button
-                className="btn"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(code);
-                    setCopy("Copied");
-                  } catch {
-                    setCopy("Select text below");
-                  }
-                }}
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => setTab(t)}
               >
-                <Copy size={15} />
-                {copy || "Copy code"}
+                <Icon size={16} />
+                {t}
               </button>
+            );
+          })}
+        </div>
+        <div className="content" aria-live="polite">
+          {tab === "Results" ? (
+            <>
+              <div className="metrics">
+                {metrics.map(([label, val]) => (
+                  <div
+                    key={String(label)}
+                    className={label === "p-value" ? "metric-primary" : ""}
+                  >
+                    <small>{String(label)}</small>
+                    <b>
+                      {label === "t-statistic"
+                        ? "t = "
+                        : label === "Degrees of freedom"
+                          ? "df = "
+                          : ""}
+                      {pairedCorrelation &&
+                      label === statisticName &&
+                      typeof val === "number" &&
+                      Math.abs(Number(fmt(val))) === 1 &&
+                      (Math.abs(val) < 1 ||
+                        (r.hypothesis?.alternative === "two-sided" &&
+                          (r.pValue ?? 0) > 0))
+                        ? `≈ ${fmt(val)}`
+                        : fmt(val)}
+                    </b>
+                    {label === "p-value" &&
+                      r.alpha !== null &&
+                      r.decision !== "not_applicable" && (
+                        <span className="metric-decision">
+                          {r.decision === "reject"
+                            ? "Reject H₀"
+                            : "Fail to reject H₀"}{" "}
+                          · α {fmt(r.alpha)}
+                        </span>
+                      )}
+                  </div>
+                ))}
+              </div>
+              <Chart r={r} />
+              <ResearchPlot r={r} params={params} />
+              <div className="supporting-results">
+                <GroupComparison groups={groupStats} />
+                {ci && <IntervalCard result={r} />}
+              </div>
+              {m.startsWith("regression.") &&
+                Array.isArray(r.details.coefficients) && (
+                  <div className="preview advanced-coefficients">
+                    <h3>Model coefficients</h3>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Term</th>
+                          <th>Estimate</th>
+                          <th>SE</th>
+                          <th>p-value</th>
+                          <th>CI lower</th>
+                          <th>CI upper</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(r.details.coefficients as Params[]).map((c, i) => (
+                          <tr key={i}>
+                            <td>{String(c.term)}</td>
+                            <td>{fmt(c.estimate)}</td>
+                            <td>{fmt(c.se)}</td>
+                            <td>{fmt(c.pValue)}</td>
+                            <td>{fmt(c.ciLow)}</td>
+                            <td>{fmt(c.ciHigh)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              {m === "adjust.pvalues" &&
+                Array.isArray(r.details.adjustedPValues) && (
+                  <div className="preview">
+                    <h3>Adjusted p-values</h3>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Test</th>
+                          <th>Raw p</th>
+                          <th>Adjusted p</th>
+                          <th>Decision</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(r.details.adjustedPValues as number[]).map((v, i) => (
+                          <tr key={i}>
+                            <td>{i + 1}</td>
+                            <td>{fmt((params.values as number[])[i])}</td>
+                            <td>{fmt(v)}</td>
+                            <td>
+                              {v <= Number(r.alpha)
+                                ? "Reject H₀"
+                                : "Fail to reject"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              {r.effectSize && (
+                <div className="between interval">
+                  <span>{r.effectSize.name}</span>
+                  <b>{fmt(r.effectSize.value)}</b>
+                </div>
+              )}
+              {m === "describe" && table(r.details)}
+            </>
+          ) : tab === "Details" ? (
+            <>
+              {r.hypothesis && (
+                <>
+                  <h3>Hypotheses</h3>
+                  {table(r.hypothesis)}
+                </>
+              )}
+              <h3>Assumptions</h3>
+              {Object.keys(r.assumptions).length ? (
+                table(r.assumptions)
+              ) : (
+                <p>See method definition.</p>
+              )}
+              <p>
+                Unknown assumptions need to be checked against your study
+                design.
+              </p>
+              {Object.keys(r.sampleSizes).length > 0 && (
+                <>
+                  <h3>Sample sizes</h3>
+                  {table(r.sampleSizes)}
+                </>
+              )}
+              {r.estimate && table(r.estimate)}
+              {r.effectSize && table(r.effectSize)}
+              {table(r.options)}
+              {table(r.details)}
+              <a href={docRoot + "#" + m} target="_blank" rel="noreferrer">
+                Method guide ↗
+              </a>
+            </>
+          ) : (
+            <>
+              <div className="between">
+                <select
+                  aria-label="Language"
+                  value={lang}
+                  onChange={(e) => {
+                    setLang(e.target.value as typeof lang);
+                    setCopy("");
+                  }}
+                >
+                  <option>Python</option>
+                  <option>TypeScript</option>
+                </select>
+                <button
+                  className="btn"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(code);
+                      setCopy("Copied");
+                    } catch {
+                      setCopy("Select text below");
+                    }
+                  }}
+                >
+                  <Copy size={15} />
+                  {copy || "Copy code"}
+                </button>
+              </div>
+              <pre>{code}</pre>
+              <p>
+                This snippet includes the current inputs. Check for sensitive
+                data before sharing.
+              </p>
+              <a href={docRoot + "#install"} target="_blank" rel="noreferrer">
+                Local installation guide ↗
+              </a>
+            </>
+          )}
+        </div>
+      </section>
+      <section
+        className="panel interpretation-rail"
+        aria-label="Research interpretation"
+      >
+        <div className="rail-head">
+          <Target size={18} />
+          <h2>Research interpretation</h2>
+        </div>
+        <div className="insight">
+          <div>
+            <Target size={17} />
+            <strong>Interpretation</strong>
+          </div>
+          <div
+            className="research-language"
+            aria-label="Interpretation language"
+          >
+            <button
+              type="button"
+              aria-pressed={interpretationLang === "en"}
+              onClick={() => setInterpretationLang("en")}
+            >
+              English
+            </button>
+            <button
+              type="button"
+              aria-pressed={interpretationLang === "id"}
+              onClick={() => setInterpretationLang("id")}
+            >
+              Indonesia
+            </button>
+          </div>
+          <p lang={interpretationLang}>{interpretation[interpretationLang]}</p>
+          {r.warnings.map((w) => (
+            <small key={w}>{w.replaceAll("_", " ")}</small>
+          ))}
+        </div>
+        <div className="rail-section">
+          <h3>
+            <ShieldCheck size={17} /> Assumptions
+          </h3>
+          {Object.keys(r.assumptions).length ? (
+            <ul className="assumption-list">
+              {Object.entries(r.assumptions).map(([key, value]) => (
+                <li key={key}>
+                  <Info size={15} />
+                  <div>
+                    <strong>{key.replace(/([a-z])([A-Z])/g, "$1 $2")}</strong>
+                    <span>
+                      {value === "unknown"
+                        ? "Review study design"
+                        : value.replaceAll("_", " ")}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Review the method guide for the study design and assumptions.</p>
+          )}
+          <p className="assumption-note">
+            Assumptions are not automatically established by the analysis.
+          </p>
+        </div>
+        <div className="rail-section">
+          <h3>
+            <Layers3 size={17} /> Provenance
+          </h3>
+          <dl className="provenance-list">
+            <div>
+              <dt>Method</dt>
+              <dd>{r.method}</dd>
             </div>
-            <pre>{code}</pre>
-            <p>
-              This snippet includes the current inputs. Check for sensitive data
-              before sharing.
-            </p>
-            <a href={docRoot + "#install"} target="_blank" rel="noreferrer">
-              Local installation guide ↗
-            </a>
-          </>
-        )}
-      </div>
-    </section>
+            <div>
+              <dt>SDK</dt>
+              <dd>v{r.provenance.sdk}</dd>
+            </div>
+            <div>
+              <dt>Runtime</dt>
+              <dd>{r.provenance.runtime}</dd>
+            </div>
+            <div>
+              <dt>Processing</dt>
+              <dd>Local device</dd>
+            </div>
+          </dl>
+          <button type="button" className="btn rail-export" onClick={onReport}>
+            <FileText size={17} /> Export research report{" "}
+            <ChevronRight size={15} />
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }
 function App() {
@@ -475,7 +590,7 @@ function App() {
     [form, setForm] = useState(initial(method)),
     [run, setRun] = useState<Run | null>(null),
     [history, setHistory] = useState<Run[]>([]);
-  const [light, setLight] = useState(false),
+  const [light, setLight] = useState(true),
     [nav, setNav] = useState(false),
     [hidden, setHidden] = useState(false),
     [busy, setBusy] = useState(false),
@@ -485,6 +600,10 @@ function App() {
     [paste, setPaste] = useState(""),
     [map, setMap] = useState<number[]>([0, 1]);
   const [query, setQuery] = useState("");
+  const [openGroups, setOpenGroups] = useState<string[]>(() => [
+    groups.find(([, keys]) => keys.includes(method))?.[0] ?? "Hypothesis tests",
+  ]);
+  const [mobilePane, setMobilePane] = useState<MobilePane>("results");
   const search = useRef<HTMLInputElement>(null);
   const filtered = groups
     .map(([label, keys]): [string, Method[]] => [
@@ -528,6 +647,10 @@ function App() {
     !run ||
     run.method !== method ||
     JSON.stringify(form) !== JSON.stringify(run.form);
+  const groupStats = useMemo(
+    () => (!dirty && run ? independentGroupStats(run) : []),
+    [run, dirty],
+  );
   function stop() {
     task.current?.terminate();
     task.current = null;
@@ -581,10 +704,10 @@ function App() {
             ),
           ].slice(0, 5),
         );
-        if (scroll && window.innerWidth < 860)
-          requestAnimationFrame(() =>
-            output.current?.scrollIntoView({ block: "start" }),
-          );
+        if (scroll && window.innerWidth < 860) {
+          setMobilePane("results");
+          requestAnimationFrame(scrollWorkspaceTop);
+        }
       });
     } catch (e) {
       setError((e as Error).message);
@@ -616,6 +739,12 @@ function App() {
   function choose(m: Method, f = initial(m)) {
     stop();
     setMethod(m);
+    const groupName = groups.find(([, keys]) => keys.includes(m))?.[0];
+    if (groupName)
+      setOpenGroups((previous) =>
+        previous.includes(groupName) ? previous : [...previous, groupName],
+      );
+    setMobilePane("input");
     setQuery("");
     if (location.hash && location.hash !== "#" + m)
       window.history.replaceState(null, "", location.pathname);
@@ -629,10 +758,11 @@ function App() {
     setDialog("");
     setError("");
     calculate(m, f);
-    window.scrollTo(0, 0);
+    scrollWorkspaceTop();
   }
   function set(k: string, v: string) {
     setError("");
+    setMobilePane("input");
     setForm((old) => ({
       ...old,
       [k]: v,
@@ -712,6 +842,7 @@ function App() {
             .join(", ");
         }
       setForm(f);
+      setMobilePane("input");
       setDialog("");
       setCsv(null);
       setPaste("");
@@ -749,8 +880,11 @@ function App() {
       )}
       <aside aria-label="Method menu">
         <div className="brand">
-          <img src="/core.svg" width="33" alt="" />
-          StatCore <span>Studio</span>
+          <img src="/scientific-mark.svg" width="33" alt="" />
+          <div className="brand-name">
+            StatCore <span>Studio</span>
+            <small>SCIENTIFIC GLASS 2.0</small>
+          </div>
           <button
             className="mobile"
             aria-label="Close menu"
@@ -786,24 +920,47 @@ function App() {
               No matching methods. Try a name such as “Welch”.
             </p>
           )}
-          {filtered.map(([name, keys]) => {
+          {filtered.map(([name, keys], index) => {
             const Icon = icons[name] ?? Activity;
+            const expanded = Boolean(query.trim()) || openGroups.includes(name);
             return (
-              <div key={name}>
+              <div className="method-group" data-method-group key={name}>
                 <h4>
-                  <Icon size={14} />
-                  {name}
-                </h4>
-                {keys.map((k) => (
                   <button
-                    key={k}
-                    aria-current={method === k ? "page" : undefined}
-                    onClick={() => choose(k)}
+                    type="button"
+                    className="group-toggle"
+                    aria-expanded={expanded}
+                    aria-controls={"method-group-" + index}
+                    onClick={() =>
+                      setOpenGroups((old) =>
+                        old.includes(name)
+                          ? old.filter((g) => g !== name)
+                          : [...old, name],
+                      )
+                    }
                   >
-                    {catalog[k][0]}
-                    {method === k && <ChevronRight size={15} />}
+                    <Icon size={18} />
+                    <span>{name}</span>
+                    <ChevronDown size={15} className="group-chevron" />
                   </button>
-                ))}
+                </h4>
+                <div
+                  id={"method-group-" + index}
+                  className="group-options"
+                  hidden={!expanded}
+                >
+                  {keys.map((k) => (
+                    <button
+                      key={k}
+                      data-method={k}
+                      aria-current={method === k ? "page" : undefined}
+                      onClick={() => choose(k)}
+                    >
+                      <span>{catalog[k][0]}</span>
+                      {method === k && <ChevronRight size={15} />}
+                    </button>
+                  ))}
+                </div>
               </div>
             );
           })}
@@ -821,6 +978,15 @@ function App() {
       </aside>
       <main inert={nav}>
         <header>
+          <div className="desktop-masthead">
+            <div className="masthead-brand">
+              <img src="/scientific-mark.svg" alt="" />
+              <strong>StatCore Studio</strong>
+            </div>
+            <div className="masthead-title">
+              Scientific Glass 2.0 <span>v{studioVersion}</span>
+            </div>
+          </div>
           <button
             className="mobile"
             aria-label="Open navigation"
@@ -843,44 +1009,75 @@ function App() {
             <PanelLeft />
           </button>
           <span className="crumb">
-            Playground <ChevronRight size={14} />
+            Research workspace <ChevronRight size={14} />
             {group}
           </span>
-          <strong className="mobile">StatCore Studio</strong>
+          <div className="mobile mobile-brand">
+            <img src="/scientific-mark.svg" width="32" alt="" />
+            <div>
+              <strong>StatCore Studio</strong>
+              <small>
+                Scientific Glass 2.0 <span>v{studioVersion}</span>
+              </small>
+            </div>
+          </div>
           <div className="spacer" />
           <small className="privacy">
             <ShieldCheck size={16} />
-            Local processing
+            <span className="privacy-long">Local processing</span>
+            <span className="privacy-short">Local</span>
           </small>
           <button aria-label="Change theme" onClick={() => setLight(!light)}>
             {light ? <Moon /> : <Sun />}
           </button>
           <button
-            className="btn"
+            className="btn header-export"
+            aria-label="Export"
             disabled={busy || dirty}
             onClick={() => open("Export results")}
           >
             <Download size={16} />
-            Export
+            <span>Export</span>
             <ChevronDown size={14} />
           </button>
         </header>
         <div className="workspace">
           <div className="heading">
+            <div className="workspace-kicker">
+              <span className="kicker-line" /> {group}{" "}
+              <ChevronRight size={12} /> Analysis workspace
+            </div>
             <div className="between intro">
               <h1 tabIndex={-1}>{title}</h1>
-              <a
-                href={docRoot + "#" + method}
-                target="_blank"
-                rel="noreferrer"
-                className="guide"
-                aria-label="Open method reference"
-              >
-                <BookOpen />
-                <span>Method guide</span>
-              </a>
+              <div className="heading-tools">
+                {method === "ttest.welch" && (
+                  <span className="method-badge">Welch method</span>
+                )}
+                <span
+                  className={"result-state " + (!dirty && run ? "ready" : "")}
+                >
+                  <span />
+                  {busy
+                    ? "Calculating"
+                    : !dirty && run
+                      ? "Results ready"
+                      : "Ready to analyze"}
+                </span>
+                <a
+                  href={docRoot + "#" + method}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="guide"
+                  aria-label="Open method reference"
+                >
+                  <BookOpen />
+                  <span>Method guide</span>
+                </a>
+              </div>
             </div>
-            <p>{desc}</p>
+            <div className="heading-meta">
+              <p>{desc}</p>
+            </div>
           </div>
           <details className="method-selector panel">
             <summary>
@@ -912,7 +1109,12 @@ function App() {
                       key={id}
                       disabled={busy}
                       type="button"
-                      onClick={() => choose(id as Method)}
+                      onClick={(e) => {
+                        e.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open");
+                        choose(id as Method);
+                      }}
                     >
                       {label}
                       <ArrowRight size={14} />
@@ -921,7 +1123,29 @@ function App() {
               </div>
             </div>
           </details>
-          <div className="workspaceGrid">
+          <div className="mobile-workspace-tabs" aria-label="Mobile workspace">
+            {(["input", "results", "interpret"] as const).map((pane) => (
+              <button
+                key={pane}
+                type="button"
+                aria-label={
+                  "Show " + (pane === "interpret" ? "interpretation" : pane)
+                }
+                aria-pressed={mobilePane === pane}
+                onClick={() => {
+                  setMobilePane(pane);
+                  scrollWorkspaceTop();
+                }}
+              >
+                {pane === "input"
+                  ? "Input"
+                  : pane === "results"
+                    ? "Results"
+                    : "Interpret"}
+              </button>
+            ))}
+          </div>
+          <div className="workspaceGrid" data-mobile-pane={mobilePane}>
             <section className="panel inputs">
               <div className="bar between">
                 <strong>
@@ -940,16 +1164,6 @@ function App() {
                 }}
               >
                 <fieldset disabled={busy}>
-                  {(columns.length > 0 || matrixMode) && (
-                    <button
-                      className="import"
-                      type="button"
-                      onClick={() => open("Import CSV")}
-                    >
-                      <Upload size={16} />
-                      Import CSV
-                    </button>
-                  )}
                   {Object.keys(defaults)
                     .concat(
                       method === "distribution" && form.family !== "normal"
@@ -1014,6 +1228,19 @@ function App() {
                             onChange={(e) => set(k, e.target.value)}
                           />
                         )}
+                        {(k === "group_a" || k === "group_b") &&
+                          groupStats.length === 2 &&
+                          (() => {
+                            const summary = groupStats[k === "group_a" ? 0 : 1];
+                            return (
+                              <small className="input-sample-stats">
+                                n = {summary.count} · Mean = {fmt(summary.mean)}{" "}
+                                {summary.sd !== null && (
+                                  <> · SD = {fmt(summary.sd)}</>
+                                )}
+                              </small>
+                            );
+                          })()}
                       </label>
                     ))}
                   {(columns.length > 0 || matrixMode) && (
@@ -1064,6 +1291,16 @@ function App() {
                       Omit missing values
                     </label>
                   )}
+                  {(columns.length > 0 || matrixMode) && (
+                    <button
+                      className="import"
+                      type="button"
+                      onClick={() => open("Import CSV")}
+                    >
+                      <Upload size={16} />
+                      Import CSV
+                    </button>
+                  )}
                 </fieldset>
                 {!dialog && error && (
                   <p className="error" role="alert">
@@ -1086,6 +1323,8 @@ function App() {
               {!dirty && run ? (
                 <Results
                   run={run}
+                  groupStats={groupStats}
+                  onReport={() => open("Export results")}
                   key={JSON.stringify(run.params).slice(0, 100) + method}
                 />
               ) : (
@@ -1097,6 +1336,54 @@ function App() {
               )}
             </div>
           </div>
+        </div>
+        <div className="mobile-dock" role="group" aria-label="Mobile controls">
+          <button
+            type="button"
+            aria-label="Open methods"
+            onClick={() => {
+              setNav(true);
+              requestAnimationFrame(() => search.current?.focus());
+            }}
+          >
+            <FlaskConical size={22} />
+            <span>Methods</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Open data"
+            aria-pressed={mobilePane === "input"}
+            onClick={() => {
+              setMobilePane("input");
+              scrollWorkspaceTop();
+            }}
+          >
+            <Database size={22} />
+            <span>Data</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Open results"
+            aria-pressed={
+              mobilePane === "results" || mobilePane === "interpret"
+            }
+            onClick={() => {
+              setMobilePane("results");
+              scrollWorkspaceTop();
+            }}
+          >
+            <BarChart3 size={22} />
+            <span>Results</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Open report"
+            disabled={busy || dirty}
+            onClick={() => open("Export results")}
+          >
+            <FileText size={22} />
+            <span>Report</span>
+          </button>
         </div>
       </main>
       <dialog

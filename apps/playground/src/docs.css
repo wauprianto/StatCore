@@ -544,3 +544,275 @@ footer span {
     margin-left: auto;
   }
 }
+
+/* Scientific Glass 2.0: same sapphire navigation and pearl surfaces as Studio. */
+.docs-shell {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 92% 0%, #15457945, transparent 62%), var(--bg);
+  color: var(--fg);
+}
+.docs-shell.docs-light {
+  --bg: #e6eef8;
+  --panel: #f4f8ff;
+  --line: #c6d7ea;
+  --fg: #142746;
+  --secondary: #435a76;
+  --accent: #174e9e;
+  --mint: #056b55;
+  --docs-surface: linear-gradient(145deg, #fff, #eef5fc);
+  color-scheme: light;
+  background:
+    radial-gradient(ellipse 680px 480px at 90% 0%, #a9c9ed72, transparent 75%),
+    linear-gradient(130deg, #ecf3fc, #dce8f6 70%, #f0f5fc);
+}
+.docs-shell header {
+  background: var(--panel);
+  box-shadow: 0 8px 24px #345c8e18;
+  backdrop-filter: blur(18px);
+  border-color: var(--line);
+  gap: 18px;
+}
+.docs-shell.docs-light header {
+  background: #f6faffed;
+}
+.docs-shell header code {
+  background: color-mix(in srgb, var(--mint) 9%, var(--panel));
+  color: var(--mint);
+  border-color: var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.docs-shell .docs-theme {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-left: auto;
+}
+.docs-shell .studio {
+  color: white;
+  background: linear-gradient(145deg, #3d7fc9, #16478c);
+  border: 1px solid #78bded6b;
+  border-radius: 11px;
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    0 4px 10px #123b7b20;
+}
+.docs-shell .layout {
+  gap: 22px;
+  max-width: 1350px;
+  width: 94%;
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+.docs-shell aside {
+  --panel: #173f79;
+  --line: #a9d4ff48;
+  --secondary: #d4e4fc;
+  --fg: #fff;
+  --accent: #fff;
+  --mint: #b6e8f6;
+  color: #fff;
+  flex-shrink: 0;
+  top: calc(var(--header) + 12px);
+  height: calc(100dvh - var(--header) - 24px);
+  margin: 12px 0;
+  border: 1px solid #a4caef70;
+  border-radius: 22px;
+  padding: 17px 12px;
+  background:
+    radial-gradient(
+      ellipse 250px 330px at 100% 98%,
+      #73b9ed60,
+      transparent 75%
+    ),
+    linear-gradient(155deg, #194f99, #103571 60%, #133e80);
+  box-shadow: 0 12px 29px #19417329;
+  color-scheme: dark;
+  overflow: hidden;
+}
+.docs-shell aside label {
+  border-color: #a0c3eb62;
+  background: #143b72;
+  border-radius: 12px;
+}
+.docs-shell aside nav {
+  margin: 9px -2px 0;
+  padding: 0 1px 12px;
+}
+.docs-shell aside nav a {
+  color: #d5e6ff;
+  font-size: 12px;
+  border: 1px solid transparent;
+  padding: 7px 9px;
+}
+.docs-shell aside nav a:hover {
+  background: #ffffff16;
+}
+.docs-shell aside nav a[aria-current] {
+  color: white;
+  background: linear-gradient(150deg, #4b8fd4, #2b65a8);
+  border-color: #b7e0ff80;
+  box-shadow: inset 0 1px 0 #ffffff66;
+}
+.docs-shell aside h4 {
+  color: #c3d8f3;
+  margin: 17px 10px 7px;
+  letter-spacing: 0.9px;
+}
+.docs-shell main {
+  max-width: none;
+  min-width: 0;
+  padding: 25px 10px 30px 0;
+}
+.docs-shell .cover {
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 92% 100%, #61b5e93b, transparent 80%),
+    linear-gradient(140deg, #1d569c, #13346c 64%, #103263);
+  color: #fff;
+  border-color: #acccf18a;
+  box-shadow:
+    0 14px 32px #214a8b25,
+    inset 0 1px 1px #ffffff65;
+}
+.docs-shell .cover p,
+.docs-shell .cover small {
+  color: #d4e9ff;
+}
+.docs-shell .cover .primary {
+  background: linear-gradient(150deg, #3e8cdd, #2353a5);
+  border: 1px solid #a4caff9c;
+}
+.docs-shell h1 {
+  font-weight: 760;
+}
+.docs-shell .columns a {
+  border-radius: 16px;
+  box-shadow: 0 8px 18px #24487815;
+}
+.docs-shell.docs-light .columns a {
+  background: var(--docs-surface);
+  border-color: #fff;
+  outline: 1px solid #c5d8eb;
+}
+.docs-shell.docs-light .note {
+  background: #e2f4f5;
+  color: #205865;
+  border-left-color: #28858e;
+}
+.docs-shell.docs-light pre {
+  background: #edf3fc;
+  color: #17447e;
+  border-color: var(--line);
+}
+.docs-shell.docs-light .code button {
+  background: #f8fbff;
+  border-color: var(--line);
+}
+.docs-shell.docs-light .entry:hover {
+  background: #fff7;
+  border-radius: 8px;
+}
+@media (max-width: 990px) {
+  .docs-shell .layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .docs-shell main {
+    padding: 24px 0 30px 4px;
+  }
+}
+@media (max-width: 810px) {
+  .docs-shell .layout {
+    display: block;
+    max-width: 680px;
+  }
+  .docs-shell main {
+    padding: 22px 0 24px;
+  }
+  .docs-shell.opened aside {
+    top: calc(var(--header) + 8px);
+    left: 8px;
+    bottom: 8px;
+    height: auto;
+    width: min(86vw, 300px);
+    margin: 0;
+  }
+  .docs-shell header {
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .docs-shell header {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .docs-shell .logo {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .docs-shell .docs-theme {
+    width: 31px;
+    height: 31px;
+  }
+  .docs-shell header code {
+    font-size: 10px;
+    padding: 2px 6px;
+    margin-right: 0;
+  }
+}
+@media (max-width: 375px) {
+  .docs-shell .logo span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-shell * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dimensional Sapphire, matched to the Studio surfaces. */
+.docs-shell aside,
+.docs-shell .cover {
+  background:
+    radial-gradient(
+      ellipse 155% 115% at 115% 145%,
+      #57d9ff8c 42%,
+      #d3f5ff9c 43%,
+      #54a7e86b 44%,
+      transparent 55%
+    ),
+    radial-gradient(ellipse at 0% 0%, #78bdf384, transparent 57%),
+    linear-gradient(151deg, #215fae, #092f6c 53%, #154990);
+  box-shadow:
+    inset 0 2px 3px #c5edffb4,
+    inset -2px -2px 4px #7ac3fa70,
+    0 12px 25px #173a7345;
+}
+.docs-shell.docs-light .columns a {
+  background:
+    radial-gradient(ellipse at 0% 0%, #fff, transparent 70%),
+    linear-gradient(145deg, #f7fcff, #dcebf8);
+  box-shadow:
+    inset 0 2px 2px #fff,
+    inset -2px -2px 5px #aacde55c,
+    0 8px 16px #376e9d2e;
+}
+.docs-shell .cover .primary,
+.docs-shell aside nav a[aria-current] {
+  background:
+    radial-gradient(ellipse at 0% 0%, #91daff7b, transparent 58%),
+    linear-gradient(160deg, #276bc0, #103e89);
+  box-shadow:
+    inset 0 2px 2px #d5f4ff9c,
+    inset 0 -2px 4px #5bcdff58,
+    0 5px 12px #0a2f6c55;
+}
