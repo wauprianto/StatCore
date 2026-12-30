@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createRoot } from "react-dom/client";
+import { version as studioVersion } from "../package.json";
 import {
   Activity,
   ArrowRight,
@@ -322,8 +323,10 @@ function Results({
                       {pairedCorrelation &&
                       label === statisticName &&
                       typeof val === "number" &&
-                      Math.abs(val) === 1 &&
-                      (r.pValue ?? 0) > 0
+                      Math.abs(Number(fmt(val))) === 1 &&
+                      (Math.abs(val) < 1 ||
+                        (r.hypothesis?.alternative === "two-sided" &&
+                          (r.pValue ?? 0) > 0))
                         ? `≈ ${fmt(val)}`
                         : fmt(val)}
                     </b>
@@ -981,7 +984,7 @@ function App() {
               <strong>StatCore Studio</strong>
             </div>
             <div className="masthead-title">
-              Scientific Glass 2.0 <span>v1.1</span>
+              Scientific Glass 2.0 <span>v{studioVersion}</span>
             </div>
           </div>
           <button
@@ -1014,7 +1017,7 @@ function App() {
             <div>
               <strong>StatCore Studio</strong>
               <small>
-                Scientific Glass 2.0 <span>v1.1</span>
+                Scientific Glass 2.0 <span>v{studioVersion}</span>
               </small>
             </div>
           </div>

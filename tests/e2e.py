@@ -81,6 +81,7 @@ with (
     metrics = page.locator(".metrics")
     page.goto(origin)
     expect(metrics).to_contain_text("0.03377")
+    expect(page.locator(".desktop-masthead")).to_contain_text("v1.1.1")
     expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
         "aria-expanded", "true"
     )
@@ -142,6 +143,7 @@ with (
     page.get_by_role("textbox", name="Group B").fill("1,2,3,4,5,6.000001")
     click("Run analysis")
     expect(metrics).to_contain_text("2.777e-28")
+    expect(metrics).to_contain_text("≈ 1")
     expect(metrics).to_contain_text("Pairs")
     expect(metrics.locator("b").last).to_have_text("6")
     click("Spearman correlation")
