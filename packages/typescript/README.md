@@ -1,6 +1,6 @@
-# @wauprianto/statcore · 1.1.1
+# @wauprianto/statcore · 1.1.2
 
-A local ESM statistical engine with TypeScript declarations and no runtime dependencies. Target Node 24 or a modern ES2022 browser with a bundler. When version 1.1.1 is available in npm, install it with `npm install @wauprianto/statcore@1.1.1`. Alternatively, build the SDK from the [source repository](https://github.com/wauprianto/StatCore). From its root, run `npm ci`, `npm run sdk` and `npm pack --workspace @wauprianto/statcore`. Install the resulting local tarball in your project.
+A local ESM statistical engine with TypeScript declarations and no runtime dependencies. Target Node 24 or a modern ES2022 browser with a bundler. When version 1.1.2 is available in npm, install it with `npm install @wauprianto/statcore@1.1.2`. Alternatively, build the SDK from the [source repository](https://github.com/wauprianto/StatCore). From its root, run `npm ci`, `npm run sdk` and `npm pack --workspace @wauprianto/statcore`. Install the resulting local tarball in your project.
 
 ```ts
 import { analyze, describe, tTestIndependent } from "@wauprianto/statcore";

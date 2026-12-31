@@ -3,11 +3,31 @@
 import json
 import subprocess
 import sys
+import tarfile
 import tempfile
+import tomllib
+from email.parser import BytesParser
 from pathlib import Path
+from zipfile import ZipFile
+
+from release_assets import require, verify_python_metadata
+
+release_version = tomllib.loads(Path("packages/python/pyproject.toml").read_text())["project"][
+    "version"
+]
+readme = Path("packages/python/README.md").read_text(encoding="utf-8")
 
 for suffix in ("*.whl", "*.tar.gz"):
     (artifact,) = Path("dist").glob(suffix)
+    if suffix == "*.whl":
+        with ZipFile(artifact) as wheel:
+            raw = wheel.read(f"statcore_labs-{release_version}.dist-info/METADATA")
+    else:
+        with tarfile.open(artifact) as source:
+            entry = source.extractfile(f"statcore_labs-{release_version}/PKG-INFO")
+            require(entry is not None, "Source package metadata")
+            raw = entry.read()
+    verify_python_metadata(BytesParser().parsebytes(raw), release_version, readme)
     with tempfile.TemporaryDirectory() as temp:
         dest = Path(temp) / "smoke"
         subprocess.run([sys.executable, "-m", "venv", str(dest)], check=True)

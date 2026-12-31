@@ -3,6 +3,7 @@
 import io
 import json
 import unittest
+from email.parser import BytesParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -19,7 +20,15 @@ from registry_check import (
     python_files,
     python_metadata,
 )
-from release_assets import check_parity, compare_manifest, digest, names, verify, version
+from release_assets import (
+    check_parity,
+    compare_manifest,
+    digest,
+    names,
+    verify,
+    verify_python_metadata,
+    version,
+)
 
 
 class RegistryPolling(unittest.TestCase):
@@ -140,6 +149,24 @@ class LaunchChecks(unittest.TestCase):
         path.write_bytes(b"changed")
         with self.assertRaises(ValueError):
             compare_manifest(file, expected)
+
+    def test_python_metadata_requires_exact_readme_and_markdown(self):
+        raw = (
+            f"Name: statcore-labs\nVersion: {self.version}\n"
+            "Description-Content-Type: text/markdown\n\n# Example\n"
+        )
+        verify_python_metadata(
+            BytesParser().parsebytes(raw.encode()), self.version, "# Example"
+        )
+        for broken in (
+            raw.replace("text/markdown", "text/plain"),
+            raw.replace("statcore-labs", "other"),
+            raw.replace("# Example", "# Stale documentation"),
+        ):
+            with self.assertRaises(ValueError):
+                verify_python_metadata(
+                    BytesParser().parsebytes(broken.encode()), self.version, "# Example"
+                )
 
     def test_tag_and_file_set(self):
         with self.assertRaisesRegex(ValueError, "Tag"):

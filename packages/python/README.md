@@ -1,9 +1,159 @@
-# StatCore Python
-Local statistical methods, typed JSON output and English or Indonesian summaries. For version 1.1.1, use `python -m pip install statcore-labs==1.1.1` when available on PyPI in a Python 3.11–3.14 virtual environment.
+# StatCore — Python SDK
 
-    from statcore_labs import hypothesis
-    print(hypothesis.ttest_independent([1,2,3], [2,4,6]).summary("id"))
+**Reliable. Explainable. Reproducible.**
 
-See https://github.com/wauprianto/StatCore for the CLI, validation and method guide.
+[![PyPI version](https://img.shields.io/pypi/v/statcore-labs)](https://pypi.org/project/statcore-labs/)
+[![Python 3.11–3.14](https://img.shields.io/badge/Python-3.11%E2%80%933.14-blue)](https://pypi.org/project/statcore-labs/)
+[![CI](https://github.com/wauprianto/StatCore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/StatCore/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/wauprianto/StatCore/blob/main/LICENSE)
 
-To replay a Studio **Request JSON**, use `statcore run --input my.request.json` or call `run_request` with the decoded dictionary. The [adapter example](https://github.com/wauprianto/StatCore/blob/main/examples/adapter.py) shows how to connect trusted local data.
+[Documentation](https://statcore-studio.vercel.app/docs/v1/) · [**Bahasa Indonesia**](https://github.com/wauprianto/StatCore/blob/main/docs/tutorial-id.md) · [Studio](https://statcore-studio.vercel.app/) · [Method guide](https://github.com/wauprianto/StatCore/blob/main/docs/methods.md) · [GitHub](https://github.com/wauprianto/StatCore)
+
+StatCore is an open-source statistical computing toolkit for students, researchers, data scientists and developers. It brings familiar NumPy and SciPy computations into a consistent, explainable interface: estimates, effect sizes, intervals, assumptions, warnings and version provenance come together in structured results.
+
+**Your analysis runs locally.** No account, database or API key is required. Use Python or the command line, or replay supported analyses with the companion [TypeScript SDK](https://www.npmjs.com/package/@wauprianto/statcore) and browser-based Studio.
+
+## Installation
+
+Release 1.1.2 improves documentation and package discovery without changing the numerical methods introduced in 1.1.1.
+
+Use Python 3.11–3.14 in a virtual environment.
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install statcore-labs
+```
+
+Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`.
+
+The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis with this exact release, install `statcore-labs==1.1.2`.
+
+## Quick start
+
+Compare two independent groups with Welch's t-test, which does not assume equal group variances.
+
+```python
+from statcore_labs import hypothesis
+
+result = hypothesis.ttest_independent(
+    group_a=[81, 85, 90, 87, 92],
+    group_b=[76, 79, 83, 80, 85],
+)
+
+if result["status"] == "ok":
+    print(f"p-value: {result['pValue']:.5f}")
+    print(result.summary("en"))
+    print(result.to_json())
+```
+
+The synthetic example gives a difference of **6.4 units**, a two-sided **p ≈ 0.03377** and a 95% confidence interval of approximately **[0.636, 12.164]**. It does not establish independence or causation; inspect the study design before interpreting results. Use `result.summary("id")` for an Indonesian summary.
+
+## Statistical methods
+
+StatCore provides 33 registered method identifiers. All results follow the shared v1 contract.
+
+| Category | Supported methods |
+| --- | --- |
+| Descriptive statistics | Mean, quantiles, dispersion, shape and missing counts |
+| Probability distributions | Normal, Student t, chi-square, binomial; density/mass, CDF, survival, quantiles |
+| Hypothesis tests | One-sample, paired, Welch and pooled t-tests; one/two-proportion z-tests; chi-square independence |
+| Intervals and association | Mean and Wilson intervals, Pearson and Spearman correlations, effect sizes including Hedges' g |
+| Regression and group comparisons | OLS, HC3 robust inference, logistic regression, classical/Welch ANOVA, Holm-adjusted pairwise Welch comparisons |
+| Rank methods | Mann–Whitney, Wilcoxon signed-rank, Kruskal–Wallis (asymptotic inference) |
+| Diagnostics | D'Agostino–Pearson normality, Brown–Forsythe variance test, Tukey IQR flags, VIF |
+| Research methods | Seeded bootstrap/permutation, Beta–Binomial Bayesian analysis, multiplicity correction, sample-size planning |
+
+Not every distribution operation is shared across runtimes. Review the [method registry](https://github.com/wauprianto/StatCore/blob/main/packages/contracts/methods.json), [advanced methods](https://github.com/wauprianto/StatCore/blob/main/docs/advanced.md) and [Research Intelligence guide](https://github.com/wauprianto/StatCore/blob/main/docs/research-intelligence.md) for defaults, assumptions and limits.
+
+### Explore data and model results
+
+```python
+from statcore_labs import analyze
+
+summary = analyze("describe", values=[1, 2, 3, 4])
+print(summary["details"]["iqr"])  # 1.5
+
+fit = analyze(
+    "regression.linear_hc3",
+    x=[[1, 2], [2, 1], [3, 4], [4, 2], [5, 5], [6, 3]],
+    y=[5, 8, 9, 12, 12, 17],
+)
+if fit["status"] == "ok":
+    print(fit["details"]["coefficients"])
+```
+
+## A consistent result format
+
+Use the structured result as a dictionary or serialize it to JSON.
+
+| Field | Purpose |
+| --- | --- |
+| `status` | Successful, invalid or unsupported result |
+| `statistic`, `pValue`, `df` | Test statistic, probability and degrees of freedom where applicable |
+| `estimate`, `confidenceInterval`, `effectSize` | Estimated effect and uncertainty |
+| `decision`, `assumptions`, `warnings` | Decision and interpretation context |
+| `sampleSizes`, `details` | Sample counts and method-specific diagnostics |
+| `provenance` | SDK and numerical backend versions |
+
+Always check `status` and warnings. Inapplicable or undefined fields are null. Bayesian results label their credible intervals; not every method has a p-value or confidence interval. No automatic method substitution or scientific recommendation is implied.
+
+## Command line and reproducibility
+
+Save the following as `request.json`:
+
+```json
+{
+  "method": "ttest.welch",
+  "params": {
+    "group_a": [81, 85, 90, 87, 92],
+    "group_b": [76, 79, 83, 80, 85]
+  }
+}
+```
+
+```bash
+statcore run --input request.json --locale id --format text
+statcore run --input request.json --format json
+```
+
+The same request can be exported from [StatCore Studio](https://statcore-studio.vercel.app/) and passed to Python with `run_request`.
+
+```python
+from statcore_labs import run_request
+
+request = {
+    "method": "ttest.welch",
+    "params": {
+        "group_a": [81, 85, 90, 87, 92],
+        "group_b": [76, 79, 83, 80, 85],
+    },
+}
+result = run_request(request)
+print(result["provenance"])
+```
+
+Record the input data version or digest, method parameters, missing-data rules, random seeds and exact SDK version alongside the results. Review exported requests and reports for private data before sharing.
+
+## Numerical validation and research quality
+
+StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The 1.1.1 release covered **472 cross-runtime cases**, **152 reference and API checks** and all 33 method identifiers. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
+
+- [Validation methodology](https://github.com/wauprianto/StatCore/blob/main/docs/validation.md)
+- [Palmer Penguins reproducible case study](https://github.com/wauprianto/StatCore/blob/main/docs/research-case-study.md)
+- [Request schema](https://github.com/wauprianto/StatCore/blob/main/packages/contracts/schemas/input-v1.json) and [result schema](https://github.com/wauprianto/StatCore/blob/main/packages/contracts/schemas/result-v1.json)
+- [Releases and checksums](https://github.com/wauprianto/StatCore/releases) and [compatibility policy](https://github.com/wauprianto/StatCore/blob/main/docs/compatibility.md)
+
+Float64 arithmetic, extreme inputs, sampling assumptions and model limitations can affect results. Inspect diagnostics and compare with independent implementations where the scientific decision warrants it.
+
+## Documentation and community
+
+- [Python and CLI documentation](https://github.com/wauprianto/StatCore)
+- [Tutorial Bahasa Indonesia](https://github.com/wauprianto/StatCore/blob/main/docs/tutorial-id.md)
+- [Changelog](https://github.com/wauprianto/StatCore/blob/main/CHANGELOG.md)
+- [Citation](https://github.com/wauprianto/StatCore/blob/main/CITATION.cff)
+- [Contributing](https://github.com/wauprianto/StatCore/blob/main/CONTRIBUTING.md) · [Issues](https://github.com/wauprianto/StatCore/issues) · [Security](https://github.com/wauprianto/StatCore/security/policy)
+
+Licensed under the [MIT License](https://github.com/wauprianto/StatCore/blob/main/LICENSE).
+
+If StatCore helps your work, consider [supporting future open-source maintenance](https://github.com/sponsors/wauprianto). All released methods remain available under the same open-source license.

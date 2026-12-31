@@ -81,7 +81,7 @@ with (
     metrics = page.locator(".metrics")
     page.goto(origin)
     expect(metrics).to_contain_text("0.03377")
-    expect(page.locator(".desktop-masthead")).to_contain_text("v1.1.1")
+    expect(page.locator(".desktop-masthead")).to_contain_text("v1.1.2")
     expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
         "aria-expanded", "true"
     )

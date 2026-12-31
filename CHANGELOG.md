@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 · Package documentation and metadata
+
+- Replace the short Python package description with a full PyPI-friendly introduction, badges, method overview, verified examples, CLI replay, provenance, numerical validation and community links.
+- Clarify Python package metadata, supported interpreter versions and project links. Keep the Python, TypeScript and Studio versions aligned.
+- Preserve the 1.1.1 numerical methods, defaults, dependencies, and v1 request/result schemas.
+
 ## 1.1.1 · Numerical fixes for both SDKs
 
 - Correct repeated decimal samples in descriptive statistics, mean intervals, t tests, Pearson correlation and one-way ANOVA. Constant groups no longer acquire artificial within-group variation.
