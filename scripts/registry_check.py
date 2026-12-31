@@ -65,6 +65,44 @@ def check_numerics(run_request, v):
     expected = 2 * math.atan(eps / math.sqrt(3)) / math.pi
     require(math.isclose(pearson["pValue"], expected, rel_tol=1e-8), "Pearson tail")
     print("Verified zero variance and a nonzero Pearson tail")
+    if tuple(map(int, v.split("."))) >= (1, 1, 3):
+        offset = 10**16
+        translated = run_request(
+            {
+                "method": "ttest.welch",
+                "params": {
+                    "group_a": [offset + x for x in (6, 4, 4, 2, 0, 2)],
+                    "group_b": [offset + x for x in (8, 4, 4, 8, 6, 8)],
+                },
+            }
+        )
+        require(
+            translated["status"] == "ok" and translated["provenance"]["sdk"] == v,
+            "Welch translated status",
+        )
+        require(
+            math.isclose(translated["estimate"]["value"], -10 / 3, rel_tol=1e-8),
+            "Welch translated contrast",
+        )
+        require(
+            translated["decision"] == "reject"
+            and math.isclose(translated["pValue"], 0.017622417457291973, rel_tol=1e-8),
+            "Welch translated decision",
+        )
+        tiny = run_request(
+            {"method": "ci.mean", "params": {"values": [1e-170, 2e-170, 3e-170]}}
+        )
+        require(tiny["status"] == "ok" and tiny["provenance"]["sdk"] == v, "Tiny CI status")
+        require(
+            math.isclose(
+                tiny["confidenceInterval"]["low"] / 1e-170, -0.484137711719546, rel_tol=1e-8
+            )
+            and math.isclose(
+                tiny["confidenceInterval"]["high"] / 1e-170, 4.484137711719546, rel_tol=1e-8
+            ),
+            "Tiny CI bounds",
+        )
+        print("Verified translated Welch decision and scaled mean interval")
 
 
 def query(url, timeout=20):

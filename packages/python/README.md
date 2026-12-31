@@ -15,7 +15,7 @@ StatCore is an open-source statistical computing toolkit for students, researche
 
 ## Installation
 
-Release 1.1.2 improves documentation and package discovery without changing the numerical methods introduced in 1.1.1.
+Release 1.1.3 corrects precision loss in mean contrasts and scaled dispersion. Rerun affected analyses from earlier releases. Confirm availability before pinning the new version.
 
 Use Python 3.11–3.14 in a virtual environment.
 
@@ -27,7 +27,7 @@ python -m pip install statcore-labs
 
 Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`.
 
-The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis with this exact release, install `statcore-labs==1.1.2`.
+The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis with this exact release, install `statcore-labs==1.1.3`.
 
 ## Quick start
 

@@ -20,3 +20,5 @@ Both runtimes receive identical JSON. Check public method names, direct calls, r
 Use relative tolerance 1e-8 and absolute tolerance 1e-12. P-values, adjusted p-values, variance, sample SD and distribution values below 1e-10 use zero absolute tolerance. Compare categories and error codes exactly. Runtime-specific provenance fields may differ. The distribution operations available only in Python remain outside the shared API.
 
 Boundary cases include constant decimal data, cancellation, large offsets, directional tests and exact or nearly perfect correlation. For three observations with x = (−1, 0, 1) and y = (−1, ε, 1), the two-sided Pearson p-value is 2 atan(|ε|/√3)/π. This checks the small tail without rounding the correlation to one.
+
+The 1.1.3 edge suite checks translated, exactly representable offsets against independently centered SciPy t tests and analytic mean contrasts, scaled intervals and t tests across 1e-170 to 1e170, correct failure for unrepresentable variances, ANOVA/post-hoc contrast invariance and the shared vector limit. Tests distinguish an accurately computed small quantity from a falsely rounded zero.

@@ -33,8 +33,13 @@ with (
     allowed = {origin + "/", origin + "/docs/v1/"} | {
         origin + "/" + p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()
     }
-    browser = driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
-    page = browser.new_page()
+    browser_name = os.getenv("STATCORE_BROWSER", "chromium")
+    assert browser_name in ("chromium", "firefox", "webkit")
+    browser_type = getattr(driver, browser_name)
+    browser = browser_type.launch(
+        executable_path=os.getenv("CHROMIUM_PATH") if browser_name == "chromium" else None
+    )
+    page = browser.new_page(reduced_motion="reduce")
     page.set_default_timeout(30000)
     expect.set_options(timeout=30000)
     errors = []
@@ -81,7 +86,17 @@ with (
     metrics = page.locator(".metrics")
     page.goto(origin)
     expect(metrics).to_contain_text("0.03377")
-    expect(page.locator(".desktop-masthead")).to_contain_text("v1.1.2")
+    # First keyboard stop bypasses the long method navigation.
+    skip_link = page.get_by_role("link", name="Skip to analysis workspace")
+    page.keyboard.press("Tab")
+    expect(skip_link).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("h1")).to_be_focused()
+    expect(page.get_by_role("group", name="Alternative")).to_be_visible()
+    assert page.evaluate(
+        """() => getComputedStyle(document.querySelector('.btn.primary')).transitionDuration === '0s'"""
+    )
+    expect(page.locator(".desktop-masthead")).to_contain_text("v1.1.3")
     expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
         "aria-expanded", "true"
     )
@@ -105,7 +120,7 @@ with (
         page.screenshot(
             path=str(Path(screenshot_dir) / "Scientific-Glass-Mobile.png"), full_page=True
         )
-    widths = [375, 768, 860, 1121, 1440]
+    widths = [320, 375, 768, 860, 1121, 1440]
     for width in widths:
         page.set_viewport_size({"width": width, "height": 830})
         layout()
@@ -118,12 +133,27 @@ with (
                 expect(metrics).to_be_hidden()
                 click("Show input")
                 expect(page.locator(".inputs")).to_be_visible()
-            click("Open navigation")
+            opener = page.get_by_role("button", name="Open navigation")
+            opener.click()
+            drawer = page.get_by_role("dialog", name="Method menu")
+            expect(drawer).to_have_attribute("aria-modal", "true")
+            expect(page.locator("main")).to_have_attribute("inert", "")
+            close_menu = drawer.get_by_role("button", name="Close menu")
+            last = drawer.get_by_role("button", name="Recent analyses")
+            expect(close_menu).to_be_focused()
+            page.keyboard.press("Shift+Tab")
+            expect(last).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(close_menu).to_be_focused()
             page.keyboard.press("Escape")
             expect(page.locator("nav")).to_be_hidden()
-            click("Import CSV")
+            expect(opener).to_be_focused()
+            importer = page.get_by_role("button", name="Import CSV")
+            importer.click()
+            expect(page.get_by_role("dialog", name="Import CSV")).to_be_visible()
             layout()
             page.keyboard.press("Escape")
+            expect(importer).to_be_focused()
     expect(page.locator("nav")).to_be_visible()
     page.evaluate("document.fonts.ready")
     buttons = page.locator("nav button[data-method]")
@@ -309,12 +339,18 @@ with (
         )
         assert not errors and not blocked
     page.set_viewport_size({"width": 390, "height": 844})
-    click("Open methods")
+    dock_opener = page.get_by_role("button", name="Open methods")
+    dock_opener.click()
+    expect(page.get_by_role("searchbox", name="Search methods")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(dock_opener).to_be_focused()
+    dock_opener.click()
     click("Welch’s t-test")
     expect(page.locator(".inputs")).to_be_visible()
     expect(metrics).to_be_hidden()
     click("Run analysis")
     expect(metrics).to_contain_text("0.03377")
+    expect(page.get_by_role("region", name="Analysis output")).to_be_focused()
     expect(page.locator(".inputs")).to_be_hidden()
     click("Show interpretation")
     expect(page.locator(".interpretation-rail")).to_be_visible()
@@ -350,7 +386,12 @@ with (
         expect(page.locator(".summary b").first).to_be_visible()
         layout()
     page.set_viewport_size({"width": 375, "height": 830})
-    click("Toggle documentation menu")
+    opener = page.get_by_role("button", name="Toggle documentation menu")
+    opener.click()
+    expect(page.get_by_role("searchbox", name="Find a method")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(opener).to_be_focused()
+    opener.click()
     page.get_by_role("searchbox", name="Find a method").fill("ols")
     page.get_by_role("link", name="Multiple linear regression").click()
     click("JSON")
@@ -365,5 +406,6 @@ with (
     browser.close()
     server.shutdown()
     print(
-        f"Studio passed: {method_count} methods, 5 widths, CSV, missing values, exports, static GETs only"
+        f"Studio passed ({browser_name}): {method_count} methods, {len(widths)} widths, "
+        "keyboard, reduced motion, CSV, missing values, exports, static GETs only"
     )

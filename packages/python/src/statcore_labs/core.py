@@ -9,7 +9,7 @@ from numbers import Integral, Real
 import numpy as np
 import scipy
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 METHODS: dict = {}
 
 
@@ -182,6 +182,8 @@ def samples(*groups, paired=False, nan_policy="raise", minimum=2):
     for data in groups:
         if not isinstance(data, (list, tuple, np.ndarray)) or np.ndim(data) != 1:
             raise Invalid("INVALID_SHAPE")
+        if len(data) > 1_000_000:
+            raise Invalid("RESOURCE_LIMIT")
         if any(
             x is not None and (isinstance(x, bool) or not isinstance(x, Real)) for x in data
         ):
@@ -201,19 +203,54 @@ def samples(*groups, paired=False, nan_policy="raise", minimum=2):
     return good, {label: sizes(len(a), len(b)) for label, a, b in zip("AB", arrays, good)}
 
 
-def centered(a):
-    """Subtract a nearby origin before averaging tightly clustered observations."""
+def nearby_origin(a):
     origin = float(a[0])
     if max(abs(float(a.min()) - origin), abs(float(a.max()) - origin)) > abs(origin) / 2:
-        origin = 0.0
+        return 0.0
+    return origin
+
+
+def center_parts(a):
+    """Retain origin and offset separately until contrasts have been formed."""
+    origin = nearby_origin(a)
     shifted = a - origin
     avg = math.fsum(shifted) / len(a)
-    return origin + avg, shifted - avg
+    return origin, avg, shifted - avg
+
+
+def centered(a):
+    origin, avg, dev = center_parts(a)
+    return origin + avg, dev
+
+
+def mean_contrast(a, b):
+    """Difference of two split means, without rounding either absolute mean first."""
+    return math.fsum((a[0], -b[0], a[1], -b[1]))
+
+
+def scaled_sd(dev, df):
+    scale = float(np.max(np.abs(dev)))
+    if scale == 0:
+        return 0.0
+    normalized = dev / scale
+    sd = scale * math.sqrt(math.fsum(normalized * normalized) / df)
+    if not math.isfinite(sd) or sd == 0:
+        raise Invalid("INVALID_INPUT_OR_RANGE")
+    return sd
+
+
+def checked_variance(sd):
+    variance = sd * sd
+    # Subnormal variance cannot reliably represent the squared scale; fail
+    # explicitly rather than silently reporting a constant or inaccurate sample.
+    if sd and (not math.isfinite(variance) or variance < np.finfo(float).tiny):
+        raise Invalid("INVALID_INPUT_OR_RANGE")
+    return variance
 
 
 def sample_moments(a):
-    mean, dev = centered(a)
-    return mean, float(np.sum(dev * dev) / (len(a) - 1))
+    origin, avg, dev = center_parts(a)
+    return origin + avg, checked_variance(scaled_sd(dev, len(a) - 1))
 
 
 def sizes(n, m=None):

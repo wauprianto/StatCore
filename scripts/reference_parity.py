@@ -59,6 +59,44 @@ def edge_cases():
             "details.skew": 10 / (7 / 3) ** 1.5 / 3,
         },
     )
+    offset = 10**16
+    groups = [[offset + v for v in g] for g in ([0, 2, 4], [0, 2, 2])]
+    yield (
+        "ttest.welch",
+        {
+            "group_a": [offset + v for v in [6, 4, 4, 2, 0, 2]],
+            "group_b": [offset + v for v in [8, 4, 4, 8, 6, 8]],
+        },
+        {"estimate.value": -10 / 3, "pValue": 0.017622417457291973, "decision": "reject"},
+    )
+    yield (
+        "ttest.one",
+        {"values": [offset, offset + 2, offset + 2], "mu": offset},
+        {"pValue": 0.183503419072274},
+    )
+    for method in ("anova.oneway", "anova.welch"):
+        yield method, {"groups": groups}, {"statistic": 0.25}
+    yield (
+        "anova.posthoc_welch",
+        {"groups": groups},
+        {"details.pairwise.0.diff": 2 / 3, "details.pairwise.0.pValue": 0.6494501780131947},
+    )
+    yield (
+        "effect.hedges_g",
+        {"group_a": groups[0], "group_b": groups[1]},
+        {"estimate.value": 0.3265986323710905},
+    )
+    yield (
+        "describe",
+        {"values": [1e-170, 2e-170, 3e-170]},
+        {"error.code": "INVALID_INPUT_OR_RANGE"},
+    )
+    yield "ci.mean", {"values": [1e-170, 2e-170, 3e-170]}, {"warnings": []}
+    yield (
+        "ttest.one",
+        {"values": [1e-170, 2e-170, 3e-170], "mu": 1e-170},
+        {"pValue": 0.22540333075851673},
+    )
     for sign in (1, -1):
         a = list(range(6))
         yield (

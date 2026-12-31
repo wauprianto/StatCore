@@ -186,11 +186,11 @@ class LaunchChecks(unittest.TestCase):
             }
 
         methods = {"describe", "pearson"}
-        check_parity(report(472), methods, self.version)
+        check_parity(report(488), methods, self.version)
         with self.assertRaisesRegex(ValueError, "Incomplete comparisons"):
-            check_parity(report(471), methods, self.version)
+            check_parity(report(487), methods, self.version)
         for n, reason in [(0, "method coverage"), (2, "Method totals")]:
-            results = report(472)
+            results = report(488)
             results["byMethod"]["pearson"] = n
             with self.assertRaisesRegex(ValueError, reason):
                 check_parity(results, methods, self.version)
@@ -242,7 +242,21 @@ class LaunchChecks(unittest.TestCase):
         pearson = {"pValue": 3.67552596947861e-8}
 
         def run(request):
-            fields = {"details": details} if request["method"] == "describe" else pearson
+            fields = {
+                "describe": {"details": details},
+                "pearson": pearson,
+                "ttest.welch": {
+                    "estimate": {"value": -10 / 3},
+                    "decision": "reject",
+                    "pValue": 0.017622417457291973,
+                },
+                "ci.mean": {
+                    "confidenceInterval": {
+                        "low": -0.484137711719546e-170,
+                        "high": 4.484137711719546e-170,
+                    }
+                },
+            }[request["method"]]
             return {"status": "ok", "provenance": {"sdk": self.version}, **fields}
 
         check_numerics(run, self.version)

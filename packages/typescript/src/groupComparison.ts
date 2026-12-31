@@ -1,4 +1,10 @@
-import { moments } from "./moments.js";
+import {
+  centerParts,
+  checkedVariance,
+  meanContrast,
+  scaledSd,
+  sum as stableSum,
+} from "./moments.js";
 import type { Params, Result, Alternative } from "./index.js";
 import {
   numeric as num,
@@ -29,10 +35,18 @@ function groups(data: unknown) {
   return a;
 }
 function summary(a: number[][]) {
-  return a.map((g) => {
-    const { mean, v } = moments(g);
-    return { n: g.length, mean, variance: v };
+  const anchor = centerParts(a[0]);
+  const relative: number[] = [];
+  const stats = a.map((g) => {
+    const parts = centerParts(g);
+    relative.push(meanContrast(parts, anchor));
+    return {
+      n: g.length,
+      mean: parts.mean,
+      variance: checkedVariance(scaledSd(parts.dev, g.length - 1)),
+    };
   });
+  return { stats, relative, anchor };
 }
 function rank(a: number[]) {
   const sorted = a.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v),
@@ -115,15 +129,17 @@ export function computeGroupComparison(method: string, p: Params, r: Result) {
       r.details = { meanRanks, tieCorrection: factor };
       return;
     }
-    const stats = summary(a);
+    const { stats, relative, anchor } = summary(a);
     r.hypothesis = {
       H0: "all group means equal",
       H1: "at least one group mean differs",
       alternative: "greater",
     };
     if (method === "anova.oneway") {
-      const avg = sum(stats.map((s) => s.n * s.mean)) / n;
-      const between = sum(stats.map((s) => s.n * (s.mean - avg) ** 2)),
+      const avg = stableSum(stats.map((s, i) => s.n * relative[i])) / n;
+      const between = stableSum(
+          stats.map((s, i) => s.n * (relative[i] - avg) ** 2),
+        ),
         within = sum(stats.map((s) => (s.n - 1) * s.variance));
       check(within > 0, "DEGENERATE_VARIANCE");
       const d1 = k - 1,
@@ -158,14 +174,16 @@ export function computeGroupComparison(method: string, p: Params, r: Result) {
     );
     const weights = stats.map((s) => s.n / s.variance),
       total = sum(weights);
-    const avg = sum(stats.map((s, i) => weights[i] * s.mean)) / total;
+    const avg = stableSum(
+      stats.map((_, i) => (weights[i] / total) * relative[i]),
+    );
     const term = sum(
       stats.map((s, i) => (1 - weights[i] / total) ** 2 / (s.n - 1)),
     );
     const d1 = k - 1,
       d2 = (k * k - 1) / (3 * term),
       f =
-        sum(stats.map((s, i) => weights[i] * (s.mean - avg) ** 2)) /
+        stableSum(stats.map((_, i) => weights[i] * (relative[i] - avg) ** 2)) /
         d1 /
         (1 + (2 * (k - 2) * term) / (k * k - 1));
     r.statistic = f;
@@ -180,7 +198,7 @@ export function computeGroupComparison(method: string, p: Params, r: Result) {
     r.details = {
       dfBetween: d1,
       dfWithin: d2,
-      weightedMean: avg,
+      weightedMean: stableSum([anchor.origin, anchor.offset, avg]),
       groups: stats,
     };
     return;

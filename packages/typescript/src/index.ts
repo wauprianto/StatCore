@@ -1,4 +1,10 @@
-import { moments, sum } from "./moments.js";
+import {
+  centerParts,
+  checkedVariance,
+  meanContrast,
+  scaledSd,
+  sum,
+} from "./moments.js";
 import { parameters } from "./inputs.js";
 import { computeAdvanced } from "./advanced.js";
 import { computeDiagnostics } from "./diagnostics.js";
@@ -73,7 +79,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "1.1.2",
+      sdk: "1.1.3",
       runtime: "typescript",
       reference: "docs/methods.md",
     },
@@ -374,31 +380,33 @@ function compute(method: Method, p: Params, r: Result) {
     r.options.alternative = alt;
     return;
   }
-  const A = moments(a);
+  const A = centerParts(a);
   if (method === "describe") {
-    const sorted = a.slice().sort((x, y) => x - y);
+    const sorted = a.map((v) => v - A.origin).sort((x, y) => x - y);
     function q(f: number) {
       const k = (n - 1) * f,
         i = Math.floor(k);
       return sorted[i] + (k - i) * (sorted[Math.ceil(k)] - sorted[i]);
     }
-    const variance = A.ss / n,
-      sd = sqrt(variance);
+    const sd = scaledSd(A.dev, n),
+      sampleSd = n > 1 ? scaledSd(A.dev, n - 1) : null,
+      variance = checkedVariance(sd),
+      sampleVariance = sampleSd === null ? null : checkedVariance(sampleSd);
     const moment = (k: number) => sum(A.dev.map((x) => (x / sd) ** k)) / n;
     r.details = {
       count: n,
       missing: raw.length - n,
       mean: A.mean,
-      median: q(0.5),
-      min: sorted[0],
-      max: sorted[n - 1],
-      q1: q(0.25),
-      q3: q(0.75),
+      median: A.origin + q(0.5),
+      min: A.origin + sorted[0],
+      max: A.origin + sorted[n - 1],
+      q1: A.origin + q(0.25),
+      q3: A.origin + q(0.75),
       iqr: q(0.75) - q(0.25),
       variance,
       sd,
-      sampleVariance: n > 1 ? A.v : null,
-      sampleSd: n > 1 ? sqrt(A.v) : null,
+      sampleVariance,
+      sampleSd,
       skew: n > 2 && sd ? (sqrt(n * (n - 1)) / (n - 2)) * moment(3) : null,
       excessKurtosis:
         n > 3 && sd
@@ -412,36 +420,46 @@ function compute(method: Method, p: Params, r: Result) {
   const label = two ? "mean(A)-mean(B)" : "mean",
     mu = p.mu === undefined ? 0 : num(p.mu);
   let df = n - 1,
-    se = sqrt(A.v / n),
-    denom = sqrt(A.v),
+    denom = scaledSd(A.dev, n - 1),
+    se = denom / sqrt(n),
     value = A.mean,
+    contrast = meanContrast(A, { origin: mu, offset: 0 }),
     definition = paired ? "sample SD of differences" : "sample SD";
   const pooled = method === "ttest.pooled";
   if (two && !paired) {
-    const B = moments(b);
-    value -= B.mean;
+    const B = centerParts(b);
+    value = contrast = meanContrast(A, B);
     df = n + m - 2;
-    denom = sqrt((A.ss + B.ss) / df);
+    const sa = denom,
+      sb = scaledSd(B.dev, m - 1);
+    denom = Math.hypot(sa * sqrt((n - 1) / df), sb * sqrt((m - 1) / df));
     definition = "pooled within-group SD";
     if (pooled) {
       se = denom * sqrt(1 / n + 1 / m);
       assumed("equalVariance");
     } else {
-      const x = A.v / n,
-        y = B.v / m;
-      se = sqrt(x + y);
-      df = 1 / ((x / (x + y)) ** 2 / (n - 1) + (y / (x + y)) ** 2 / (m - 1));
+      const x = sa / sqrt(n),
+        y = sb / sqrt(m);
+      se = Math.hypot(x, y);
+      check(
+        se > 0,
+        sa === 0 && sb === 0 ? "DEGENERATE_VARIANCE" : "INVALID_INPUT_OR_RANGE",
+      );
+      df = 1 / ((x / se) ** 4 / (n - 1) + (y / se) ** 4 / (m - 1));
     }
   }
   const ci = method === "ci.mean";
-  check(ci || (se > 0 && denom > 0), "DEGENERATE_VARIANCE");
+  check(ci || denom > 0, "DEGENERATE_VARIANCE");
+  check(denom === 0 || se > 0, "INVALID_INPUT_OR_RANGE");
   r.df = df;
   estimate(label, value);
   const h = critical(tail, df) * se;
+  const origin = two && !paired ? 0 : A.origin;
+  const offset = two && !paired ? value : A.offset;
   r.confidenceInterval = {
     estimand: label,
-    low: alt === "less" ? null : value - h,
-    high: alt === "greater" ? null : value + h,
+    low: alt === "less" ? null : sum([origin, offset, -h]),
+    high: alt === "greater" ? null : sum([origin, offset, h]),
     level: 1 - alpha,
     method: "Student t",
     bound: alt === "less" ? "upper" : alt === "greater" ? "lower" : "both",
@@ -449,12 +467,19 @@ function compute(method: Method, p: Params, r: Result) {
   if (ci) {
     assumed("independent", "normalMeans");
     if (!se) r.warnings.push("CONSTANT_SAMPLE");
+    else if (
+      r.confidenceInterval.low === value ||
+      r.confidenceInterval.high === value
+    )
+      r.warnings.push("INTERVAL_ROUNDED_TO_ESTIMATE");
     return;
   }
   assumed("independentUnits", "normalMeans");
   if (paired) assumed("matchedPairs");
-  test(label, mu, (value - mu) / se, df);
-  r.effectSize = { name: "Cohen d", value: (value - mu) / denom, definition };
+  test(label, mu, contrast / se, df);
+  if (r.confidenceInterval.low === value || r.confidenceInterval.high === value)
+    r.warnings.push("INTERVAL_ROUNDED_TO_ESTIMATE");
+  r.effectSize = { name: "Cohen d", value: contrast / denom, definition };
   r.options = {
     nanPolicy: policy,
     alternative: alt,

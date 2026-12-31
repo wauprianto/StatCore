@@ -816,3 +816,34 @@ footer span {
     inset 0 -2px 4px #5bcdff58,
     0 5px 12px #0a2f6c55;
 }
+
+/* Accessible docs navigation: visible skip link and keyboard targets. */
+.docs-skip {
+  position: fixed;
+  z-index: 5;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  background: #102a51;
+  color: #fff;
+  transform: translateY(-160%);
+}
+.docs-skip:focus {
+  transform: translateY(0);
+}
+.docs-menu-close {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-bottom: 0.25rem;
+  color: inherit;
+}
+@media (max-width: 810px) {
+  .docs-shell header button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

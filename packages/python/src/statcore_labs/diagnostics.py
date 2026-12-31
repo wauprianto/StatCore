@@ -5,7 +5,7 @@ import math
 import numpy as np
 from scipy import stats
 
-from .core import Invalid, real, register, sizes
+from .core import Invalid, center_parts, nearby_origin, real, register, sizes
 
 MAX_VALUES = 50000
 
@@ -32,12 +32,11 @@ def _array(values, minimum=2):
 
 
 def _center(values):
-    avg = math.fsum(values) / len(values)
-    centered = [v - avg for v in values]
-    scale = max(abs(v) for v in centered)
-    if scale <= 1e-13 * abs(avg) or scale == 0:
+    origin, offset, dev = center_parts(np.asarray(values))
+    scale = float(np.max(np.abs(dev)))
+    if scale <= 1e-13 * abs(origin + offset) or scale == 0:
         raise Invalid("DEGENERATE_VARIANCE")
-    return [v / scale for v in centered]
+    return (dev / scale).tolist()
 
 
 def _skew_kurtosis(values):
@@ -105,8 +104,9 @@ def levene(groups, alpha=0.05):
         raise Invalid("RESOURCE_LIMIT")
     # Center each group before common scaling so large location offsets do
     # not erase small but representable within-group differences.
-    medians = [_quantile(g, 0.5) for g in arrays]
-    raw = [[abs(v - median) for v in g] for g, median in zip(arrays, medians, strict=True)]
+    shifted = [(np.asarray(g) - nearby_origin(np.asarray(g))).tolist() for g in arrays]
+    medians = [_quantile(g, 0.5) for g in shifted]
+    raw = [[abs(v - median) for v in g] for g, median in zip(shifted, medians, strict=True)]
     scale = max(v for g in raw for v in g)
     if scale == 0:
         raise Invalid("DEGENERATE_VARIANCE")
@@ -149,10 +149,14 @@ def _quantile(values, p):
 @register("diagnostics.outliers")
 def outliers(values):
     a = _array(values, 4)
-    q1, q3 = _quantile(a, 0.25), _quantile(a, 0.75)
+    origin = nearby_origin(np.asarray(a))
+    shifted = [v - origin for v in a]
+    q1, q3 = _quantile(shifted, 0.25), _quantile(shifted, 0.75)
     iqr = q3 - q1
     low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-    flags = [dict(index=i, value=v) for i, v in enumerate(a) if v < low or v > high]
+    flags = [
+        dict(index=i, value=v) for i, v in enumerate(a) if shifted[i] < low or shifted[i] > high
+    ]
     warnings = ["OUTLIER_FLAGS_DO_NOT_JUSTIFY_REMOVAL"]
     if iqr == 0:
         warnings.append("ZERO_IQR")
@@ -161,11 +165,11 @@ def outliers(values):
         warnings=warnings,
         options=dict(method="Tukey", multiplier=1.5, quantile="linear"),
         details=dict(
-            q1=q1,
-            q3=q3,
+            q1=origin + q1,
+            q3=origin + q3,
             iqr=iqr,
-            lowerFence=low,
-            upperFence=high,
+            lowerFence=origin + low,
+            upperFence=origin + high,
             outliers=flags,
             count=len(flags),
         ),

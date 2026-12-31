@@ -6,7 +6,18 @@ from typing import TypedDict
 import numpy as np
 from scipy import stats
 
-from .core import Invalid, estimate, inference, register, samples, sizes
+from .core import (
+    Invalid,
+    center_parts,
+    checked_variance,
+    estimate,
+    inference,
+    mean_contrast,
+    register,
+    samples,
+    scaled_sd,
+    sizes,
+)
 from .group_comparison import _groups
 
 MAX_VALUES = 50000
@@ -42,10 +53,8 @@ def _moments(a):
     if np.max(np.abs(a)) > MAX_MAGNITUDE:
         raise Invalid("INVALID_INPUT_OR_RANGE")
     # Center first, avoiding overflow and loss of precision for large offsets.
-    offset = float(a[0])
-    center = a - offset
-    avg = float(np.mean(center))
-    return len(a), offset + avg, float(np.sum((center - avg) ** 2) / (len(a) - 1))
+    origin, offset, dev = center_parts(a)
+    return len(a), (origin, offset), checked_variance(scaled_sd(dev, len(a) - 1))
 
 
 @register("spearman")
@@ -103,7 +112,7 @@ def hedges_g(group_a, group_b, nan_policy="raise"):
     if pooled_var <= 0:
         raise Invalid("DEGENERATE_VARIANCE")
     pooled_sd = math.sqrt(pooled_var)
-    diff = ma - mb
+    diff = mean_contrast(ma, mb)
     d = diff / pooled_sd
     correction = 1 - 3 / (4 * df - 1)
     g = correction * d
@@ -138,7 +147,7 @@ def posthoc_welch(groups, alpha=0.05):
                 raise Invalid("DEGENERATE_VARIANCE")
             # Normalize variance contributions, avoiding squared extreme magnitudes.
             df = 1 / ((a / v) ** 2 / (na - 1) + (b / v) ** 2 / (nb - 1))
-            diff = ma - mb
+            diff = mean_contrast(ma, mb)
             t = diff / math.sqrt(v)
             p = float(2 * stats.t.sf(abs(t), df))
             pairs.append(
