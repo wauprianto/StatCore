@@ -2,9 +2,9 @@
 
 **Statistical inference in Python, TypeScript and your browser.** MIT
 
-> StatCore 1.1.1 corrects results for constant samples and nearly perfect Pearson correlations in both SDKs. If these cases affect your analysis, rerun the original request and check that `provenance.sdk` is `1.1.1`.
+> StatCore 1.1.2 updates package documentation and metadata, preserving the numerical engine and fixes from 1.1.1. If constant samples or nearly perfect Pearson correlations affect your analysis, rerun the original request using the corrected engine (1.1.1 or later) and record `provenance.sdk`.
 
-[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.1.1.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
+[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.1.2.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
@@ -12,10 +12,10 @@ StatCore runs locally. A single result format carries the estimate, decision, sa
 
 Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. The 1.1 Studio offers 33 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
 
-After confirming 1.1.1 is available in npm, install the SDK in a Node 24 ESM project:
+After confirming 1.1.2 is available in npm, install the SDK in a Node 24 ESM project:
 
 ```sh
-npm install @wauprianto/statcore@1.1.1
+npm install @wauprianto/statcore@1.1.2
 ```
 
 ```typescript
@@ -28,19 +28,19 @@ const result = tTestIndependent({
 console.log(result.pValue);
 ```
 
-[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.1.1](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
+[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.1.2](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
-## Python 1.1.1
+## Python 1.1.2
 
-Use Python 3.11–3.14 in a virtual environment. After confirming 1.1.1 is available on PyPI, install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
+Use Python 3.11–3.14 in a virtual environment. After confirming 1.1.2 is available on PyPI, install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install statcore-labs==1.1.1
+python -m pip install statcore-labs==1.1.2
 ```
 
-For the CLI examples below, use the [v1.1.1 source checkout](https://github.com/wauprianto/StatCore/tree/v1.1.1) or download the corresponding example files.
+For the CLI examples below, use the [v1.1.2 source checkout](https://github.com/wauprianto/StatCore/tree/v1.1.2) or download the corresponding example files.
 
 ```sh
 statcore run --input examples/request.json --locale id --format text
@@ -76,4 +76,4 @@ Studio can export a **Request JSON** containing the method and inputs. Replay it
 - [Governance](GOVERNANCE.md) · [Conduct](CODE_OF_CONDUCT.md) · [Citation](CITATION.cff)
 - [Release checklist](docs/release.md) · [Roadmap](docs/roadmap.md) · [How to support StatCore](SUPPORT.md)
 
-The 25 stable method identifiers and 8 new methods share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.1.1 installation and verification](docs/releases/v1.1.1.md).
+The 25 stable method identifiers and 8 new methods share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.1.2 installation and verification](docs/releases/v1.1.2.md).

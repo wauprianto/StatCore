@@ -5,9 +5,15 @@
 1. Review the API, [compatibility policy](compatibility.md), licensing, package ownership, citation, changelog, method registry and versioned notes. Authorize each publication destination before acting.
 2. Require successful Python, Studio, security and CodeQL runs for the pull request and the final merge commit. Investigate every security finding. Compare the exact Git tree, the release files and live Studio with the reviewed source.
 3. Inspect both CI archives. The Python archive includes a wheel, source distribution and CycloneDX inventory of the pinned Linux verification environment, including development tools. Consumers resolve NumPy and SciPy separately. The other archive includes the ESM package, a comparison summary and a production dependency inventory for the browser workspace. The TypeScript SDK has no runtime dependencies.
-4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle v1.1.1` from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
+4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle v1.1.2` from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
 
-## One-time 1.1.1 launch
+## One-time 1.1.2 launch
+
+After all four pull request and main workflows pass, the maintainer authorizes this version by creating `release/v1.1.2` at the exact reviewed head of main. Keep that branch fixed and leave previous tags, releases, environments and general publishing variables unchanged.
+
+The version-specific launch collects the reviewed main CI archives, requires 472 or more parity cases across all declared methods, checks the PyPI README embedded in both Python distributions, verifies source identity and replays numerical references in fresh consumers. It attests seven unchanged-from-CI release files, creates the immutable tag and verified draft release, then dispatches TestPyPI. Both Python digests and a fresh clean installation must pass before the draft is published and the independently gated PyPI and npm workflows run. Each uses the exact reviewed commit and approved checksum manifest. Check registry metadata, installation and Studio version independently. No numerical method or dependency version changes in this patch.
+
+## One-time 1.1.1 launch (historical)
 
 1. After all four PR and main workflows pass, create `release/v1.1.1` at the exact reviewed head of `main` as the maintainer. Keep the branch fixed. Leave previous tags, release branches, environments and general publishing variables unchanged.
 2. The launch checks the 472-case minimum, method coverage and both CI manifests. It installs the CI wheel and npm tarball in a fresh consumer project and runs the [reference suite](validation.md#cross-runtime-reference-checks) before attestation or tag creation.

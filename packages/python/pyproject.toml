@@ -4,18 +4,36 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "statcore-labs"
-version = "1.1.1"
+version = "1.1.2"
 description = "Local statistical inference with structured, reproducible results"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-readme = "README.md"
+readme = {file = "README.md", content-type = "text/markdown"}
+authors = [{name = "StatCore contributors"}]
+keywords = ["statistics", "statistical inference", "scientific computing", "hypothesis testing", "regression", "reproducible research"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
 dependencies = ["numpy>=1.26,<3", "scipy>=1.13,<2"]
 
 [project.urls]
 Homepage = "https://github.com/wauprianto/StatCore"
 Documentation = "https://statcore-studio.vercel.app/docs/v1/"
+Source = "https://github.com/wauprianto/StatCore"
 Issues = "https://github.com/wauprianto/StatCore/issues"
+Releases = "https://github.com/wauprianto/StatCore/releases"
+Studio = "https://statcore-studio.vercel.app/"
+"Bahasa Indonesia" = "https://github.com/wauprianto/StatCore/blob/main/docs/tutorial-id.md"
 Changelog = "https://github.com/wauprianto/StatCore/blob/main/CHANGELOG.md"
 
 [project.scripts]

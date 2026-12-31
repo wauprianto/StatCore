@@ -64,6 +64,16 @@ def check_parity(results, methods, v):
     require(sum(results["status"].values()) == results["cases"], "Case totals")
 
 
+def verify_python_metadata(meta, v, readme):
+    require(meta["Name"] == "statcore-labs" and meta["Version"] == v, "Python identity")
+    require(meta["Description-Content-Type"] == "text/markdown", "Python README content type")
+    payload = meta.get_payload(decode=True)
+    require(
+        payload is not None and payload.decode("utf-8").strip() == readme.strip(),
+        "Python README contents differ",
+    )
+
+
 def verify(folder, tag):
     v = version()
     require(tag == "v" + v, "Tag and packages disagree")
@@ -76,8 +86,12 @@ def verify(folder, tag):
     with ZipFile(wheel) as wh:
         data = wh.read(f"statcore_labs-{v}.dist-info/METADATA")
         meta = BytesParser().parsebytes(data)
-        require(meta["Name"] == "statcore-labs" and meta["Version"] == v, "Wheel identity")
+        readme = Path("packages/python/README.md").read_text(encoding="utf-8")
+        verify_python_metadata(meta, v, readme)
         with tarfile.open(sdist) as source:
+            package_info = source.extractfile(f"statcore_labs-{v}/PKG-INFO")
+            require(package_info is not None, "Source package metadata")
+            verify_python_metadata(BytesParser().parsebytes(package_info.read()), v, readme)
             package = Path("packages/python/src/statcore_labs")
             modules = {f"statcore_labs/{p.name}": p.read_bytes() for p in package.glob("*.py")}
             require(
