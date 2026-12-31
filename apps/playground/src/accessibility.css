@@ -190,3 +190,30 @@
     border: 2px solid Highlight;
   }
 }
+
+/* New inferential context uses existing card styling and readable labels. */
+.shell .exact-context,
+.shell .glm-context {
+  margin: 12px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell .exact-context dl,
+.shell .glm-context dl {
+  margin: 8px 0;
+}
+.shell .exact-context small,
+.shell .glm-context small,
+.shell .glm-plot-note {
+  color: var(--sub);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.shell .glm-plot-note {
+  margin: 6px 0 12px;
+}
+.shell .ci-card > small {
+  display: block;
+  overflow-wrap: anywhere;
+}

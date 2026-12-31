@@ -15,7 +15,7 @@ StatCore is an open-source statistical computing toolkit for students, researche
 
 ## Installation
 
-Release 1.1.3 corrects precision loss in mean contrasts and scaled dispersion. Rerun affected analyses from earlier releases. Confirm availability before pinning the new version.
+Release candidate 1.2.0 adds exact rank inference, exact median/binomial intervals, probit and Poisson regression while preserving the 1.1.3 numerical fixes. Confirm availability before pinning the new version.
 
 Use Python 3.11–3.14 in a virtual environment.
 
@@ -27,7 +27,7 @@ python -m pip install statcore-labs
 
 Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`.
 
-The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis with this exact release, install `statcore-labs==1.1.3`.
+The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis with this exact release, install `statcore-labs==1.2.0`.
 
 ## Quick start
 
@@ -51,16 +51,16 @@ The synthetic example gives a difference of **6.4 units**, a two-sided **p ≈ 0
 
 ## Statistical methods
 
-StatCore provides 33 registered method identifiers. All results follow the shared v1 contract.
+StatCore provides 39 registered method identifiers. All results follow the shared v1 contract.
 
 | Category | Supported methods |
 | --- | --- |
 | Descriptive statistics | Mean, quantiles, dispersion, shape and missing counts |
 | Probability distributions | Normal, Student t, chi-square, binomial; density/mass, CDF, survival, quantiles |
 | Hypothesis tests | One-sample, paired, Welch and pooled t-tests; one/two-proportion z-tests; chi-square independence |
-| Intervals and association | Mean and Wilson intervals, Pearson and Spearman correlations, effect sizes including Hedges' g |
-| Regression and group comparisons | OLS, HC3 robust inference, logistic regression, classical/Welch ANOVA, Holm-adjusted pairwise Welch comparisons |
-| Rank methods | Mann–Whitney, Wilcoxon signed-rank, Kruskal–Wallis (asymptotic inference) |
+| Intervals and association | Mean, Wilson, exact median and Clopper–Pearson intervals, Pearson and Spearman correlations, effect sizes including Hedges' g |
+| Regression and group comparisons | OLS, HC3 robust inference, logistic, probit and Poisson regression, classical/Welch ANOVA, Holm-adjusted pairwise Welch comparisons |
+| Rank methods | Mann–Whitney and Wilcoxon signed-rank (asymptotic and exact conditional); Kruskal–Wallis (asymptotic) |
 | Diagnostics | D'Agostino–Pearson normality, Brown–Forsythe variance test, Tukey IQR flags, VIF |
 | Research methods | Seeded bootstrap/permutation, Beta–Binomial Bayesian analysis, multiplicity correction, sample-size planning |
 
@@ -137,7 +137,7 @@ Record the input data version or digest, method parameters, missing-data rules, 
 
 ## Numerical validation and research quality
 
-StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The 1.1.1 release covered **472 cross-runtime cases**, **152 reference and API checks** and all 33 method identifiers. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
+StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The 1.1.3 release covered **488 cross-runtime cases**, **161 reference and API checks** and all 33 then-available method identifiers. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
 
 - [Validation methodology](https://github.com/wauprianto/StatCore/blob/main/docs/validation.md)
 - [Palmer Penguins reproducible case study](https://github.com/wauprianto/StatCore/blob/main/docs/research-case-study.md)

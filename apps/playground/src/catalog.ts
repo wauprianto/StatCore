@@ -14,7 +14,17 @@ export const groups: [string, Method[]][] = [
       "spearman",
     ],
   ],
-  ["Explore", ["describe", "distribution", "ci.mean", "ci.wilson"]],
+  [
+    "Explore",
+    [
+      "describe",
+      "distribution",
+      "ci.mean",
+      "ci.wilson",
+      "ci.median_exact",
+      "ci.proportion_exact",
+    ],
+  ],
   ["Sample planning", ["power.means", "power.proportions"]],
   [
     "Modeling & groups",
@@ -22,6 +32,8 @@ export const groups: [string, Method[]][] = [
       "regression.linear",
       "regression.linear_hc3",
       "regression.logistic",
+      "regression.probit",
+      "regression.poisson",
       "anova.oneway",
       "anova.welch",
       "anova.posthoc_welch",
@@ -36,7 +48,16 @@ export const groups: [string, Method[]][] = [
       "diagnostics.vif",
     ],
   ],
-  ["Rank methods", ["rank.mannwhitney", "rank.wilcoxon", "rank.kruskal"]],
+  [
+    "Rank methods",
+    [
+      "rank.mannwhitney",
+      "rank.mannwhitney_exact",
+      "rank.wilcoxon",
+      "rank.wilcoxon_exact",
+      "rank.kruskal",
+    ],
+  ],
   [
     "Research methods",
     [
@@ -50,6 +71,19 @@ export const groups: [string, Method[]][] = [
 ];
 const a = [81, 85, 90, 87, 92],
   b = [76, 79, 83, 80, 85];
+// Distinct full-rank synthetic design with no separated binary responses.
+const glmPredictors = [
+  [1, 0],
+  [2, 1],
+  [4, 0],
+  [5, 2],
+  [5, 1],
+  [7, 3],
+  [8, 1],
+  [9, 0],
+  [11, 4],
+  [13, 4],
+];
 export const catalog: Record<Method, [string, string, Params]> = {
   "ttest.welch": [
     "Welch’s t-test",
@@ -116,6 +150,16 @@ export const catalog: Record<Method, [string, string, Params]> = {
     "Estimate a binomial proportion using a score interval.",
     { k: 50, n: 125 },
   ],
+  "ci.median_exact": [
+    "Exact median interval",
+    "Estimate a population median using binomial order-statistic limits.",
+    { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  ],
+  "ci.proportion_exact": [
+    "Exact binomial proportion interval",
+    "Estimate a success probability with Clopper–Pearson confidence limits.",
+    { k: 3, n: 10 },
+  ],
   "power.means": [
     "Two means",
     "Plan equal group sizes for a target difference in means.",
@@ -162,6 +206,16 @@ export const catalog: Record<Method, [string, string, Params]> = {
       y: [0, 1, 0, 0, 1, 0, 1, 1, 0, 1],
     },
   ],
+  "regression.probit": [
+    "Binary probit regression",
+    "Estimate binary response probabilities with a standard-normal cumulative link.",
+    { x: glmPredictors, y: [0, 1, 0, 1, 1, 0, 0, 1, 0, 1] },
+  ],
+  "regression.poisson": [
+    "Poisson regression",
+    "Model expected nonnegative integer counts using a log link and numeric predictors.",
+    { x: glmPredictors, y: [0, 1, 3, 2, 4, 5, 2, 1, 7, 6] },
+  ],
   "anova.oneway": [
     "One-way ANOVA",
     "Compare means of independent groups under a common-variance model.",
@@ -189,10 +243,20 @@ export const catalog: Record<Method, [string, string, Params]> = {
     "Rank independent samples using a tie-corrected normal approximation.",
     { group_a: a, group_b: b },
   ],
+  "rank.mannwhitney_exact": [
+    "Exact Mann–Whitney U",
+    "Compute small-sample rank inference from the exact null distribution.",
+    { group_a: [1, 2, 2], group_b: [2, 3] },
+  ],
   "rank.wilcoxon": [
     "Wilcoxon signed-rank",
     "Rank paired nonzero differences; report the positive rank sum.",
     { group_a: a, group_b: b },
+  ],
+  "rank.wilcoxon_exact": [
+    "Exact Wilcoxon signed-rank",
+    "Test paired differences using the exact sign-allocation null distribution.",
+    { group_a: [2, 4, 2, 8], group_b: [1, 3, 2, 10] },
   ],
   "rank.kruskal": [
     "Kruskal–Wallis",
@@ -340,6 +404,15 @@ export const labels: Record<string, string> = {
   family: "Distribution",
   operation: "Function",
 };
+export function fieldLabel(m: Method, k: string) {
+  if (k === "y") {
+    if (m === "regression.logistic" || m === "regression.probit")
+      return "Binary outcomes (0 or 1; one per predictor row)";
+    if (m === "regression.poisson")
+      return "Outcome counts (nonnegative integers; one per predictor row)";
+  }
+  return labels[k] || k;
+}
 export type Form = Record<string, string>;
 export function initial(m: Method): Form {
   return {
@@ -460,6 +533,22 @@ export function explain(r: Result) {
     return "Review Holm-adjusted p-values for the whole family of pairwise Welch tests. No omnibus decision is returned; preserve the comparison family and study design.";
   if (r.method === "regression.linear_hc3")
     return "OLS coefficients are estimated with HC3 robust covariance. The robust joint F and coefficient t reference distributions are approximate; HC3 does not correct dependence, omitted variables or misspecification.";
+  if (r.method === "regression.probit")
+    return "Probit coefficients describe changes on a latent normal scale, not odds ratios or marginal probability changes. Review independent binary outcomes, convergence and model fit.";
+  if (r.method === "regression.poisson")
+    return "Poisson coefficients are on the log mean count scale. Exponentiating a coefficient gives a multiplicative expected-count ratio with other predictors fixed. Review overdispersion and study design; exposure offsets are not supported.";
+  if (r.method === "ci.median_exact")
+    return "The order-statistic confidence interval targets the population median under independent sampling. Discrete limits can have coverage above the nominal level; a wide interval is not an error.";
+  if (r.method === "ci.proportion_exact")
+    return "The two-sided Clopper–Pearson interval targets a common binomial success probability. Its coverage is at least nominal under independent Bernoulli trials; it does not estimate causality.";
+  if (
+    r.method === "rank.mannwhitney_exact" ||
+    r.method === "rank.wilcoxon_exact"
+  )
+    return (
+      (r.decision === "reject" ? "Reject H₀." : "Fail to reject H₀.") +
+      " Interpret the exact null reference with the design and assumptions, not as proof of a median difference or equivalence."
+    );
   if (r.method === "bayes.beta_binomial")
     return "The credible interval describes posterior uncertainty in the success probability, conditional on the Beta prior and observed data. It is not a frequentist confidence interval.";
   if (r.method === "bootstrap.mean")
@@ -520,6 +609,16 @@ export function matches(id: Method, search: string, group: string) {
     "effect.hedges_g": "effect size cohen d hedges",
     spearman: "rank correlation korelasi",
     "regression.logistic": "logit regresi",
+    "regression.probit": "probit regresi biner binary normal glm",
+    "regression.poisson": "poisson regresi count cacah glm",
+    "rank.mannwhitney_exact":
+      "uji mann whitney eksak independent small sample nonparametric",
+    "rank.wilcoxon_exact":
+      "uji wilcoxon signed rank eksak paired small sample nonparametric",
+    "ci.median_exact":
+      "median interval kepercayaan eksak robust order statistic",
+    "ci.proportion_exact":
+      "proporsi interval kepercayaan binomial exact clopper pearson",
     "ttest.welch": "uji t independent",
     describe: "deskriptif mean median",
     chisquare: "chi2 chi kuadrat",

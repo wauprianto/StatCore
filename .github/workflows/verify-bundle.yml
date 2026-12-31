@@ -36,11 +36,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = wauprianto/StatCore
-          test "$GITHUB_REF" = refs/tags/v1.1.3
+          test "$GITHUB_REF" = refs/tags/v1.2.0
           test "$COMMIT" = "$GITHUB_SHA"
           [[ "$MANIFEST" =~ ^[0-9a-f]{64}$ ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/release/v1.1.3" --jq .object.sha)" = "$COMMIT"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.1.3" --jq .sha)" = "$COMMIT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/release/v1.2.0" --jq .object.sha)" = "$COMMIT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.2.0" --jq .sha)" = "$COMMIT"
           if [[ "$DESTINATION" == testpypi ]]; then
             repo="repos/$GITHUB_REPOSITORY"
             for file in ci studio security codeql; do
@@ -51,17 +51,17 @@ jobs:
                 studio) gh run download "$id" -n statcore-typescript -D verified/js ;;
               esac
             done
-            python scripts/release_assets.py verified bundle v1.1.3
+            python scripts/release_assets.py verified bundle v1.2.0
           else
-            gh release view v1.1.3 --json isDraft,isPrerelease,assets |
+            gh release view v1.2.0 --json isDraft,isPrerelease,assets |
               jq -e '(.isDraft == false) and (.isPrerelease == false) and (.assets | length == 7)'
-            gh release download v1.1.3 -D bundle
+            gh release download v1.2.0 -D bundle
           fi
           echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
-          python scripts/release_assets.py bundle v1.1.3
+          python scripts/release_assets.py bundle v1.2.0
       - name: Require matching TestPyPI files and a working install before production
         if: inputs.destination != 'testpypi'
-        run: python scripts/registry_check.py testpypi bundle v1.1.3
+        run: python scripts/registry_check.py testpypi bundle v1.2.0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: verified-release

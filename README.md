@@ -2,20 +2,20 @@
 
 **Statistical inference in Python, TypeScript and your browser.** MIT
 
-> StatCore 1.1.3 fixes loss of precision in mean contrasts at large offsets and scaled dispersion at extreme magnitudes. Rerun affected analyses from earlier versions and record `provenance.sdk`. Until publication is verified, build this candidate from source rather than assuming it is available in the registries.
+> StatCore 1.2.0 candidate extends the verified 1.1.3 engine with exact rank inference, distribution-free median and exact binomial intervals, and probit/Poisson regression. Until 1.2.0 is officially published, install the reviewed source or use the published 1.1.3 packages.
 
-[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.1.3.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
+[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.2.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
 ## Try Studio and TypeScript
 
-Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. The 1.1 Studio offers 33 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
+Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. The 1.2 Studio candidate offers 39 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
 
-After confirming 1.1.3 is available in npm, install the SDK in a Node 24 ESM project:
+After confirming 1.2.0 is available in npm, install the SDK in a Node 24 ESM project:
 
 ```sh
-npm install @wauprianto/statcore@1.1.3
+npm install @wauprianto/statcore@1.2.0
 ```
 
 ```typescript
@@ -28,19 +28,19 @@ const result = tTestIndependent({
 console.log(result.pValue);
 ```
 
-[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.1.3](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
+[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.2.0](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
-## Python 1.1.3
+## Python 1.2.0
 
-Use Python 3.11–3.14 in a virtual environment. After confirming 1.1.3 is available on PyPI, install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
+Use Python 3.11–3.14 in a virtual environment. After confirming 1.2.0 is available on PyPI, install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install statcore-labs==1.1.3
+python -m pip install statcore-labs==1.2.0
 ```
 
-For the CLI examples below, use the [v1.1.3 source checkout](https://github.com/wauprianto/StatCore/tree/v1.1.3) or download the corresponding example files.
+For the CLI examples below, use the [reviewed source checkout](https://github.com/wauprianto/StatCore) or download the corresponding example files.
 
 ```sh
 statcore run --input examples/request.json --locale id --format text
@@ -77,4 +77,4 @@ Studio can export a **Request JSON** containing the method and inputs. Replay it
 - [Governance](GOVERNANCE.md) · [Conduct](CODE_OF_CONDUCT.md) · [Citation](CITATION.cff)
 - [Release checklist](docs/release.md) · [Roadmap](docs/roadmap.md) · [How to support StatCore](SUPPORT.md)
 
-All 33 method identifiers share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.1.3 installation and verification](docs/releases/v1.1.3.md).
+All 39 method identifiers share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.2.0 installation and verification](docs/releases/v1.2.0.md).

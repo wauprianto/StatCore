@@ -356,6 +356,78 @@
       "additionalProperties": false,
       "properties": {
         "method": {
+          "const": "ci.median_exact"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "values": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 1000,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "values"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "ci.proportion_exact"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "k": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "n": {
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "k",
+            "n"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
           "const": "ci.wilson"
         },
         "params": {
@@ -1032,6 +1104,57 @@
       "additionalProperties": false,
       "properties": {
         "method": {
+          "const": "rank.mannwhitney_exact"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
           "const": "rank.wilcoxon"
         },
         "params": {
@@ -1074,6 +1197,57 @@
                   }
                 ]
               },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "group_a",
+            "group_b"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "rank.wilcoxon_exact"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "alternative": {
+              "enum": [
+                "two-sided",
+                "less",
+                "greater"
+              ]
+            },
+            "group_a": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "type": "array"
+            },
+            "group_b": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 64,
               "minItems": 1,
               "type": "array"
             }
@@ -1212,6 +1386,109 @@
               "items": {
                 "type": "number"
               },
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "regression.poisson"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "x": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              "maxItems": 5000,
+              "minItems": 2,
+              "type": "array"
+            },
+            "y": {
+              "items": {
+                "maximum": 1000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 5000,
+              "minItems": 2,
+              "type": "array"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "method",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "regression.probit"
+        },
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "alpha": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "x": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              "maxItems": 5000,
+              "minItems": 2,
+              "type": "array"
+            },
+            "y": {
+              "items": {
+                "enum": [
+                  0,
+                  1
+                ]
+              },
+              "maxItems": 5000,
               "minItems": 2,
               "type": "array"
             }

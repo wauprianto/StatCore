@@ -143,6 +143,24 @@ export function IntervalCard({ result }: { result: Result }) {
           : "confidence interval"}
       </strong>
       <small>{ci.estimand}</small>
+      {(result.method === "ci.median_exact" ||
+        result.method === "ci.proportion_exact") && <small>{ci.method}</small>}
+      {result.method === "ci.median_exact" &&
+        typeof result.details.attainedCoverage === "number" && (
+          <small>
+            Exact binomial coverage ≥{" "}
+            {fmt(result.details.attainedCoverage * 100)}% under the stated
+            assumptions
+            {typeof result.details.lowerOrder === "number" &&
+              typeof result.details.upperOrder === "number" && (
+                <>
+                  {" "}
+                  · Order positions {result.details.lowerOrder}–
+                  {result.details.upperOrder}
+                </>
+              )}
+          </small>
+        )}
       {estimate !== null && (
         <span className="ci-estimate">
           Estimate: <b>{fmt(estimate)}</b>

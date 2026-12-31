@@ -1,6 +1,6 @@
 # API v1 compatibility and migration
 
-This guide covers both SDKs at `1.1.3`. Check the target registry for that version before upgrading. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
+This guide covers both SDKs at `1.2.0`. Check the target registry for that version before upgrading. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
@@ -10,6 +10,10 @@ This guide covers both SDKs at `1.1.3`. Check the target registry for that versi
 | Studio and docs | Modern browser with modules, workers and structured data | Chromium at five viewport widths. Safari, Firefox and assistive technologies still need separate checks |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
+
+## Updating from 1.1.3
+
+Version 1.2.0 adds six method IDs while preserving the 33 existing methods, defaults and v1 wire schema. Consumers hard-coding method enumerations should accept additional values. No change to stored requests is required. The exact tests are distinct method IDs; asymptotic tests are not automatically substituted. Confirm availability before upgrading registry pins.
 
 ## Updating from 1.1.2
 

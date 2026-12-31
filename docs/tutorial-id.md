@@ -1,6 +1,6 @@
 # Membandingkan dua kelompok dengan Welch
 
-Contoh ini memakai data sintetis. Setelah versi 1.1.3 tersedia di PyPI, pasang SDK dalam lingkungan virtual dengan `python -m pip install statcore-labs==1.1.3`. Jalankan perintah berikut dari direktori utama proyek.
+Contoh ini memakai data sintetis. Setelah versi 1.2.0 tersedia di PyPI, pasang SDK dalam lingkungan virtual dengan `python -m pip install statcore-labs==1.2.0`. Jalankan perintah berikut dari direktori utama proyek.
 
     statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
 
@@ -21,3 +21,13 @@ Untuk membaca CSV dengan kolom value, jalankan perintah berikut. Kolom kosong ha
 3. Bandingkan estimasi dan interval dengan hasil di Studio. Periksa juga jumlah observasi, arah pengujian dan tingkat signifikansi. Versi SDK di bagian provenance berbeda menurut bahasa.
 
 Tanpa mengunduh berkas, gunakan `examples/request.json` dalam repositori. Pilihan **Download JSON** menyimpan hasil analisis. Untuk menjalankan ulang, pilih **Download Request JSON**.
+
+## Metode baru 1.2.0
+
+- `rank.mannwhitney_exact`: uji dua kelompok independen dengan distribusi permutasi kondisional, termasuk nilai sama (ties).
+- `rank.wilcoxon_exact`: uji peringkat bertanda berpasangan; selisih nol diabaikan. Asumsi simetri selisih tetap perlu ditinjau.
+- `ci.median_exact`: interval median nonparametrik dari statistik urutan; aplikasi melaporkan cakupan aktual berdasarkan model kontinu, bukan hanya cakupan nominal.
+- `ci.proportion_exact`: interval proporsi binomial Clopper–Pearson, termasuk nol atau seluruh keberhasilan.
+- `regression.probit`: untuk respons biner (0/1); `regression.poisson`: untuk respons cacah nonnegatif. Periksa konvergensi, asumsi independensi, dispersion Poisson, dan keterbatasan pendekatan Wald.
+
+Contoh sintetis: `analyze("rank.mannwhitney_exact", group_a=[1,2,2], group_b=[2,3])` menghasilkan U=1, p=0,6. Hasil tersebut bukan bukti bahwa kedua distribusi identik. Jangan mengganti metode secara otomatis; pilih berdasarkan desain penelitian.

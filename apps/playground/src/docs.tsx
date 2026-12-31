@@ -25,7 +25,7 @@ import {
   catalog,
   initial,
   parameters,
-  labels,
+  fieldLabel,
   matches,
   usesMatrixX,
   snippets,
@@ -161,6 +161,22 @@ function MethodPage({ id }: { id: Method }) {
     ],
     ["Maximum VIF", result.details.maxVif],
     ["Pairwise comparisons", result.details.comparisonCount],
+    ["Interval lower limit", result.confidenceInterval?.low],
+    ["Interval upper limit", result.confidenceInterval?.high],
+    [
+      "Exact binomial coverage (%)",
+      typeof result.details.attainedCoverage === "number"
+        ? 100 * result.details.attainedCoverage
+        : null,
+    ],
+    [
+      "Pearson dispersion",
+      result.method === "regression.poisson" ? result.details.dispersion : null,
+    ],
+    [
+      "Brier score (in-sample)",
+      result.method === "regression.probit" ? result.details.brierScore : null,
+    ],
   ].filter(([, v]) => typeof v === "number");
   return (
     <>
@@ -232,9 +248,7 @@ function MethodPage({ id }: { id: Method }) {
                           loc: "Location",
                           scale: "Scale",
                         } as Record<string, string>
-                      )[k] ||
-                      labels[k] ||
-                      k}
+                      )[k] || fieldLabel(id, k)}
                 </td>
                 <td>
                   {Object.hasOwn(defaults, k)
@@ -261,22 +275,31 @@ function MethodPage({ id }: { id: Method }) {
         className="jump"
         href={
           [
-            "diagnostics.normality",
-            "diagnostics.levene",
-            "diagnostics.outliers",
-            "diagnostics.vif",
-            "spearman",
-            "effect.hedges_g",
-            "anova.posthoc_welch",
-            "regression.linear_hc3",
+            "rank.mannwhitney_exact",
+            "rank.wilcoxon_exact",
+            "ci.median_exact",
+            "ci.proportion_exact",
+            "regression.probit",
+            "regression.poisson",
           ].includes(id)
-            ? repo + "/blob/main/docs/research-intelligence.md"
-            : repo +
-              "/blob/main/docs/" +
-              (groups.slice(3).some(([, ids]) => ids.includes(id))
-                ? "advanced"
-                : "methods") +
-              ".md"
+            ? repo + "/blob/main/docs/methods.md"
+            : [
+                  "diagnostics.normality",
+                  "diagnostics.levene",
+                  "diagnostics.outliers",
+                  "diagnostics.vif",
+                  "spearman",
+                  "effect.hedges_g",
+                  "anova.posthoc_welch",
+                  "regression.linear_hc3",
+                ].includes(id)
+              ? repo + "/blob/main/docs/research-intelligence.md"
+              : repo +
+                "/blob/main/docs/" +
+                (groups.slice(3).some(([, ids]) => ids.includes(id))
+                  ? "advanced"
+                  : "methods") +
+                ".md"
         }
       >
         Read the method notes on GitHub <ArrowUpRight size={15} />
@@ -290,7 +313,7 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        This guide covers StatCore v1.1.3. Confirm that the matching package
+        This guide covers StatCore v1.2.0. Confirm that the matching package
         version is available in the registry before installing.
       </p>
       <h2>Python 3.11–3.14</h2>
@@ -300,7 +323,7 @@ function Install() {
       </p>
       <Code
         source={
-          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.1.3"
+          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.2.0"
         }
       />
       <h2>TypeScript and Studio</h2>
@@ -308,16 +331,16 @@ function Install() {
         Use Node 24 with npm 11 in an ESM project. Install the published SDK or
         open Studio in this browser.
       </p>
-      <Code source={"npm install @wauprianto/statcore@1.1.3"} />
+      <Code source={"npm install @wauprianto/statcore@1.2.0"} />
       <h2>Source checkout and examples</h2>
       <p>
         Use the matching tagged source checkout to build the SDKs and run the
-        same methods locally. The 1.1.3 tag is created by the reviewed release
+        same methods locally. The 1.2.0 tag is created by the reviewed release
         workflow.
       </p>
       <Code
         source={
-          "git clone --branch v1.1.3 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
+          "git clone --branch v1.2.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
         }
       />
       <a className="jump" href="#requests">
@@ -472,7 +495,7 @@ function Docs() {
           <img src="/scientific-mark.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.1.3</code>
+        <code>v1.2.0</code>
         <button
           className="docs-theme"
           aria-label="Change documentation theme"

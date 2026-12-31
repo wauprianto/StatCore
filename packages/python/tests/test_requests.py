@@ -46,25 +46,55 @@ def test_local_adapter():
     assert run_request({"method": "local.unknown", "params": {}})["status"] == "unsupported"
 
 
-def test_wire_v1_frozen():
-    # Verify the frozen v1.0 contract after removing only the eight additive methods.
-    # Original digests remain unchanged: schema/default changes to old methods fail.
-    additions = {
-        "anova.posthoc_welch",
-        "diagnostics.levene",
-        "diagnostics.normality",
-        "diagnostics.outliers",
-        "diagnostics.vif",
-        "effect.hedges_g",
-        "regression.linear_hc3",
-        "spearman",
-    }
+# Frozen 1.0 and 1.1.3 schemas are both preserved for older consumers.
+V11_ADDITIONS = {
+    "anova.posthoc_welch",
+    "diagnostics.levene",
+    "diagnostics.normality",
+    "diagnostics.outliers",
+    "diagnostics.vif",
+    "effect.hedges_g",
+    "regression.linear_hc3",
+    "spearman",
+}
+V12_ADDITIONS = {
+    "rank.mannwhitney_exact",
+    "rank.wilcoxon_exact",
+    "ci.median_exact",
+    "ci.proportion_exact",
+    "regression.probit",
+    "regression.poisson",
+}
+
+
+@pytest.mark.parametrize(
+    "additions,digests",
+    [
+        (
+            V11_ADDITIONS | V12_ADDITIONS,
+            [
+                "527b83ab2348ee87d368e03c1d51fdacdc757a8b38d3e0cde6934524568c9379",  # pragma: allowlist secret (public contract digest)
+                "6ecaa0040397b6c5e18c8786ba3efad5453f98493415405839b54a164106bd5c",  # pragma: allowlist secret (public contract digest)
+                "95985b64c9b85315c0ff7cfb8b85d24cd4f4a6ec2fcc358e51b8cbf90be458bf",  # pragma: allowlist secret (public contract digest)
+            ],
+        ),
+        (
+            V12_ADDITIONS,
+            [
+                "a8bf2da0f31b1ee8714d36eb86ca86b98fb47bba2a735b61c7753d7ae722f436",  # pragma: allowlist secret (public contract digest)
+                "5c5b2c0100f8066e5b96dd963098067e47a581f19c3ddc5670e698b8f8f625ca",  # pragma: allowlist secret (public contract digest)
+                "f8cc8cf5846aac8e7258d99962145d86b45602c0fdfbf6bfd3678ef9fe49295a",  # pragma: allowlist secret (public contract digest)
+            ],
+        ),
+    ],
+)
+def test_wire_v1_frozen(additions, digests):
     root = ROOT / "packages/contracts"
-    for file, expected in {
-        "schemas/input-v1.json": "527b83ab2348ee87d368e03c1d51fdacdc757a8b38d3e0cde6934524568c9379",  # pragma: allowlist secret (public contract digest)
-        "schemas/result-v1.json": "6ecaa0040397b6c5e18c8786ba3efad5453f98493415405839b54a164106bd5c",  # pragma: allowlist secret (public contract digest)
-        "methods.json": "95985b64c9b85315c0ff7cfb8b85d24cd4f4a6ec2fcc358e51b8cbf90be458bf",  # pragma: allowlist secret (public contract digest)
-    }.items():
+    for file, expected in zip(
+        ("schemas/input-v1.json", "schemas/result-v1.json", "methods.json"),
+        digests,
+        strict=True,
+    ):
         data = json.loads((root / file).read_text())
         if file == "schemas/input-v1.json":
             assert additions <= {v["properties"]["method"]["const"] for v in data["oneOf"]}

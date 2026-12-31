@@ -62,6 +62,16 @@ export const notes: Record<Method, [string, string, string]> = {
     "Use independent trials with a common probability. Zero or all successes still yield an interval with positive width.",
     "O(1)",
   ],
+  "ci.median_exact": [
+    "Invert a binomial sign test at probability 1/2 and select the corresponding sample order statistics as confidence limits.",
+    "Use independent observations from the same distribution. The interval is discrete and may be conservative. Very small samples may not admit two finite bounds at the requested level; the SDK returns an error instead of reporting misleading coverage. At most 1,000 observations. Inspect the attained coverage and limits.",
+    "O(n log n)",
+  ],
+  "ci.proportion_exact": [
+    "Invert the binomial tails to obtain two-sided Clopper–Pearson limits; the endpoints are zero or one for all-failure or all-success samples.",
+    "Use integer successes k and positive trials n with independent Bernoulli outcomes and a common success probability. The interval is generally conservative, especially with small samples. At most 100,000 trials.",
+    "Scalar, iterative",
+  ],
   "power.means": [
     "For equal groups, round up 2σ²(zcritical + zpower)²/δ². δ is the signed target difference.",
     "Use a realistic common SD and choose the direction in advance. Report the per-group size separately from the total. Allow for attrition.",
@@ -82,6 +92,16 @@ export const notes: Record<Method, [string, string, string]> = {
     "Use 0/1 responses and independent observations. Check separation and convergence. These fitted probabilities describe the training sample. At most 5,000 rows and 20 predictors.",
     "O(iterations × np²)",
   ],
+  "regression.probit": [
+    "Fit a binomial model with P(Y=1 | X)=Φ(Xβ), where Φ is the standard-normal CDF. Compare the fitted model with an intercept-only model using a likelihood-ratio chi-square reference.",
+    "Supply binary 0/1 outcomes, a full-rank numeric predictor matrix and independent observations; an intercept is automatic. Coefficients are on the latent normal scale, not odds ratios. Wald intervals and likelihood-ratio p-values are approximate. Review separation, convergence and in-sample fit. At most 5,000 rows and 20 predictors.",
+    "O(iterations × np²)",
+  ],
+  "regression.poisson": [
+    "Fit a Poisson generalized linear model with E(Y | X)=exp(Xβ). Compare the fitted model with the intercept-only model using a likelihood-ratio chi-square reference.",
+    "Supply independent nonnegative integer counts (at most 1e9 each). Conditional variance equals the mean under the Poisson model; check the Pearson dispersion diagnostic. Model-based Wald intervals and p-values are not robust to overdispersion or dependence. The model fits counts, not rates with an exposure offset. At most 5,000 rows and 20 predictors.",
+    "O(iterations × np²)",
+  ],
   "anova.oneway": [
     "Compare between-group to within-group mean squares with an F-test of equal population means.",
     "Use independent groups, approximately normal errors and a shared variance. A rejection alone does not identify which means differ.",
@@ -97,10 +117,20 @@ export const notes: Record<Method, [string, string, string]> = {
     "Use independent samples. Differences in distribution shape can also affect the test. Avoid a median-only interpretation without similar shapes.",
     "O(n log n)",
   ],
+  "rank.mannwhitney_exact": [
+    "Compute U for sample A and evaluate its exact conditional null distribution over allocations of pooled midranks. Ties are retained; a two-sided p-value is twice the smaller inclusive tail, capped at one.",
+    "Use independent groups under the exchangeability null, at most 64 pooled observations. Exact inference does not prove a pure median shift; examine group shapes and report the chosen alternative.",
+    "Bounded dynamic programming",
+  ],
   "rank.wilcoxon": [
     "Remove zero paired differences, rank absolute differences and sum ranks with a positive sign. Use the tie-corrected normal approximation.",
-    "Check pairing and approximate symmetry of differences. Verify the remaining pair count. Small samples may require an exact procedure elsewhere.",
+    "Check pairing and approximate symmetry of differences. Verify the remaining pair count. For small samples with a valid exact setup, consider Exact Wilcoxon signed-rank.",
     "O(n log n)",
+  ],
+  "rank.wilcoxon_exact": [
+    "Omit zero differences, rank nonzero absolute differences using midranks, sum positive ranks, and evaluate the exact conditional null distribution of sign allocations. The two-sided p-value is twice the smaller inclusive tail, capped at one.",
+    "Check matching, independence between pairs and symmetry of differences under the null. At most 64 original pairs. Report the chosen alternative, tied ranks and zero omissions.",
+    "Bounded dynamic programming",
   ],
   "rank.kruskal": [
     "Compare pooled rank sums across groups using tie-corrected H with an asymptotic chi-square reference.",

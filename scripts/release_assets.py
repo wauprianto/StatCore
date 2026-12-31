@@ -57,10 +57,12 @@ def compare_manifest(path, expected):
 
 def check_parity(results, methods, v):
     require(results["python"] == results["typescript"] == v, "Parity version mismatch")
+    parsed_version = tuple(map(int, v.split(".")))
+    minimum = (
+        567 if parsed_version >= (1, 2, 0) else 488 if parsed_version >= (1, 1, 3) else 472
+    )
     require(
-        results["schema"] == "1.0"
-        and results["cases"] >= (488 if tuple(map(int, v.split("."))) >= (1, 1, 3) else 472),
-        "Incomplete comparisons",
+        results["schema"] == "1.0" and results["cases"] >= minimum, "Incomplete comparisons"
     )
     counts = results["byMethod"]
     require(all(counts.get(method, 0) > 0 for method in methods), "Incomplete method coverage")

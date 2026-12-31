@@ -424,3 +424,19 @@ export function computeRegression(method: string, p: Params, r: Result): void {
     leverage: q.map((row) => Math.max(0, Math.min(1, dot(row, row)))),
   };
 }
+
+// Internal numerical helpers shared with the additive GLM implementation.
+export {
+  design,
+  qr,
+  solveUpper,
+  solveLowerTranspose,
+  transpose,
+  inverseUpper,
+  multiply,
+  matvec,
+  coefficients,
+  inference,
+  dot,
+  sum,
+};

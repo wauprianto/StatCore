@@ -96,7 +96,7 @@ with (
     assert page.evaluate(
         """() => getComputedStyle(document.querySelector('.btn.primary')).transitionDuration === '0s'"""
     )
-    expect(page.locator(".desktop-masthead")).to_contain_text("v1.1.3")
+    expect(page.locator(".desktop-masthead")).to_contain_text("v1.2.0")
     expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
         "aria-expanded", "true"
     )
@@ -158,7 +158,7 @@ with (
     page.evaluate("document.fonts.ready")
     buttons = page.locator("nav button[data-method]")
     method_count = len(json.loads(Path("packages/contracts/methods.json").read_text()))
-    assert buttons.count() == method_count
+    assert buttons.count() == method_count == 39
     for i in range(method_count):
         b = buttons.nth(i)
         reveal_method(b)
@@ -168,6 +168,102 @@ with (
         expect(metrics).to_be_visible()
         layout()
     print(f"All {method_count} method navigation checks passed", flush=True)
+
+    # 1.2 adds exact rank tests/intervals and generalized linear models.
+    # Verify their actual Studio result labels, assumptions, export/replay,
+    # and avoid displaying approximative legacy statistics for exact methods.
+    version_12_cases = [
+        ("Exact Mann–Whitney U", "rank.mannwhitney_exact", "U statistic"),
+        ("Exact Wilcoxon signed-rank", "rank.wilcoxon_exact", "W+ statistic"),
+        ("Exact median interval", "ci.median_exact", "5.5"),
+        ("Exact binomial proportion interval", "ci.proportion_exact", "0.3"),
+        ("Binary probit regression", "regression.probit", "Likelihood-ratio χ²"),
+        ("Poisson regression", "regression.poisson", "Likelihood-ratio χ²"),
+    ]
+    from statcore_labs import run_request
+
+    for name, method_id, expected_label in version_12_cases:
+        click(name)
+        expect(metrics).to_contain_text(expected_label)
+        if method_id.startswith("rank."):
+            expect(page.get_by_role("region", name="Exact null distribution")).to_be_visible()
+            expect(metrics).not_to_contain_text("t-statistic")
+            expect(page.locator(".exact-context")).to_contain_text("Allocations counted")
+            expect(metrics.locator(".metric-primary b")).to_have_text(
+                "0.6" if method_id == "rank.mannwhitney_exact" else "1"
+            )
+        if method_id == "rank.wilcoxon_exact":
+            expect(metrics).to_contain_text("Nonzero pairs")
+            expect(page.locator(".exact-context")).to_contain_text("Zero differences omitted")
+        if method_id == "ci.median_exact":
+            expect(page.locator(".ci-card")).to_contain_text("97.85156%")
+            expect(page.locator(".ci-card")).to_contain_text("[2, 9]")
+        if method_id == "ci.proportion_exact":
+            expect(page.locator(".ci-card")).to_contain_text("Clopper")
+        if method_id.startswith("regression."):
+            expect(page.get_by_role("heading", name="Model coefficients")).to_be_visible()
+            expect(
+                page.get_by_role("region", name="Generalized linear model diagnostics")
+            ).to_be_visible()
+            expect(
+                page.get_by_role("img", name=re.compile("Pearson residuals vs fitted"))
+            ).to_be_visible()
+            expect(page.locator(".glm-context")).to_contain_text(
+                "Brier score" if method_id.endswith("probit") else "Pearson dispersion"
+            )
+            expect(
+                page.get_by_role(
+                    "textbox",
+                    name=re.compile(
+                        "^Binary outcomes"
+                        if method_id.endswith("probit")
+                        else "^Outcome counts"
+                    ),
+                )
+            ).to_be_visible()
+        click("Export")
+        with page.expect_download() as event:
+            click("Download Request JSON")
+        request = json.loads(event.value.path().read_text())
+        assert request["method"] == method_id
+        replayed = run_request(request)
+        assert replayed["status"] == "ok"
+        click("Indonesia")
+        expect(page.locator(".insight p")).to_have_attribute("lang", "id")
+        layout()
+        if screenshot_dir:
+            page.screenshot(path=str(Path(screenshot_dir) / (method_id + "-desktop.png")))
+
+    # Test new methods at the smallest supported layout using the same
+    # keyboard-focus restoration path as the original methods.
+    page.set_viewport_size({"width": 320, "height": 820})
+    for name, method_id, expected_label in version_12_cases:
+        click("Open methods")
+        click(name)
+        expect(page.locator(".inputs")).to_be_visible()
+        layout()
+        click("Run analysis")
+        expect(metrics).to_contain_text(expected_label)
+        expect(page.get_by_role("region", name="Analysis output")).to_be_focused()
+        layout()
+        if screenshot_dir:
+            page.screenshot(path=str(Path(screenshot_dir) / (method_id + "-mobile320.png")))
+    page.set_viewport_size({"width": 1440, "height": 830})
+    # Invalid new-method data must not reuse a previous valid result.
+    for name, label, invalid in (
+        ("Binary probit regression", "^Binary outcomes", "0,1,0,1,1,0,0,1,0,2"),
+        ("Poisson regression", "^Outcome counts", "0,1,3,2,4,5,2,1,7,-1"),
+        ("Exact median interval", "^Sample values", "1,2"),
+    ):
+        click(name)
+        expect(metrics).to_be_visible()
+        page.get_by_role("textbox", name=re.compile(label)).fill(invalid)
+        click("Run analysis")
+        expect(page.get_by_role("alert")).to_be_visible()
+        expect(metrics).to_be_hidden()
+        click("Reset")
+        expect(metrics).to_be_visible()
+    print("All six new methods passed desktop and 320px mobile with request replay", flush=True)
     click("Pearson correlation")
     page.get_by_role("textbox", name="Group A").fill("1,2,3,4,5,6")
     page.get_by_role("textbox", name="Group B").fill("1,2,3,4,5,6.000001")
@@ -183,7 +279,7 @@ with (
     search = page.get_by_role("searchbox", name="Search methods")
     expect(search).to_be_focused()
     search.fill("signed rank")
-    expect(buttons).to_have_count(1)
+    expect(buttons).to_have_count(2)
     search.press("Enter")
     expect(metrics).to_contain_text("Nonzero pairs")
     expect(metrics.locator("b").last).to_have_text("5")
@@ -207,8 +303,6 @@ with (
         click("Download Request JSON")
     request = json.loads(exported.value.path().read_text())
     assert request["params"]["group_a"] == [10, None, 16, 12]
-    from statcore_labs import run_request
-
     assert run_request(request)["sampleSizes"]["A"]["omitted"] == 1
     click("Details")
     expect(page.locator(".results")).to_contain_text("Assumptions")

@@ -8,6 +8,8 @@ export type AnalysisRequest =
   | { method: "bootstrap.mean"; params: { alpha?: number; repetitions?: number; seed?: number; values: ReadonlyArray<number> } }
   | { method: "chisquare"; params: { alpha?: number; table: ReadonlyArray<ReadonlyArray<number>> } }
   | { method: "ci.mean"; params: { alpha?: number; nan_policy?: "raise" | "omit"; values: ReadonlyArray<number | null> } }
+  | { method: "ci.median_exact"; params: { alpha?: number; values: ReadonlyArray<number> } }
+  | { method: "ci.proportion_exact"; params: { alpha?: number; k: number; n: number } }
   | { method: "ci.wilson"; params: { alpha?: number; k: number; n: number } }
   | { method: "describe"; params: { nan_policy?: "raise" | "omit"; values: ReadonlyArray<number | null> } }
   | { method: "diagnostics.levene"; params: { alpha?: number; groups: ReadonlyArray<ReadonlyArray<number>> } }
@@ -24,10 +26,14 @@ export type AnalysisRequest =
   | { method: "power.proportions"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; p_a: number; p_b: number; power?: number } }
   | { method: "rank.kruskal"; params: { alpha?: number; groups: ReadonlyArray<ReadonlyArray<number>> } }
   | { method: "rank.mannwhitney"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number> } }
+  | { method: "rank.mannwhitney_exact"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number> } }
   | { method: "rank.wilcoxon"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number> } }
+  | { method: "rank.wilcoxon_exact"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number>; group_b: ReadonlyArray<number> } }
   | { method: "regression.linear"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
   | { method: "regression.linear_hc3"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
   | { method: "regression.logistic"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
+  | { method: "regression.poisson"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<number> } }
+  | { method: "regression.probit"; params: { alpha?: number; x: ReadonlyArray<ReadonlyArray<number>>; y: ReadonlyArray<0 | 1> } }
   | { method: "spearman"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
   | { method: "ttest.one"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; mu?: number; nan_policy?: "raise" | "omit"; values: ReadonlyArray<number | null> } }
   | { method: "ttest.paired"; params: { alpha?: number; alternative?: "two-sided" | "less" | "greater"; group_a: ReadonlyArray<number | null>; group_b: ReadonlyArray<number | null>; nan_policy?: "raise" | "omit" } }
@@ -114,6 +120,26 @@ export const parameters = {
       "values",
       "alpha",
       "nan_policy"
+    ]
+  },
+  "ci.median_exact": {
+    "required": [
+      "values"
+    ],
+    "allowed": [
+      "values",
+      "alpha"
+    ]
+  },
+  "ci.proportion_exact": {
+    "required": [
+      "k",
+      "n"
+    ],
+    "allowed": [
+      "k",
+      "n",
+      "alpha"
     ]
   },
   "ci.wilson": {
@@ -272,7 +298,31 @@ export const parameters = {
       "alternative"
     ]
   },
+  "rank.mannwhitney_exact": {
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "allowed": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative"
+    ]
+  },
   "rank.wilcoxon": {
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "allowed": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative"
+    ]
+  },
+  "rank.wilcoxon_exact": {
     "required": [
       "group_a",
       "group_b"
@@ -307,6 +357,28 @@ export const parameters = {
     ]
   },
   "regression.logistic": {
+    "required": [
+      "x",
+      "y"
+    ],
+    "allowed": [
+      "x",
+      "y",
+      "alpha"
+    ]
+  },
+  "regression.poisson": {
+    "required": [
+      "x",
+      "y"
+    ],
+    "allowed": [
+      "x",
+      "y",
+      "alpha"
+    ]
+  },
+  "regression.probit": {
     "required": [
       "x",
       "y"

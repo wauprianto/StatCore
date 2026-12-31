@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 · Exact Inference & Generalized Linear Models (candidate)
+
+- Add exact conditional Mann–Whitney and Wilcoxon signed-rank, distribution-free median CI and exact Clopper–Pearson proportion CI.
+- Add probit and Poisson regression with maximum likelihood, diagnostics and explicit unsupported-input limits.
+- Extend both SDKs, the shared registry, browser Studio and reference suites; preserve all 33 previous methods and wire schema v1.
+- Harden Python registry availability checks after a verified upload without repeating publication.
+
 ## 1.1.3 · Numerical reliability and accessibility
 
 - Preserve split mean contrasts before rounding in t tests, ANOVA, Hedges g and post-hoc comparisons; compute ratios from scaled standard deviations.
