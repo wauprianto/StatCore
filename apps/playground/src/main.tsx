@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useMemo,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { version as studioVersion } from "../package.json";
 import {
@@ -43,6 +49,7 @@ import {
   catalog,
   groups,
   labels,
+  fieldLabel,
   parameters,
   arrayKeys,
   usesNanPolicy,
@@ -122,6 +129,8 @@ const errorLabels: Form = {
   INVALID_PROBABILITY: "Enter a probability strictly between 0 and 1.",
   INVALID_PARAMETERS: "Check the method parameters and target power.",
   INVALID_SHAPE: "Check the number of rows and columns.",
+  RESOURCE_LIMIT:
+    "The input exceeds this method’s supported size. Review the method guide.",
 };
 function download(
   r: Result,
@@ -205,11 +214,11 @@ function Results({
                 ? "z-statistic"
                 : m.startsWith("anova") || m.startsWith("regression.linear")
                   ? "F statistic"
-                  : m === "regression.logistic"
+                  : m.startsWith("regression.")
                     ? "Likelihood-ratio χ²"
-                    : m === "rank.mannwhitney"
+                    : m.startsWith("rank.mannwhitney")
                       ? "U statistic"
-                      : m === "rank.wilcoxon"
+                      : m.startsWith("rank.wilcoxon")
                         ? "W+ statistic"
                         : m === "permutation.mean"
                           ? "Mean difference"
@@ -226,7 +235,7 @@ function Results({
           ["p-value", r.pValue],
           r.df !== null
             ? ["Degrees of freedom", r.df]
-            : m === "rank.wilcoxon"
+            : m.startsWith("rank.wilcoxon")
               ? ["Nonzero pairs", r.sampleSizes.A?.included ?? observedN]
               : pairedCorrelation
                 ? ["Pairs", r.sampleSizes.A?.included ?? observedN]
@@ -295,6 +304,9 @@ function Results({
                           ["Per group", r.estimate?.value],
                           ["Total required", r.details.total],
                         ];
+  const newGlm = m === "regression.probit" || m === "regression.poisson";
+  const exactRank =
+    m === "rank.mannwhitney_exact" || m === "rank.wilcoxon_exact";
   const table = (data: Params) => (
     <dl>
       {Object.entries(data).map(([k, v]) => (
@@ -367,6 +379,51 @@ function Results({
               </div>
               <Chart r={r} />
               <ResearchPlot r={r} params={params} />
+              {exactRank && (
+                <section
+                  className="glass-summary exact-context"
+                  aria-label="Exact null distribution"
+                >
+                  <strong>Exact null distribution</strong>
+                  {table({
+                    "Allocations counted": r.details.permutations,
+                    "Tied observations": r.details.tiedObservations,
+                    ...(m === "rank.wilcoxon_exact"
+                      ? { "Zero differences omitted": r.details.zerosOmitted }
+                      : {}),
+                  })}
+                  <small>
+                    Inclusive tail probabilities; two-sided p is twice the
+                    smaller tail, capped at one. No normal approximation.
+                  </small>
+                </section>
+              )}
+              {newGlm && (
+                <section
+                  className="glass-summary glm-context"
+                  aria-label="Generalized linear model diagnostics"
+                >
+                  <strong>Model fit · in-sample diagnostics</strong>
+                  {table({
+                    "McFadden R² (pseudo)": r.estimate?.value,
+                    "Residual degrees of freedom": r.details.residualDf,
+                    Deviance: r.details.deviance,
+                    AIC: r.details.aic,
+                    BIC: r.details.bic,
+                    ...(m === "regression.poisson"
+                      ? {
+                          "Pearson chi-square": r.details.pearsonChiSquared,
+                          "Pearson dispersion": r.details.dispersion,
+                        }
+                      : { "Brier score": r.details.brierScore }),
+                  })}
+                  <small>
+                    {m === "regression.poisson"
+                      ? "Coefficients use log mean count units. Dispersion is a model diagnostic, not a guarantee of adequate fit. Equal exposure assumed; no offset or robust covariance."
+                      : "Coefficients are on a latent normal scale, not odds ratios or probability changes. The Brier score uses training observations, not independent validation."}
+                  </small>
+                </section>
+              )}
               <div className="supporting-results">
                 <GroupComparison groups={groupStats} />
                 {ci && <IntervalCard result={r} />}
@@ -701,6 +758,19 @@ function App() {
     timer = useRef<number>(0),
     modal = useRef<HTMLDialogElement>(null),
     output = useRef<HTMLDivElement>(null);
+  // Worker messages batch state updates in React. Transfer keyboard focus
+  // after the corresponding DOM commit, when the new mobile pane is visible.
+  const [manualFocus, setManualFocus] = useState<{
+    target: "output" | "run";
+  } | null>(null);
+  useLayoutEffect(() => {
+    if (manualFocus?.target === "output") {
+      if (window.innerWidth < 860) scrollWorkspaceTop();
+      output.current?.focus({ preventScroll: true });
+    } else if (manualFocus?.target === "run") {
+      runButton.current?.focus();
+    }
+  }, [manualFocus]);
   const [title, desc, defaults] = catalog[method];
   const regressionMode = method.startsWith("regression.");
   const matrixMode = usesMatrixX(method);
@@ -757,7 +827,7 @@ function App() {
       work({ method: m, params }, ({ result }) => {
         if (result.error) {
           setError(errorLabels[result.error.code] || result.error.message);
-          if (scroll) requestAnimationFrame(() => runButton.current?.focus());
+          if (scroll) setManualFocus({ target: "run" });
           return;
         }
         const data = { method: m, params, result, form: f };
@@ -773,15 +843,12 @@ function App() {
         );
         if (scroll) {
           if (window.innerWidth < 860) setMobilePane("results");
-          requestAnimationFrame(() => {
-            if (window.innerWidth < 860) scrollWorkspaceTop();
-            output.current?.focus({ preventScroll: true });
-          });
+          setManualFocus({ target: "output" });
         }
       });
     } catch (e) {
       setError((e as Error).message);
-      if (scroll) requestAnimationFrame(() => runButton.current?.focus());
+      if (scroll) setManualFocus({ target: "run" });
     }
   }
   useEffect(() => {
@@ -1228,6 +1295,15 @@ function App() {
                   ["Standardized difference", "effect.hedges_g"],
                   ["Multiple group comparisons", "anova.posthoc_welch"],
                   ["Model with robust SE", "regression.linear_hc3"],
+                  [
+                    "Exact ranks · independent groups",
+                    "rank.mannwhitney_exact",
+                  ],
+                  ["Exact ranks · matched pairs", "rank.wilcoxon_exact"],
+                  ["Exact population median interval", "ci.median_exact"],
+                  ["Exact binomial proportion interval", "ci.proportion_exact"],
+                  ["Binary outcomes · probit link", "regression.probit"],
+                  ["Count outcomes · Poisson log link", "regression.poisson"],
                 ]
                   .filter(([, id]) => Object.hasOwn(catalog, id))
                   .map(([label, id]) => (
@@ -1307,7 +1383,7 @@ function App() {
                           ? "Predictors (one observation per row; no intercept column)"
                           : k === "x" && form.operation === "ppf"
                             ? "Cumulative probability"
-                            : labels[k]}
+                            : fieldLabel(method, k)}
                         {arrayKeys.includes(k) ||
                         k === "table" ||
                         k === "groups" ||
@@ -1383,7 +1459,8 @@ function App() {
                     <label>
                       {method === "bayes.beta_binomial"
                         ? "Posterior tail probability (α)"
-                        : method === "bootstrap.mean"
+                        : method === "bootstrap.mean" ||
+                            method.startsWith("ci.")
                           ? "Interval tail probability (α)"
                           : "Significance level (α)"}
                       {select(
@@ -1392,6 +1469,31 @@ function App() {
                         ["0.01  ·  1%", "0.05  ·  5%", "0.10  ·  10%"],
                       )}
                     </label>
+                  )}
+                  {(method === "rank.mannwhitney_exact" ||
+                    method === "rank.wilcoxon_exact" ||
+                    method === "ci.median_exact" ||
+                    method === "ci.proportion_exact" ||
+                    method === "regression.probit" ||
+                    method === "regression.poisson") && (
+                    <small className="hint">
+                      {
+                        {
+                          "rank.mannwhitney_exact":
+                            "At most 64 pooled observations; ties are retained in the conditional exact distribution.",
+                          "rank.wilcoxon_exact":
+                            "At most 64 original pairs; matching is required, ties are retained and zero differences are omitted.",
+                          "ci.median_exact":
+                            "At most 1,000 observations; select a confidence level with finite exact order-statistic bounds.",
+                          "ci.proportion_exact":
+                            "Enter integer successes and at most 100,000 trials, under a common binomial probability.",
+                          "regression.probit":
+                            "Use only 0/1 outcomes, one per predictor row. At most 5,000 rows and 20 predictors.",
+                          "regression.poisson":
+                            "Use nonnegative integer outcomes no greater than 1e9. At most 5,000 rows and 20 predictors. No exposure offset.",
+                        }[method]
+                      }
+                    </small>
                   )}
                   {usesAlternative(method) && (
                     <div>
@@ -1450,7 +1552,7 @@ function App() {
                     ref={runButton}
                     onClick={() => {
                       stop();
-                      requestAnimationFrame(() => runButton.current?.focus());
+                      setManualFocus({ target: "run" });
                     }}
                     className="btn primary"
                   >
@@ -1634,7 +1736,7 @@ function App() {
               </div>
               {columns.map((k, i) => (
                 <label key={k}>
-                  {labels[k]}
+                  {fieldLabel(method, k)}
                   <select
                     value={map[i]}
                     onChange={(e) =>

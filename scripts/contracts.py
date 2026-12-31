@@ -86,6 +86,30 @@ for name, func in sorted(METHODS.items()):
             "minItems": 2,
             "items": {"type": "array", "minItems": 1, "items": num},
         }
+    if name in {"rank.mannwhitney_exact", "rank.wilcoxon_exact"}:
+        for key in ("group_a", "group_b"):
+            fields[key] = {"type": "array", "minItems": 1, "maxItems": 64, "items": num}
+    if name == "ci.median_exact":
+        fields["values"] = {"type": "array", "minItems": 1, "maxItems": 1000, "items": num}
+    if name == "ci.proportion_exact":
+        fields["n"] = dict(integer, minimum=1, maximum=100000)
+    if name == "regression.probit":
+        fields["y"] = {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5000,
+            "items": {"enum": [0, 1]},
+        }
+    if name == "regression.poisson":
+        fields["y"] = {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5000,
+            "items": dict(integer, maximum=1000000000),
+        }
+    if name in {"regression.probit", "regression.poisson"}:
+        fields["x"]["maxItems"] = 5000
+        fields["x"]["items"]["maxItems"] = 20
     if name in {"diagnostics.normality", "diagnostics.outliers"}:
         fields["values"] = {"type": "array", "minItems": 1, "items": num}
     if name == "bayes.beta_binomial":

@@ -53,7 +53,7 @@ def test_reference(name, params, expected):
     for path, value in expected.items():
         actual = out
         for key in path.split("."):
-            actual = actual[key]
+            actual = actual[int(key)] if isinstance(actual, list) else actual[key]
         assert actual == pytest.approx(value, rel=1e-8, abs=1e-12)
     invalid = analyze(name, **params, bogus=1)
     assert invalid["status"] == "invalid"

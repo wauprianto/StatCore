@@ -22,3 +22,9 @@ Use relative tolerance 1e-8 and absolute tolerance 1e-12. P-values, adjusted p-v
 Boundary cases include constant decimal data, cancellation, large offsets, directional tests and exact or nearly perfect correlation. For three observations with x = (−1, 0, 1) and y = (−1, ε, 1), the two-sided Pearson p-value is 2 atan(|ε|/√3)/π. This checks the small tail without rounding the correlation to one.
 
 The 1.1.3 edge suite checks translated, exactly representable offsets against independently centered SciPy t tests and analytic mean contrasts, scaled intervals and t tests across 1e-170 to 1e170, correct failure for unrepresentable variances, ANOVA/post-hoc contrast invariance and the shared vector limit. Tests distinguish an accurately computed small quantity from a falsely rounded zero.
+
+## 1.2.0 independent validation
+
+The six new method fixtures use independent explicit enumeration (Mann–Whitney and Wilcoxon inclusive tails), binomial order-statistic coverage, SciPy Clopper–Pearson, and independent SciPy score-equation roots / analytic information matrices for original-unit GLM coefficients and standard errors. The fixture uses original-unit predictors, separate from the SDK optimizer. Additional tests include bounded large rank-distribution counts, ties, zero differences, extreme confidence levels, boundary binomial counts, binary response validity, count validity, rank/separation checks and scaled Poisson likelihood cancellation cases. Older 1.1.3 numerical fixtures remain in the gate.
+
+Use the [1.2.0 release notes](releases/v1.2.0.md) for model limitations and the exact significance conventions. Successful numerical comparisons do not independently verify a user's study assumptions.

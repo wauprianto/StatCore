@@ -203,6 +203,35 @@ for scale in (1e-170, 1e170):
     for method in ("describe", "ci.mean", "ttest.one", "bootstrap.mean"):
         cases.append([method, {"values": [scale, 2 * scale, 3 * scale]}])
 cases.append(["ttest.one", {"values": [offset, offset + 2, offset + 2], "mu": offset}])
+# V1.2 exact methods: asymmetric tails, conditional ties/zeros, boundaries and limits.
+for alt in ("two-sided", "less", "greater"):
+    for a, b in [([1, 2, 2], [2, 3]), ([10, 10, 10], [10, 10]), ([1, 2, 3], [4, 5, 6])]:
+        cases.append(["rank.mannwhitney_exact", dict(group_a=a, group_b=b, alternative=alt)])
+    for a, b in [
+        ([2, 4, 2, 8], [1, 3, 2, 10]),
+        ([1, 2, 3], [1, 2, 3]),
+        ([1, 3, 5, 7], [0, 1, 2, 3]),
+    ]:
+        cases.append(["rank.wilcoxon_exact", dict(group_a=a, group_b=b, alternative=alt)])
+for alpha in (0.05, 0.01, 0.5):
+    for n in (5, 10, 64):
+        cases.append(["ci.median_exact", dict(values=list(range(n)), alpha=alpha)])
+    for k, n in ((0, 10), (1, 10), (10, 10), (1, 100000), (50000, 100000), (99999, 100000)):
+        cases.append(["ci.proportion_exact", dict(k=k, n=n, alpha=alpha)])
+cases.extend(
+    [
+        ["rank.mannwhitney_exact", dict(group_a=list(range(33)), group_b=list(range(32)))],
+        ["rank.wilcoxon_exact", dict(group_a=list(range(65)), group_b=list(range(65)))],
+        ["rank.wilcoxon_exact", dict(group_a=[1, 2], group_b=[1])],
+        ["ci.proportion_exact", dict(k=2, n=1)],
+        ["ci.proportion_exact", dict(k=2, n=100001)],
+        ["regression.probit", dict(x=[[1], [2], [3], [4], [5], [6]], y=[0, 0, 0, 1, 1, 1])],
+        ["regression.probit", dict(x=[[1], [2], [3], [4], [5], [6]], y=[0, 1, 0, 2, 0, 1])],
+        ["regression.poisson", dict(x=[[1], [2], [3], [4], [5], [6]], y=[0, 0, 0, 0, 0, 0])],
+        ["regression.poisson", dict(x=[[1], [2], [3], [4], [5], [6]], y=[0, 1, 1.5, 2, 0, 1])],
+        ["regression.poisson", dict(x=[[1], [2], [3], [4], [5], [6]], y=[0, 1, -1, 2, 0, 1])],
+    ]
+)
 script = 'import {runRequest} from "@wauprianto/statcore";import fs from "node:fs";console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,"utf8")).map(([m,p])=>runRequest({method:m,params:p}))))'
 actual = json.loads(
     subprocess.run(

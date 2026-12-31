@@ -352,6 +352,35 @@ export function ResearchPlot({ r, params }: { r: Result; params: Params }) {
     r.method === "effect.hedges_g"
   )
     return <AdvancedPlot r={r} params={params} />;
+  if (r.method === "regression.probit" || r.method === "regression.poisson") {
+    if (
+      !finiteArray(r.details.fitted) ||
+      !finiteArray(r.details.pearsonResiduals) ||
+      !r.details.fitted.length ||
+      r.details.fitted.length !== r.details.pearsonResiduals.length
+    )
+      return null;
+    const residuals = r.details.pearsonResiduals;
+    return (
+      <>
+        <PointPlot
+          title="Pearson residuals vs fitted"
+          points={r.details.fitted.map((x, i) => ({ x, y: residuals[i] }))}
+          xLabel={
+            r.method === "regression.probit"
+              ? "Fitted response probability"
+              : "Fitted expected count"
+          }
+          yLabel="Pearson residual"
+        />
+        <p className="glm-plot-note">
+          Training observations only. Review residual patterns and influential
+          observations; this plot does not establish conditional independence,
+          model specification or adequate predictive performance.
+        </p>
+      </>
+    );
+  }
   if (
     r.method.startsWith("regression.") &&
     finiteArray(r.details.fitted) &&

@@ -17,6 +17,7 @@ from release_assets import digest, names, require, verify
 REFERENCE = 0.03376928288476102
 NPM_NAME = "@wauprianto/statcore"
 NPM_METADATA_SECONDS = 300
+PYTHON_REGISTRY_SECONDS = 300
 NEW_METHODS = {
     "diagnostics.normality",
     "diagnostics.levene",
@@ -26,6 +27,12 @@ NEW_METHODS = {
     "effect.hedges_g",
     "anova.posthoc_welch",
     "regression.linear_hc3",
+    "regression.probit",
+    "regression.poisson",
+    "rank.mannwhitney_exact",
+    "rank.wilcoxon_exact",
+    "ci.median_exact",
+    "ci.proportion_exact",
 }
 
 
@@ -41,7 +48,9 @@ def check_new_methods(run_request, v):
         for path, target in expected.items():
             actual = result
             for component in path.split("."):
-                actual = actual[component]
+                actual = (
+                    actual[int(component)] if isinstance(actual, list) else actual[component]
+                )
             require(
                 math.isclose(actual, target, rel_tol=1e-8, abs_tol=1e-10),
                 f"{method}: {path} differs",
@@ -110,16 +119,67 @@ def query(url, timeout=20):
         return json.load(response)
 
 
-def python_metadata(url):
-    for attempt in range(10):
+def _wait_registry(deadline, delay, reason):
+    wait = min(delay, deadline - time.monotonic())
+    if wait <= 0:
+        raise TimeoutError(f"Python registry deadline reached: {reason}")
+    print(f"Waiting {wait:g}s for Python registry ({reason})", flush=True)
+    time.sleep(wait)
+    return min(20, delay * 2)
+
+
+def python_metadata(url, deadline=None):
+    if deadline is None:
+        deadline = time.monotonic() + PYTHON_REGISTRY_SECONDS
+    delay, reason = 5, "metadata unavailable"
+    while (remaining := deadline - time.monotonic()) > 0:
         try:
-            return query(url)
+            return query(url, timeout=min(20, remaining))
         except urllib.error.HTTPError as error:
-            if error.code != 404 or attempt == 9:
+            if error.code not in (404, 429, 500, 502, 503, 504):
                 raise
+            reason = f"HTTP {error.code}"
             error.close()
-            time.sleep(6)
-    raise ValueError("No registry metadata")
+        except (TimeoutError, urllib.error.URLError) as error:
+            if not isinstance(getattr(error, "reason", error), TimeoutError):
+                raise
+            reason = "metadata request timed out"
+        delay = _wait_registry(deadline, delay, reason)
+    raise TimeoutError(f"Python registry deadline reached: {reason}")
+
+
+def python_download(command, cwd, deadline):
+    # Metadata can be visible before the simple index reflects the upload.
+    # Retry only explicit version-not-found messages; never retry a digest
+    # mismatch, authorization failure or arbitrary command failure.
+    delay = 5
+    while (remaining := deadline - time.monotonic()) > 0:
+        proc = subprocess.run(
+            command, cwd=cwd, capture_output=True, text=True, timeout=min(45, remaining)
+        )
+        print(proc.stdout, end="", flush=True)
+        print(proc.stderr, end="", flush=True)
+        if proc.returncode == 0:
+            return
+        permanent = any(
+            pattern in proc.stderr.lower()
+            for pattern in (
+                "401 client error",
+                "403 client error",
+                "certificate verify failed",
+                "sslerror",
+            )
+        )
+        if permanent or not any(
+            pattern in proc.stderr
+            for pattern in (
+                "No matching distribution found",
+                "Could not find a version that satisfies",
+            )
+        ):
+            proc.check_returncode()
+        delay = _wait_registry(deadline, delay, "simple index has not listed the version")
+    raise TimeoutError("Python registry deadline reached: simple index")
 
 
 def npm_metadata(url, deadline, *, latest=None):
@@ -164,12 +224,13 @@ def python_files(data, folder, v):
 
 def python_smoke(index, folder, v, cwd):
     domain = {"testpypi": "test.pypi.org", "pypi": "pypi.org"}[index]
-    data = python_metadata(f"https://{domain}/pypi/statcore-labs/{v}/json")
+    deadline = time.monotonic() + PYTHON_REGISTRY_SECONDS
+    data = python_metadata(f"https://{domain}/pypi/statcore-labs/{v}/json", deadline)
     python_files(data, folder, v)
     subprocess.run([sys.executable, "-m", "venv", "env"], cwd=cwd, check=True)
     bin_dir = cwd / "env/bin"
     pip = [str(bin_dir / "python"), "-m", "pip", "--isolated"]
-    subprocess.run(
+    python_download(
         [
             *pip,
             "download",
@@ -182,8 +243,8 @@ def python_smoke(index, folder, v, cwd):
             "--retries",
             "3",
         ],
-        cwd=cwd,
-        check=True,
+        cwd,
+        deadline,
     )
     wheel = names(v)[0]
     require(digest(cwd / wheel) == digest(folder / wheel), "Wheel mismatch")

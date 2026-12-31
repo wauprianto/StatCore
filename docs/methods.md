@@ -1,6 +1,6 @@
 # Method guide
 
-All 33 method identifiers in StatCore 1.1.3 are available as `statcore_labs.analyze(method, **params)`. For CLI use `statcore test METHOD --input params.json`. Supply just the parameter object in that file. The shared wire format wraps it as `{"method":"ttest.welch","params":{"group_a":[1,2],"group_b":[3,5]}}`. The registry lists direct Python call paths. JSON Schema validates the message shape. Python validates method-specific combinations and mathematical constraints.
+All 39 method identifiers in StatCore 1.2.0 are available as `statcore_labs.analyze(method, **params)`. For CLI use `statcore test METHOD --input params.json`. Supply just the parameter object in that file. The shared wire format wraps it as `{"method":"ttest.welch","params":{"group_a":[1,2],"group_b":[3,5]}}`. The registry lists direct Python call paths. JSON Schema validates the message shape. Python validates method-specific combinations and mathematical constraints.
 
 For arrays use finite one-dimensional numbers. The default nan_policy is raise. With omit, NaN and None are dropped, jointly for paired samples. Infinities are invalid. Check sampleSizes and possible selection bias. Tests use alpha 0.05 unless supplied, with two-sided, greater or less alternatives where supported. Direction refers to A minus B. H0 shows the boundary for one-sided tests. Decisions compare unrounded p to alpha with equality counted as rejection. Interpret the magnitude and uncertainty alongside the decision.
 
@@ -52,3 +52,25 @@ The original 25 stable identifiers remain supported; new diagnostics and advance
 ## Numerical range (1.1.3)
 
 Mean contrasts and standardized inference retain nearby origins until comparisons are formed. For scale-dependent variance fields that would overflow or fall below the normal representable range of IEEE 754 binary64, StatCore returns `INVALID_INPUT_OR_RANGE` rather than a fabricated zero. Mean intervals and t tests use scaled SD where possible. If a nonzero interval width is smaller than the representable spacing of the estimate, `INTERVAL_ROUNDED_TO_ESTIMATE` flags rounded bounds. Exact input precision already lost during numeric parsing cannot be recovered. Center or rescale observations when appropriate to the estimand; document that transformation.
+
+## Exact inference and generalized linear models (1.2.0)
+
+### Conditional rank tests
+
+- `rank.mannwhitney_exact`: compute U for group A, counting 1 for A>B and ½ for ties. Conditional on pooled observations and fixed group sizes, dynamic programming counts all allocations of integer doubled midranks. Exchangeability under H0 is essential; an effect should not be interpreted as a median difference without a suitable location-shift model. Max pooled n=64.
+- `rank.wilcoxon_exact`: remove zero paired differences, take doubled midranks of absolute nonzero differences, and count each independent random sign pattern. Use the positive-rank sum W+. The exact null is justified by independently symmetric paired differences, not merely equal medians for arbitrary distributions. Max original pairs=64. No nonzero pairs returns `INSUFFICIENT_SAMPLE`.
+- Both report inclusive lower and upper conditional tails; a two-sided p-value is min(1, 2 × min(tails)). Conditional ties are retained; counts are exact integers serialized as decimal text, while reported probabilities are binary64. Existing asymptotic rank methods retain their definitions. The [SciPy rank-test guide](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.mannwhitneyu.html) also distinguishes no-tie exact distributions from conditional permutation inference.
+
+### Distribution-free and exact intervals
+
+- `ci.median_exact`: sort n values and choose the narrowest symmetric rank-index interval [X_(k), X_(n-k+1)] meeting 1−2P(B≤k−1)≥1−α for B∼Binomial(n, 0.5). Report nominal confidence and attained coverage separately. Under independent observations from a common continuous distribution with F(m)=0.5, attained coverage follows directly from the binomial count below the median; ties at a population median can make coverage conservative, not establish continuity. If even sample min/max cannot attain nominal coverage, return `INSUFFICIENT_SAMPLE`. Max n=1,000.
+- `ci.proportion_exact`: Clopper–Pearson interval. Use lower beta quantile Beta(k,n−k+1) at α/2 (0 when k=0) and upper beta quantile Beta(k+1,n−k) at 1−α/2 (1 when k=n), with independent common-probability Bernoulli trials. Coverage is conservative and intervals may be wider than Wilson; use for the stated estimand, not complex sampling. Max n=100,000. Reference: [SciPy exact binomial interval](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats._result_classes.BinomTestResult.proportion_ci.html).
+
+### GLMs
+
+Both methods automatically include an intercept, center/scale predictors internally, and calculate estimates and standard errors in the original predictor units. Require full-rank finite designs (n≤5,000, p≤20), n>p+1, and finite identifiable unpenalized solutions. Constrained numerical range: absolute standardized coefficients and linear predictor at most 30. Complete/quasi separation, unavailable finite solutions and rank problems return an invalid result instead of a fitted model.
+
+- `regression.probit`: independent Bernoulli response, μ=Φ(Xβ). Maximize Σ log Φ((2y−1)Xβ). Newton iterations use the observed negative Hessian (Wald coefficient inference); leverage uses expected information. Brier score and residuals are calculated on the estimation sample. Small outcome counts warn; inference is asymptotic, not a causal or external validation claim.
+- `regression.poisson`: independent nonnegative integer counts, μ=exp(Xβ). Maximize Σ(y log μ−μ−log(y!)). Wald SE uses expected Fisher information with model dispersion fixed at 1. Pearson χ² / residual df is a heuristic dispersion diagnostic; greater than 1.5 triggers a warning. If dispersion assumptions fail, ordinary Poisson uncertainty is unreliable. No exposure adjustment, zero-inflated, negative-binomial or quasi-likelihood inference is provided. Counts ≤1e9.
+
+Both test the slope vector against the intercept-only model via an asymptotic likelihood-ratio chi-square. They report coefficient z tests and nominal Wald intervals, in-sample fit, deviance and residual diagnostics; do not treat Brier score, likelihood, AIC/BIC or R² alone as out-of-sample predictive evidence.

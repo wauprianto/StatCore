@@ -59,6 +59,30 @@ export function interpretResearch(r: Result): { en: string; id: string } {
       "Review each adjusted p-value and its pairwise mean difference. Account for the family of comparisons; significant differences do not establish causation.",
       "Tinjau p-value terkoreksi dan selisih rerata setiap pasangan. Pertimbangkan keluarga perbandingan; perbedaan signifikan tidak membuktikan sebab-akibat.",
     ],
+    "regression.probit": [
+      "Probit coefficients describe a latent normal index, not odds ratios or marginal probability changes. Model-based Wald intervals and the overall likelihood-ratio test are approximate. Examine study design, separation, convergence and in-sample diagnostics; the fitted probabilities are not independently validated predictions.",
+      "Koefisien probit menggambarkan indeks normal laten, bukan rasio odds atau perubahan probabilitas marginal. Interval Wald berbasis model dan uji rasio likelihood bersifat pendekatan. Tinjau rancangan studi, separasi, konvergensi, dan diagnostik dalam sampel; probabilitas taksiran bukan prediksi yang telah divalidasi secara independen.",
+    ],
+    "regression.poisson": [
+      "Poisson coefficients use the log expected count scale; exponentiating a coefficient describes the expected-count ratio with other predictors fixed. Check conditional mean–variance equality, overdispersion and dependence. Model-based intervals are approximate; unequal exposure offsets and robust covariance are not supported.",
+      "Koefisien Poisson berada pada skala log cacah harapan; eksponensial koefisien menyatakan rasio cacah harapan ketika prediktor lain tetap. Periksa kesamaan rerata–varians bersyarat, dispersi berlebih, dan ketergantungan. Interval berbasis model bersifat pendekatan; offset paparan yang berbeda dan kovarians robust belum didukung.",
+    ],
+    "rank.mannwhitney_exact": [
+      "The exact Mann–Whitney null distribution conditions on pooled midranks; ties are retained and the two-sided p-value is twice the smaller inclusive tail, capped at one. Interpret differences in distributions under exchangeability, not necessarily a median shift.",
+      "Distribusi nol eksak Mann–Whitney dikondisikan pada midrank gabungan; nilai seri dipertahankan dan p dua sisi adalah dua kali peluang ekor inklusif yang lebih kecil, maksimum satu. Tafsirkan perbedaan distribusi dengan asumsi keterpertukaran, bukan selalu pergeseran median.",
+    ],
+    "rank.wilcoxon_exact": [
+      "Exact inference conditions on absolute nonzero midranks under sign symmetry; zeros are omitted and ties are retained. Verify pairing, independence and symmetry of differences. Non-rejection does not establish equivalence.",
+      "Inferensi eksak dikondisikan pada midrank absolut tak nol dengan asumsi simetri tanda; selisih nol dihilangkan dan nilai seri dipertahankan. Periksa pasangan, independensi, serta simetri selisih. Gagal menolak H₀ bukan bukti ekuivalensi.",
+    ],
+    "ci.median_exact": [
+      "The exact order-statistic interval estimates a population median from independent observations. Discrete binomial coverage is at least the nominal level under the stated assumptions; the observed limits are not a Bayesian probability statement about the parameter.",
+      "Interval statistik urutan eksak mengestimasi median populasi dari observasi independen. Cakupan binomial diskret setidaknya sebesar tingkat nominal berdasarkan asumsi yang dinyatakan; batas teramati bukan pernyataan probabilitas Bayesian terhadap parameter.",
+    ],
+    "ci.proportion_exact": [
+      "The two-sided Clopper–Pearson interval estimates a common success probability from independent Bernoulli trials. Exact binomial coverage is generally conservative; interpret it as a frequentist confidence interval, not a posterior probability.",
+      "Interval Clopper–Pearson dua sisi mengestimasi probabilitas sukses yang sama dari percobaan Bernoulli independen. Cakupan binomial eksak umumnya konservatif; tafsirkan sebagai interval kepercayaan frequentist, bukan probabilitas posterior.",
+    ],
     "regression.linear_hc3": [
       "HC3 adjusts estimated coefficient uncertainty for heteroskedasticity; it does not correct model misspecification, dependence, influential observations or confounding.",
       "HC3 mengoreksi estimasi ketidakpastian koefisien untuk heteroskedastisitas; bukan solusi salah spesifikasi model, ketergantungan, observasi berpengaruh atau perancu.",
@@ -71,7 +95,19 @@ export function interpretResearch(r: Result): { en: string; id: string } {
     : "";
   let diagnosticEN = "";
   let diagnosticID = "";
-  if (r.method === "diagnostics.outliers") {
+  if (
+    r.method === "ci.median_exact" &&
+    typeof r.details.attainedCoverage === "number"
+  ) {
+    diagnosticEN =
+      "Exact binomial coverage ≥ " +
+      fmt(r.details.attainedCoverage * 100) +
+      "%. ";
+    diagnosticID =
+      "Cakupan binomial eksak ≥ " +
+      fmt(r.details.attainedCoverage * 100) +
+      "%. ";
+  } else if (r.method === "diagnostics.outliers") {
     diagnosticEN = "Flagged observations: " + fmt(r.details.count) + ". ";
     diagnosticID = "Observasi yang ditandai: " + fmt(r.details.count) + ". ";
   } else if (r.method === "diagnostics.vif") {
@@ -136,6 +172,18 @@ export function researchReport(r: Result, params: Params): string {
     ["p-value", r.pValue],
     ["Alpha", r.alpha],
     ["Decision", r.decision],
+    ["Attained binomial coverage", r.details.attainedCoverage],
+    ["Exact null allocations", r.details.permutations],
+    ["Tied observations", r.details.tiedObservations],
+    ["Zero differences omitted", r.details.zerosOmitted],
+    [
+      "Pearson dispersion",
+      r.method === "regression.poisson" ? r.details.dispersion : null,
+    ],
+    [
+      "Brier score (in-sample)",
+      r.method === "regression.probit" ? r.details.brierScore : null,
+    ],
     [
       "Estimate",
       r.estimate
@@ -251,7 +299,7 @@ export function researchReport(r: Result, params: Params): string {
         r.provenance.runtime,
       "## Results\n\n| Measure | Value |\n|---|---|\n" +
         rows
-          .filter(([, v]) => v !== null)
+          .filter(([, v]) => v != null)
           .map(([k, v]) => "| " + k + " | " + literal(String(v)) + " |")
           .join("\n"),
       "## Interpretation (English)\n\n" + i.en,

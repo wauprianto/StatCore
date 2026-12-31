@@ -125,6 +125,36 @@
     ],
     "typescript": true
   },
+  "ci.median_exact": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "values",
+      "alpha"
+    ],
+    "python": "statcore_labs.exact.median_exact",
+    "required": [
+      "values"
+    ],
+    "typescript": true
+  },
+  "ci.proportion_exact": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "k",
+      "n",
+      "alpha"
+    ],
+    "python": "statcore_labs.exact.proportion_exact",
+    "required": [
+      "k",
+      "n"
+    ],
+    "typescript": true
+  },
   "ci.wilson": {
     "defaults": {
       "alpha": 0.05
@@ -379,6 +409,24 @@
     ],
     "typescript": true
   },
+  "rank.mannwhitney_exact": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided"
+    },
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.exact.mann_whitney_exact",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": true
+  },
   "rank.wilcoxon": {
     "defaults": {
       "alpha": 0.05,
@@ -391,6 +439,24 @@
       "alternative"
     ],
     "python": "statcore_labs.group_comparison.wilcoxon",
+    "required": [
+      "group_a",
+      "group_b"
+    ],
+    "typescript": true
+  },
+  "rank.wilcoxon_exact": {
+    "defaults": {
+      "alpha": 0.05,
+      "alternative": "two-sided"
+    },
+    "parameters": [
+      "group_a",
+      "group_b",
+      "alpha",
+      "alternative"
+    ],
+    "python": "statcore_labs.exact.wilcoxon_exact",
     "required": [
       "group_a",
       "group_b"
@@ -439,6 +505,38 @@
       "alpha"
     ],
     "python": "statcore_labs.regression.logistic",
+    "required": [
+      "x",
+      "y"
+    ],
+    "typescript": true
+  },
+  "regression.poisson": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "x",
+      "y",
+      "alpha"
+    ],
+    "python": "statcore_labs.glm.poisson",
+    "required": [
+      "x",
+      "y"
+    ],
+    "typescript": true
+  },
+  "regression.probit": {
+    "defaults": {
+      "alpha": 0.05
+    },
+    "parameters": [
+      "x",
+      "y",
+      "alpha"
+    ],
+    "python": "statcore_labs.glm.probit",
     "required": [
       "x",
       "y"

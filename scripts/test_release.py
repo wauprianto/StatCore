@@ -2,6 +2,7 @@
 
 import io
 import json
+import subprocess
 import unittest
 from email.parser import BytesParser
 from pathlib import Path
@@ -14,9 +15,11 @@ from registry_check import (
     NEW_METHODS,
     NPM_METADATA_SECONDS,
     NPM_NAME,
+    PYTHON_REGISTRY_SECONDS,
     check_new_methods,
     check_npm_registry,
     check_numerics,
+    python_download,
     python_files,
     python_metadata,
 )
@@ -118,12 +121,46 @@ class RegistryPolling(unittest.TestCase):
         self.clock.sleep.assert_not_called()
         self.assertEqual(self.open.call_count, 2)
 
-    def test_python_keeps_its_original_404_budget(self):
+    def test_python_metadata_404_is_bounded(self):
         self.open.side_effect = HTTPError("url", 404, "Not found", {}, None)
-        with self.assertRaises(HTTPError):
+        with self.assertRaisesRegex(TimeoutError, "HTTP 404"):
             python_metadata("url")
-        self.assertEqual(self.open.call_count, 10)
-        self.assertEqual(self.elapsed, 54)
+        self.assertEqual(self.elapsed, PYTHON_REGISTRY_SECONDS)
+
+    def test_python_metadata_then_simple_index_lag(self):
+        self.open.side_effect = [
+            HTTPError("url", 404, "Not found", {}, None),
+            self.response({"urls": []}),
+        ]
+        deadline = self.elapsed + PYTHON_REGISTRY_SECONDS
+        python_metadata("url", deadline)
+        wait = subprocess.CompletedProcess(["pip"], 1, "", "No matching distribution found")
+        good = subprocess.CompletedProcess(["pip"], 0, "Downloaded", "")
+        with patch("registry_check.subprocess.run", side_effect=[wait, wait, good]) as run:
+            python_download(["pip", "download"], Path("."), deadline)
+            self.assertEqual(run.call_count, 3)
+        self.assertEqual(self.elapsed, 20)
+
+    def test_python_download_non_propagation_error_fails_immediately(self):
+        denied = subprocess.CompletedProcess(
+            ["pip"], 1, "", "403 Client Error: Forbidden\nNo matching distribution found"
+        )
+        with patch("registry_check.subprocess.run", return_value=denied):
+            with self.assertRaises(subprocess.CalledProcessError):
+                python_download(
+                    ["pip", "download"], Path("."), self.elapsed + PYTHON_REGISTRY_SECONDS
+                )
+        self.assertEqual(self.elapsed, 0)
+
+    def test_python_download_uses_remaining_deadline(self):
+        self.elapsed = PYTHON_REGISTRY_SECONDS - 1
+        pending = subprocess.CompletedProcess(["pip"], 1, "", "No matching distribution found")
+        with patch("registry_check.subprocess.run", return_value=pending) as run:
+            with self.assertRaisesRegex(TimeoutError, "simple index"):
+                python_download(["pip", "download"], Path("."), PYTHON_REGISTRY_SECONDS)
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.kwargs["timeout"], 1)
+        self.assertEqual(self.elapsed, PYTHON_REGISTRY_SECONDS)
 
 
 class LaunchChecks(unittest.TestCase):
@@ -186,11 +223,11 @@ class LaunchChecks(unittest.TestCase):
             }
 
         methods = {"describe", "pearson"}
-        check_parity(report(488), methods, self.version)
+        check_parity(report(567), methods, self.version)
         with self.assertRaisesRegex(ValueError, "Incomplete comparisons"):
-            check_parity(report(487), methods, self.version)
+            check_parity(report(566), methods, self.version)
         for n, reason in [(0, "method coverage"), (2, "Method totals")]:
-            results = report(488)
+            results = report(567)
             results["byMethod"]["pearson"] = n
             with self.assertRaisesRegex(ValueError, reason):
                 check_parity(results, methods, self.version)

@@ -13,7 +13,7 @@ npm run dev
 
 Open the local address printed by Vite. For the production bundle, run `npm run build` and serve `apps/playground/dist` over HTTP. Use the headers in [vercel.json](../vercel.json) on a static host. The development server uses a local connection for hot reload.
 
-Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for all 33 method guides. Check the hosted version before comparing it with a local build. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
+Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for all 39 method guides. Check the hosted version before comparing it with a local build. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
 
 ## First analysis
 
@@ -42,13 +42,13 @@ A,B
 | describe | Mean, quantiles, sample dispersion, shape and missing counts |
 | ttest.one, ttest.paired, ttest.welch, ttest.pooled | Mean tests, intervals and standardized differences |
 | ztest.one, ztest.two | One or two proportions |
-| ci.mean, ci.wilson | Student t mean interval and Wilson proportion interval |
+| ci.mean, ci.wilson, ci.median_exact, ci.proportion_exact | Student t mean, Wilson, distribution-free median and exact Clopper–Pearson proportion intervals |
 | chisquare, pearson | Contingency counts and paired linear association |
 | power.means, power.proportions | Equal-arm planning by normal approximation |
 | distribution | Normal and t support cdf, sf, pdf and ppf. Chi-square supports cdf and sf. |
 | anova.oneway, anova.welch, anova.posthoc_welch | Classical/Welch ANOVA and Holm-adjusted pairwise comparisons |
-| regression.linear, regression.linear_hc3, regression.logistic | OLS, HC3 robust standard errors, and binary logistic regression |
-| rank.kruskal, rank.mannwhitney, rank.wilcoxon, spearman | Rank tests and rank association |
+| regression.linear, regression.linear_hc3, regression.logistic, regression.probit, regression.poisson | OLS, HC3 robust standard errors, binary logistic/probit and Poisson count regression |
+| rank.kruskal, rank.mannwhitney, rank.mannwhitney_exact, rank.wilcoxon, rank.wilcoxon_exact, spearman | Rank tests, exact conditional rank tests and rank association |
 | diagnostics.normality, diagnostics.levene, diagnostics.outliers, diagnostics.vif | Normality, equality of dispersion, IQR flags, multicollinearity |
 | effect.hedges_g | Standardized mean difference with small-sample correction |
 | bootstrap.mean, permutation.mean | Seeded resampling |

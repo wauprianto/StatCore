@@ -9,6 +9,8 @@ import { parameters } from "./inputs.js";
 import { computeAdvanced } from "./advanced.js";
 import { computeDiagnostics } from "./diagnostics.js";
 import { computeGroupComparison } from "./groupComparison.js";
+import { computeExact } from "./exact.js";
+import { computeGlm } from "./glm.js";
 import { computeRegression } from "./regression.js";
 import { computeResampling } from "./resampling.js";
 import {
@@ -79,7 +81,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "1.1.3",
+      sdk: "1.2.0",
       runtime: "typescript",
       reference: "docs/methods.md",
     },
@@ -139,6 +141,10 @@ function compute(method: Method, p: Params, r: Result) {
     method === "anova.posthoc_welch"
   )
     return computeAdvanced(method, p, r);
+  if (method === "rank.mannwhitney_exact" || method === "rank.wilcoxon_exact" || method === "ci.median_exact" || method === "ci.proportion_exact")
+    return computeExact(method, p, r);
+  if (method === "regression.probit" || method === "regression.poisson")
+    return computeGlm(method, p, r);
   if (method.startsWith("anova.") || method.startsWith("rank."))
     return computeGroupComparison(method, p, r);
   if (method.startsWith("regression.")) return computeRegression(method, p, r);
