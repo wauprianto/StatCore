@@ -2,7 +2,7 @@
 
 **Statistical inference in Python, TypeScript and your browser.** MIT
 
-> StatCore 1.2.0 candidate extends the verified 1.1.3 engine with exact rank inference, distribution-free median and exact binomial intervals, and probit/Poisson regression. Until 1.2.0 is officially published, install the reviewed source or use the published 1.1.3 packages.
+> StatCore **1.2.0** is available on [PyPI](https://pypi.org/project/statcore-labs/1.2.0/) and [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.0). It provides 39 statistical methods, including exact rank inference, distribution-free median and exact binomial intervals, and probit/Poisson regression.
 
 [PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.2.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
@@ -10,9 +10,9 @@ StatCore runs locally. A single result format carries the estimate, decision, sa
 
 ## Try Studio and TypeScript
 
-Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. The 1.2 Studio candidate offers 39 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
+Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. Studio 1.2.0 offers 39 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
 
-After confirming 1.2.0 is available in npm, install the SDK in a Node 24 ESM project:
+Install the SDK in a Node 24 ESM project:
 
 ```sh
 npm install @wauprianto/statcore@1.2.0
@@ -32,7 +32,7 @@ console.log(result.pValue);
 
 ## Python 1.2.0
 
-Use Python 3.11–3.14 in a virtual environment. After confirming 1.2.0 is available on PyPI, install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
+Use Python 3.11–3.14 in a virtual environment. Install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
 
 ```sh
 python -m venv .venv

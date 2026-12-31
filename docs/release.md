@@ -7,7 +7,7 @@
 3. Inspect both CI archives. The Python archive includes a wheel, source distribution and CycloneDX inventory of the pinned Linux verification environment, including development tools. Consumers resolve NumPy and SciPy separately. The other archive includes the ESM package, a comparison summary and a production dependency inventory for the browser workspace. The TypeScript SDK has no runtime dependencies.
 4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle v1.2.0` from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
 
-## One-time 1.2.0 launch
+## One-time 1.2.0 launch (completed)
 
 Only after PR and main CI succeed for the same reviewed code and the maintainer explicitly approves publication, create `release/v1.2.0` at reviewed main. Keep historical tags and releases immutable. The release gate requires at least 567 parity cases and verifies all methods and exact archives, including new 1.2 references. Python index metadata and simple-index discovery now share a bounded retry budget for registry propagation; digest mismatches remain hard failures. No version may be uploaded again merely because verification failed.
 
