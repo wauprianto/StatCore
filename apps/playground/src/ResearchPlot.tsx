@@ -22,12 +22,19 @@ function DetailGrid({
         <strong>{title}</strong>
         <small>{rows.length} rows</small>
       </div>
-      <div className="research-detail-table" tabIndex={0} aria-label={title}>
+      <div
+        className="research-detail-table"
+        tabIndex={0}
+        role="region"
+        aria-label={title}
+      >
         <table>
           <thead>
             <tr>
               {columns.map(([key, label]) => (
-                <th key={key}>{label}</th>
+                <th key={key} scope="col">
+                  {label}
+                </th>
               ))}
             </tr>
           </thead>
@@ -163,6 +170,7 @@ function PointPlot({
           Inspect plotted point{" "}
           <input
             type="range"
+            aria-valuetext={`Point ${Math.min(index, visible.length - 1) + 1} of ${visible.length}: ${xLabel} ${fmt(selected.x)}, ${yLabel} ${fmt(selected.y)}${selected.flag ? ", flagged" : ""}`}
             min="0"
             max={visible.length - 1}
             value={Math.min(index, visible.length - 1)}

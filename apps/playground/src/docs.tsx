@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -290,7 +290,7 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        This guide covers StatCore v1.1.2. Confirm that the matching package
+        This guide covers StatCore v1.1.3. Confirm that the matching package
         version is available in the registry before installing.
       </p>
       <h2>Python 3.11–3.14</h2>
@@ -300,7 +300,7 @@ function Install() {
       </p>
       <Code
         source={
-          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.1.2"
+          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.1.3"
         }
       />
       <h2>TypeScript and Studio</h2>
@@ -308,16 +308,16 @@ function Install() {
         Use Node 24 with npm 11 in an ESM project. Install the published SDK or
         open Studio in this browser.
       </p>
-      <Code source={"npm install @wauprianto/statcore@1.1.2"} />
+      <Code source={"npm install @wauprianto/statcore@1.1.3"} />
       <h2>Source checkout and examples</h2>
       <p>
         Use the matching tagged source checkout to build the SDKs and run the
-        same methods locally. The 1.1.2 tag is created by the reviewed release
+        same methods locally. The 1.1.3 tag is created by the reviewed release
         workflow.
       </p>
       <Code
         source={
-          "git clone --branch v1.1.2 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
+          "git clone --branch v1.1.3 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
         }
       />
       <a className="jump" href="#requests">
@@ -377,10 +377,24 @@ function Docs() {
     [q, search] = useState(""),
     [open, toggle] = useState(false),
     [light, setLight] = useState(true);
-  const close = () => {
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const close = (restore = false) => {
     toggle(false);
     search("");
+    if (restore) menuButton.current?.focus();
   };
+  useEffect(() => {
+    if (!open) return;
+    searchInput.current?.focus();
+    const media = window.matchMedia("(max-width: 810px)");
+    const resize = () => {
+      if (!media.matches) toggle(false);
+    };
+    media.addEventListener("change", resize);
+    return () => media.removeEventListener("change", resize);
+  }, [open]);
   useEffect(() => {
     function update() {
       set(current());
@@ -403,24 +417,66 @@ function Docs() {
         "docs-shell" + (open ? " opened" : "") + (light ? " docs-light" : "")
       }
       onKeyDown={(e) => {
-        if (e.key === "Escape") close();
+        if (open && e.key === "Escape") {
+          e.preventDefault();
+          close(true);
+        }
+        if (open && e.key === "Tab") {
+          const controls = Array.from(
+            navigation.current?.querySelectorAll<HTMLElement>(
+              "button:not([disabled]), input:not([disabled]), a[href]",
+            ) ?? [],
+          ).filter((element) => element.getClientRects().length > 0);
+          if (!controls.length) return;
+          const first = controls[0],
+            last = controls[controls.length - 1];
+          if (
+            e.shiftKey &&
+            (document.activeElement === first ||
+              !navigation.current?.contains(document.activeElement))
+          ) {
+            e.preventDefault();
+            last.focus();
+          } else if (
+            !e.shiftKey &&
+            (document.activeElement === last ||
+              !navigation.current?.contains(document.activeElement))
+          ) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       }}
     >
+      <a
+        className="docs-skip"
+        href="#article"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("article")?.focus();
+        }}
+      >
+        Skip to documentation
+      </a>
       <header>
         <button
+          ref={menuButton}
           aria-label="Toggle documentation menu"
-          onClick={() => toggle(!open)}
+          aria-expanded={open}
+          aria-controls="docs-navigation"
+          onClick={() => (open ? close(true) : toggle(true))}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <a href="#overview" className="logo" onClick={close}>
+        <a href="#overview" className="logo" onClick={() => close()}>
           <img src="/scientific-mark.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.1.2</code>
+        <code>v1.1.3</code>
         <button
           className="docs-theme"
           aria-label="Change documentation theme"
+          aria-pressed={!light}
           onClick={() => setLight(!light)}
         >
           {light ? <Moon size={18} /> : <Sun size={18} />}
@@ -433,13 +489,30 @@ function Docs() {
         </a>
       </header>
       {open && (
-        <button className="mask" aria-label="Close menu" onClick={close} />
+        <button
+          className="mask"
+          aria-label="Close menu"
+          tabIndex={-1}
+          onClick={() => close(true)}
+        />
       )}
       <div className="layout">
-        <aside>
+        <aside
+          id="docs-navigation"
+          ref={navigation}
+          role={open ? "dialog" : undefined}
+          aria-modal={open || undefined}
+          aria-label="Documentation navigation"
+        >
+          {open && (
+            <button className="docs-menu-close" onClick={() => close(true)}>
+              <X size={18} /> Close navigation
+            </button>
+          )}
           <label>
             <Search size={17} />
             <input
+              ref={searchInput}
               type="search"
               aria-label="Find a method"
               value={q}
@@ -455,7 +528,7 @@ function Docs() {
                   <a
                     key={k}
                     href={"#" + k}
-                    onClick={close}
+                    onClick={() => close()}
                     aria-current={id === k ? "page" : undefined}
                   >
                     <Icon size={16} />
@@ -470,7 +543,7 @@ function Docs() {
                 {keys.map((k) => (
                   <a
                     href={"#" + k}
-                    onClick={close}
+                    onClick={() => close()}
                     key={k}
                     aria-current={id === k ? "page" : undefined}
                   >
@@ -482,7 +555,7 @@ function Docs() {
             {!found.length && <p role="status">No matching methods.</p>}
           </nav>
         </aside>
-        <main id="article" tabIndex={-1}>
+        <main id="article" tabIndex={-1} inert={open}>
           {Object.hasOwn(catalog, id) ? (
             <MethodPage key={id} id={id as Method} />
           ) : id === "install" ? (

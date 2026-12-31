@@ -192,6 +192,17 @@ cases.extend(
         ["unknown", {}],
     ]
 )
+# Regression cases for the numerical reliability patch.
+offset = 10**16
+groups = [[offset + v for v in g] for g in ([0, 2, 4], [0, 2, 2])]
+for method in ("ttest.welch", "ttest.pooled", "effect.hedges_g"):
+    cases.append([method, {"group_a": groups[0], "group_b": groups[1]}])
+for method in ("anova.oneway", "anova.welch", "anova.posthoc_welch", "diagnostics.levene"):
+    cases.append([method, {"groups": groups}])
+for scale in (1e-170, 1e170):
+    for method in ("describe", "ci.mean", "ttest.one", "bootstrap.mean"):
+        cases.append([method, {"values": [scale, 2 * scale, 3 * scale]}])
+cases.append(["ttest.one", {"values": [offset, offset + 2, offset + 2], "mu": offset}])
 script = 'import {runRequest} from "@wauprianto/statcore";import fs from "node:fs";console.log(JSON.stringify(JSON.parse(fs.readFileSync(0,"utf8")).map(([m,p])=>runRequest({method:m,params:p}))))'
 actual = json.loads(
     subprocess.run(

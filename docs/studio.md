@@ -13,7 +13,7 @@ npm run dev
 
 Open the local address printed by Vite. For the production bundle, run `npm run build` and serve `apps/playground/dist` over HTTP. Use the headers in [vercel.json](../vercel.json) on a static host. The development server uses a local connection for hot reload.
 
-Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for 25 stable method guides. The 1.1 development build adds eight methods and their guides, bringing the local total to 33. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
+Visit the [documentation portal](https://statcore-studio.vercel.app/docs/v1/) for all 33 method guides. Check the hosted version before comparing it with a local build. In Studio press `/` to focus method search and Enter to open the first match. The active method links to its worked example. Recent analyses can be cleared without reloading. Clearing history leaves the active form and result on screen. Reload to clear the tab state.
 
 ## First analysis
 
@@ -46,13 +46,20 @@ A,B
 | chisquare, pearson | Contingency counts and paired linear association |
 | power.means, power.proportions | Equal-arm planning by normal approximation |
 | distribution | Normal and t support cdf, sf, pdf and ppf. Chi-square supports cdf and sf. |
+| anova.oneway, anova.welch, anova.posthoc_welch | Classical/Welch ANOVA and Holm-adjusted pairwise comparisons |
+| regression.linear, regression.linear_hc3, regression.logistic | OLS, HC3 robust standard errors, and binary logistic regression |
+| rank.kruskal, rank.mannwhitney, rank.wilcoxon, spearman | Rank tests and rank association |
+| diagnostics.normality, diagnostics.levene, diagnostics.outliers, diagnostics.vif | Normality, equality of dispersion, IQR flags, multicollinearity |
+| effect.hedges_g | Standardized mean difference with small-sample correction |
+| bootstrap.mean, permutation.mean | Seeded resampling |
+| bayes.beta_binomial, adjust.pvalues | Beta–Binomial posterior and multiplicity correction |
 
 See the [registry](../packages/contracts/methods.json), [SDK example](../packages/typescript/README.md) and [assumptions](methods.md). For normal location and scale use the SDK. Studio plots standard normal and Student t curves with numeric alternatives. Binomial, log survival and additional distribution operations remain Python-only. The shared input schema also describes Python options. Consult the registry before dispatching to TypeScript.
 
 ## Data and limits
 
 - Upload or paste header-based UTF-8 CSV for sample methods. Use decimal points. Blank cells, NA, NaN and null are missing. Entirely blank lines are skipped. Missing values are rejected by default. Omission removes pairs jointly for paired methods and samples separately for independent tests.
-- CSV limits are 5,000,000 bytes, 100,000 data rows, 100 columns and 1,000,000 cells including headers. Each worker has a 10-second budget. Cancel stops the current computation. SDK arrays are limited to one million observations per vector. Use safe integer counts and finite numbers.
+- CSV limits are 5,000,000 bytes, 100,000 data rows, 100 columns and 1,000,000 cells including headers. Each worker has a 10-second budget. Cancel stops the current computation. Base SDK vectors are limited to one million observations per vector in both languages; group comparisons, regression and resampling have smaller method-specific limits. Use safe integer counts and finite numbers.
 - The last five analyses live in tab memory. Reload to clear them. Exports and clipboard copies remain on your device. The host receives ordinary requests for the page and its assets. Documentation links open GitHub on request. No analytics or URL-based dataset import is configured.
 - The SDK uses double precision, gamma and beta series or continued fractions, and quantile bisection. Distribution df must be positive and at most one million. Extreme scales or tails may underflow or exceed numerical limits. Review warnings. A displayed zero need not imply an impossible event. For sensitive decisions, check the method and compare with the Python reference.
 
@@ -76,6 +83,6 @@ Smoke tests install an npm tarball offline into an empty directory, compile a st
 Open Modeling & groups, Rank methods, or Research methods in the left navigation. Regression accepts one predictor observation per line, with one numeric/binary outcome per observation; CSV import supports choosing an outcome and multiple numeric predictors. Do not include a constant/intercept column. ANOVA and Kruskal–Wallis accept one independent group per line. Resampling exposes repetitions and seed. Bayesian output labels the posterior credible interval. Multiple correction lists original and adjusted p-values. The Details tab exposes the complete diagnostics and assumptions; the Export menu offers a reproducible Markdown report with original inputs and provenance. Review reports for private data before sharing. See [Advanced methods](advanced.md).
 
 
-## Research Intelligence (1.1 development)
+## Research Intelligence (1.1)
 
 Version 1.1 adds a design-first method selector, Normal Q–Q plot with point inspection, group-value and IQR plots, Spearman scatterplot, VIF and Holm-adjusted comparison tables, HC3 coefficient inference, and bilingual result interpretation. Research reports include the exact request, complete result, assumptions and version provenance. VIF CSV import selects predictors only; no outcome is needed. See [the new methods](research-intelligence.md) and [reproducible case study](research-case-study.md). Check the hosted Studio version; version 1.0 does not include these additions.

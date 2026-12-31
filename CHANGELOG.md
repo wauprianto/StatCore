@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 · Numerical reliability and accessibility
+
+- Preserve split mean contrasts before rounding in t tests, ANOVA, Hedges g and post-hoc comparisons; compute ratios from scaled standard deviations.
+- Handle extreme dispersion without inventing zero variance; explicitly reject unrepresentable requested variance fields. Preserve shifted quartile differences, median-based Levene computations, and seeded bootstrap standard errors.
+- Enforce common base vector resource limits, add regression references and re-run prior method tests. Keep 33 method IDs and v1 schemas.
+- Improve Studio accessibility and community onboarding, introduce a bilingual teaching notebook and contribution guide.
+
 ## 1.1.2 · Package documentation and metadata
 
 - Replace the short Python package description with a full PyPI-friendly introduction, badges, method overview, verified examples, CLI replay, provenance, numerical validation and community links.

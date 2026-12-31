@@ -1,4 +1,5 @@
 import type { Params, Result } from "./index.js";
+import { centerParts, nearbyOrigin } from "./moments.js";
 import { numeric as num, requireValue as check, fTail } from "./probability.js";
 
 const MAX_VALUES = 50000;
@@ -26,11 +27,13 @@ function array(data: unknown, minimum = 2): number[] {
   });
 }
 function center(values: number[]) {
-  const avg = mean(values),
-    centered = values.map((v) => v - avg);
-  const scale = centered.reduce((s, v) => Math.max(s, Math.abs(v)), 0);
-  check(scale > 1e-13 * Math.abs(avg) && scale > 0, "DEGENERATE_VARIANCE");
-  return centered.map((v) => v / scale);
+  const parts = centerParts(values);
+  const scale = parts.dev.reduce((s, v) => Math.max(s, Math.abs(v)), 0);
+  check(
+    scale > 1e-13 * Math.abs(parts.mean) && scale > 0,
+    "DEGENERATE_VARIANCE",
+  );
+  return parts.dev.map((v) => v / scale);
 }
 function quantile(values: number[], p: number) {
   const a = [...values].sort((x, y) => x - y),
@@ -143,8 +146,10 @@ export function computeDiagnostics(method: string, p: Params, r: Result) {
     check(n <= MAX_VALUES, "RESOURCE_LIMIT");
     // Center before scaling to preserve representable within-group variation.
     const raw = groups.map((g) => {
-      const median = quantile(g, 0.5);
-      return g.map((v) => Math.abs(v - median));
+      const origin = nearbyOrigin(g);
+      const shifted = g.map((v) => v - origin);
+      const median = quantile(shifted, 0.5);
+      return shifted.map((v) => Math.abs(v - median));
     });
     const scale = raw.reduce(
       (s, g) => g.reduce((a, v) => Math.max(a, v), s),
@@ -183,24 +188,29 @@ export function computeDiagnostics(method: string, p: Params, r: Result) {
   }
   if (method === "diagnostics.outliers") {
     const a = array(p.values, 4),
-      q1 = quantile(a, 0.25),
-      q3 = quantile(a, 0.75);
+      origin = nearbyOrigin(a),
+      shifted = a.map((v) => v - origin),
+      q1 = quantile(shifted, 0.25),
+      q3 = quantile(shifted, 0.75);
     const iqr = q3 - q1,
       lowerFence = q1 - 1.5 * iqr,
       upperFence = q3 + 1.5 * iqr;
     const outliers = a
       .map((value, index) => ({ index, value }))
-      .filter(({ value }) => value < lowerFence || value > upperFence);
+      .filter(
+        ({ index }) =>
+          shifted[index] < lowerFence || shifted[index] > upperFence,
+      );
     r.sampleSizes = { A: sizes(a.length) };
     r.options = { method: "Tukey", multiplier: 1.5, quantile: "linear" };
     r.warnings = ["OUTLIER_FLAGS_DO_NOT_JUSTIFY_REMOVAL"];
     if (iqr === 0) r.warnings.push("ZERO_IQR");
     r.details = {
-      q1,
-      q3,
+      q1: origin + q1,
+      q3: origin + q3,
       iqr,
-      lowerFence,
-      upperFence,
+      lowerFence: origin + lowerFence,
+      upperFence: origin + upperFence,
       outliers,
       count: outliers.length,
     };

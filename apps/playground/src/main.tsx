@@ -65,6 +65,7 @@ import "./style.css";
 import "./research.css";
 import "./scientific-glass.css";
 import "./scientific-glass-fidelity.css";
+import "./accessibility.css";
 import { interpretResearch, researchReport } from "./ResearchReport";
 
 type Run = { method: Method; params: Params; form: Form; result: Result };
@@ -79,6 +80,26 @@ type MobilePane = "input" | "results" | "interpret";
 function scrollWorkspaceTop() {
   document.querySelector(".workspace")?.scrollTo({ top: 0 });
   window.scrollTo({ top: 0 });
+}
+function visibleFocusTarget(target: HTMLElement | null): target is HTMLElement {
+  return Boolean(
+    target?.isConnected &&
+    target !== document.body &&
+    target.getClientRects().length &&
+    !target.closest("[inert]") &&
+    !(target instanceof HTMLButtonElement && target.disabled),
+  );
+}
+function nextFocus(target: HTMLElement | null, fallback?: HTMLElement | null) {
+  requestAnimationFrame(() => {
+    const next = visibleFocusTarget(target) ? target : fallback;
+    if (visibleFocusTarget(next ?? null)) next!.focus({ preventScroll: true });
+  });
+}
+function currentFocus() {
+  return document.activeElement instanceof HTMLElement
+    ? document.activeElement
+    : null;
 }
 const icons: Record<string, typeof Activity> = {
   "Hypothesis tests": FlaskConical,
@@ -156,7 +177,7 @@ function Results({
   groupStats,
 }: {
   run: Run;
-  onReport: () => void;
+  onReport: (target: HTMLButtonElement) => void;
   groupStats: GroupStat[];
 }) {
   const { result: r, method: m, params } = run;
@@ -288,14 +309,15 @@ function Results({
   );
   return (
     <div className="result-layout">
-      <section className="panel results">
-        <div className="tabs">
+      <section className="panel results" aria-label="Analysis results">
+        <div className="tabs" role="group" aria-label="Result views">
           {tabs.map((t, i) => {
             const Icon = [Activity, Table2, Code2][i];
             return (
               <button
                 key={t}
                 aria-pressed={tab === t}
+                aria-controls="result-view"
                 onClick={() => setTab(t)}
               >
                 <Icon size={16} />
@@ -304,7 +326,7 @@ function Results({
             );
           })}
         </div>
-        <div className="content" aria-live="polite">
+        <div className="content" id="result-view">
           {tab === "Results" ? (
             <>
               <div className="metrics">
@@ -351,17 +373,22 @@ function Results({
               </div>
               {m.startsWith("regression.") &&
                 Array.isArray(r.details.coefficients) && (
-                  <div className="preview advanced-coefficients">
+                  <div
+                    className="preview advanced-coefficients"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Model coefficients"
+                  >
                     <h3>Model coefficients</h3>
                     <table>
                       <thead>
                         <tr>
-                          <th>Term</th>
-                          <th>Estimate</th>
-                          <th>SE</th>
-                          <th>p-value</th>
-                          <th>CI lower</th>
-                          <th>CI upper</th>
+                          <th scope="col">Term</th>
+                          <th scope="col">Estimate</th>
+                          <th scope="col">SE</th>
+                          <th scope="col">p-value</th>
+                          <th scope="col">CI lower</th>
+                          <th scope="col">CI upper</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -381,15 +408,20 @@ function Results({
                 )}
               {m === "adjust.pvalues" &&
                 Array.isArray(r.details.adjustedPValues) && (
-                  <div className="preview">
+                  <div
+                    className="preview"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Adjusted p-values"
+                  >
                     <h3>Adjusted p-values</h3>
                     <table>
                       <thead>
                         <tr>
-                          <th>Test</th>
-                          <th>Raw p</th>
-                          <th>Adjusted p</th>
-                          <th>Decision</th>
+                          <th scope="col">Test</th>
+                          <th scope="col">Raw p</th>
+                          <th scope="col">Adjusted p</th>
+                          <th scope="col">Decision</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -505,6 +537,7 @@ function Results({
           </div>
           <div
             className="research-language"
+            role="group"
             aria-label="Interpretation language"
           >
             <button
@@ -576,7 +609,11 @@ function Results({
               <dd>Local device</dd>
             </div>
           </dl>
-          <button type="button" className="btn rail-export" onClick={onReport}>
+          <button
+            type="button"
+            className="btn rail-export"
+            onClick={(e) => onReport(e.currentTarget)}
+          >
             <FileText size={17} /> Export research report{" "}
             <ChevronRight size={15} />
           </button>
@@ -605,6 +642,31 @@ function App() {
   ]);
   const [mobilePane, setMobilePane] = useState<MobilePane>("results");
   const search = useRef<HTMLInputElement>(null);
+  const navPanel = useRef<HTMLElement>(null);
+  const navReturn = useRef<HTMLElement | null>(null);
+  const modalReturn = useRef<HTMLElement | null>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function openNav(target: HTMLElement | null, focusSearch = false) {
+    navReturn.current = target;
+    setNav(true);
+    requestAnimationFrame(() => {
+      const el = focusSearch
+        ? search.current
+        : navPanel.current?.querySelector<HTMLButtonElement>(".brand .mobile");
+      el?.focus({ preventScroll: true });
+    });
+  }
+  function closeNav(restore = true) {
+    const previous = navReturn.current;
+    setNav(false);
+    if (restore)
+      nextFocus(
+        previous,
+        document.querySelector<HTMLButtonElement>("header .mobile"),
+      );
+    navReturn.current = null;
+  }
   const filtered = groups
     .map(([label, keys]): [string, Method[]] => [
       label,
@@ -625,8 +687,12 @@ function App() {
         return;
       e.preventDefault();
       setHidden(false);
-      setNav(window.innerWidth <= 1120);
-      requestAnimationFrame(() => search.current?.focus());
+      if (window.innerWidth <= 1120) {
+        // If already in the drawer, keep its original return target.
+        if (!navPanel.current?.contains(document.activeElement))
+          openNav(currentFocus(), true);
+        else search.current?.focus({ preventScroll: true });
+      } else requestAnimationFrame(() => search.current?.focus());
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
@@ -691,6 +757,7 @@ function App() {
       work({ method: m, params }, ({ result }) => {
         if (result.error) {
           setError(errorLabels[result.error.code] || result.error.message);
+          if (scroll) requestAnimationFrame(() => runButton.current?.focus());
           return;
         }
         const data = { method: m, params, result, form: f };
@@ -704,19 +771,27 @@ function App() {
             ),
           ].slice(0, 5),
         );
-        if (scroll && window.innerWidth < 860) {
-          setMobilePane("results");
-          requestAnimationFrame(scrollWorkspaceTop);
+        if (scroll) {
+          if (window.innerWidth < 860) setMobilePane("results");
+          requestAnimationFrame(() => {
+            if (window.innerWidth < 860) scrollWorkspaceTop();
+            output.current?.focus({ preventScroll: true });
+          });
         }
       });
     } catch (e) {
       setError((e as Error).message);
+      if (scroll) requestAnimationFrame(() => runButton.current?.focus());
     }
   }
   useEffect(() => {
     calculate(method, form);
     const wide = window.matchMedia("(min-width: 1121px)");
-    const reset = () => setNav(false);
+    const reset = () => {
+      if (wide.matches && navPanel.current?.contains(document.activeElement))
+        nextFocus(heading.current);
+      closeNav(false);
+    };
     wide.addEventListener("change", reset);
     return () => {
       stop();
@@ -724,13 +799,31 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    if (dialog) modal.current?.showModal();
-    else modal.current?.close();
+    if (dialog && !modal.current?.open) modal.current?.showModal();
+    else if (!dialog && modal.current?.open) modal.current.close();
   }, [dialog]);
-  function open(name: string) {
+  function closeDialog(restore = true) {
+    const previous = modalReturn.current;
+    modalReturn.current = null;
+    setDialog("");
+    setError("");
+    setCsv(null);
+    setPaste("");
+    setMap([0, 1]);
+    setPredictorColumns([]);
+    if (restore) nextFocus(previous, heading.current);
+  }
+  function open(name: string, trigger: HTMLElement | null = currentFocus()) {
+    if (!name) {
+      closeDialog();
+      return;
+    }
+    // A dialog launched from the narrow drawer returns to its opener, not
+    // the drawer's now-hidden footer button.
+    modalReturn.current = nav ? navReturn.current : trigger;
     setError("");
     setDialog(name);
-    setNav(false);
+    closeNav(false);
     setCsv(null);
     setPaste("");
     setMap([0, 1]);
@@ -748,14 +841,10 @@ function App() {
     setQuery("");
     if (location.hash && location.hash !== "#" + m)
       window.history.replaceState(null, "", location.pathname);
-    requestAnimationFrame(() =>
-      document
-        .querySelector<HTMLElement>("main h1")
-        ?.focus({ preventScroll: true }),
-    );
     setForm(f);
-    setNav(false);
-    setDialog("");
+    closeNav(false);
+    closeDialog(false);
+    nextFocus(heading.current);
     setError("");
     calculate(m, f);
     scrollWorkspaceTop();
@@ -843,10 +932,7 @@ function App() {
         }
       setForm(f);
       setMobilePane("input");
-      setDialog("");
-      setCsv(null);
-      setPaste("");
-      setError("");
+      closeDialog();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -862,23 +948,53 @@ function App() {
       }
       onKeyDown={(e) => {
         if (e.key === "Escape" && nav) {
-          setNav(false);
-          requestAnimationFrame(() =>
-            document
-              .querySelector<HTMLButtonElement>("header .mobile")
-              ?.focus(),
-          );
+          e.preventDefault();
+          closeNav();
+        }
+        // The narrow drawer is the only interactive surface while open.
+        if (nav && e.key === "Tab" && navPanel.current) {
+          const controls = Array.from(
+            navPanel.current.querySelectorAll<HTMLElement>(
+              "button:not(:disabled), a[href], input:not(:disabled)",
+            ),
+          ).filter(visibleFocusTarget);
+          const first = controls[0],
+            last = controls.at(-1);
+          if (!first || !last) return;
+          if (
+            !navPanel.current.contains(document.activeElement) ||
+            (e.shiftKey
+              ? document.activeElement === first
+              : document.activeElement === last)
+          ) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+          }
         }
       }}
     >
-      {nav && (
-        <button
-          className="shade"
-          aria-label="Close navigation"
-          onClick={() => setNav(false)}
-        />
+      {!nav && (
+        <a
+          className="skip-link"
+          href="#workspace-heading"
+          onClick={(e) => {
+            e.preventDefault();
+            heading.current?.focus();
+          }}
+        >
+          Skip to analysis workspace
+        </a>
       )}
-      <aside aria-label="Method menu">
+      {nav && (
+        <div className="shade" aria-hidden="true" onClick={() => closeNav()} />
+      )}
+      <aside
+        id="method-menu"
+        ref={navPanel}
+        aria-label="Method menu"
+        role={nav ? "dialog" : undefined}
+        aria-modal={nav || undefined}
+      >
         <div className="brand">
           <img src="/scientific-mark.svg" width="33" alt="" />
           <div className="brand-name">
@@ -888,7 +1004,7 @@ function App() {
           <button
             className="mobile"
             aria-label="Close menu"
-            onClick={() => setNav(false)}
+            onClick={() => closeNav()}
           >
             <X />
           </button>
@@ -970,7 +1086,7 @@ function App() {
             <BookOpen />
             Documentation
           </a>
-          <button onClick={() => open("Recent analyses")}>
+          <button onClick={(e) => open("Recent analyses", e.currentTarget)}>
             <History />
             Recent analyses
           </button>
@@ -990,20 +1106,17 @@ function App() {
           <button
             className="mobile"
             aria-label="Open navigation"
-            onClick={() => {
-              setNav(true);
-              requestAnimationFrame(() =>
-                document
-                  .querySelector<HTMLButtonElement>("aside .mobile")
-                  ?.focus(),
-              );
-            }}
+            aria-expanded={nav}
+            aria-controls="method-menu"
+            onClick={(e) => openNav(e.currentTarget)}
           >
             <Menu />
           </button>
           <button
             className="desktop"
             aria-label="Toggle sidebar"
+            aria-expanded={!hidden}
+            aria-controls="method-menu"
             onClick={() => setHidden(!hidden)}
           >
             <PanelLeft />
@@ -1027,14 +1140,19 @@ function App() {
             <span className="privacy-long">Local processing</span>
             <span className="privacy-short">Local</span>
           </small>
-          <button aria-label="Change theme" onClick={() => setLight(!light)}>
+          <button
+            aria-label="Change theme"
+            aria-pressed={!light}
+            title={light ? "Use dark theme" : "Use light theme"}
+            onClick={() => setLight(!light)}
+          >
             {light ? <Moon /> : <Sun />}
           </button>
           <button
             className="btn header-export"
             aria-label="Export"
             disabled={busy || dirty}
-            onClick={() => open("Export results")}
+            onClick={(e) => open("Export results", e.currentTarget)}
           >
             <Download size={16} />
             <span>Export</span>
@@ -1048,7 +1166,16 @@ function App() {
               <ChevronRight size={12} /> Analysis workspace
             </div>
             <div className="between intro">
-              <h1 tabIndex={-1}>{title}</h1>
+              <h1 id="workspace-heading" tabIndex={-1} ref={heading}>
+                {title}
+              </h1>
+              <span className="sr-only" role="status">
+                {busy
+                  ? "Calculating"
+                  : !dirty && run
+                    ? "Analysis results ready"
+                    : "Ready to analyze"}
+              </span>
               <div className="heading-tools">
                 {method === "ttest.welch" && (
                   <span className="method-badge">Welch method</span>
@@ -1123,7 +1250,11 @@ function App() {
               </div>
             </div>
           </details>
-          <div className="mobile-workspace-tabs" aria-label="Mobile workspace">
+          <div
+            className="mobile-workspace-tabs"
+            role="group"
+            aria-label="Mobile workspace"
+          >
             {(["input", "results", "interpret"] as const).map((pane) => (
               <button
                 key={pane}
@@ -1146,7 +1277,7 @@ function App() {
             ))}
           </div>
           <div className="workspaceGrid" data-mobile-pane={mobilePane}>
-            <section className="panel inputs">
+            <section className="panel inputs" aria-label="Analysis inputs">
               <div className="bar between">
                 <strong>
                   <Table2 size={18} />
@@ -1264,8 +1395,14 @@ function App() {
                   )}
                   {usesAlternative(method) && (
                     <div>
-                      <label>Alternative</label>
-                      <div className="seg">
+                      <div id="alternative-label" className="field-label">
+                        Alternative
+                      </div>
+                      <div
+                        className="seg"
+                        role="group"
+                        aria-labelledby="alternative-label"
+                      >
                         {["two-sided", "less", "greater"].map((a, i) => (
                           <button
                             type="button"
@@ -1295,7 +1432,7 @@ function App() {
                     <button
                       className="import"
                       type="button"
-                      onClick={() => open("Import CSV")}
+                      onClick={(e) => open("Import CSV", e.currentTarget)}
                     >
                       <Upload size={16} />
                       Import CSV
@@ -1308,23 +1445,38 @@ function App() {
                   </p>
                 )}
                 {busy ? (
-                  <button type="button" onClick={stop} className="btn primary">
+                  <button
+                    type="button"
+                    ref={runButton}
+                    onClick={() => {
+                      stop();
+                      requestAnimationFrame(() => runButton.current?.focus());
+                    }}
+                    className="btn primary"
+                  >
                     Cancel
                   </button>
                 ) : (
-                  <button className="btn primary" type="submit">
+                  <button ref={runButton} className="btn primary" type="submit">
                     <Play size={16} fill="currentColor" />
                     Run analysis
                   </button>
                 )}
               </form>
             </section>
-            <div ref={output} className="output">
+            <div
+              ref={output}
+              className="output"
+              role="region"
+              aria-label="Analysis output"
+              tabIndex={-1}
+              aria-busy={busy}
+            >
               {!dirty && run ? (
                 <Results
                   run={run}
                   groupStats={groupStats}
-                  onReport={() => open("Export results")}
+                  onReport={(target) => open("Export results", target)}
                   key={JSON.stringify(run.params).slice(0, 100) + method}
                 />
               ) : (
@@ -1341,10 +1493,9 @@ function App() {
           <button
             type="button"
             aria-label="Open methods"
-            onClick={() => {
-              setNav(true);
-              requestAnimationFrame(() => search.current?.focus());
-            }}
+            aria-expanded={nav}
+            aria-controls="method-menu"
+            onClick={(e) => openNav(e.currentTarget, true)}
           >
             <FlaskConical size={22} />
             <span>Methods</span>
@@ -1379,7 +1530,7 @@ function App() {
             type="button"
             aria-label="Open report"
             disabled={busy || dirty}
-            onClick={() => open("Export results")}
+            onClick={(e) => open("Export results", e.currentTarget)}
           >
             <FileText size={22} />
             <span>Report</span>
@@ -1389,9 +1540,10 @@ function App() {
       <dialog
         aria-labelledby="dialog-title"
         ref={modal}
-        onCancel={() => {
+        onCancel={(e) => {
+          e.preventDefault();
           stop();
-          open("");
+          closeDialog();
         }}
       >
         <div className="between">
@@ -1453,12 +1605,19 @@ function App() {
               <p>
                 {csv.rows.length} rows · {csv.headers.length} columns
               </p>
-              <div className="preview">
+              <div
+                className="preview"
+                tabIndex={0}
+                role="region"
+                aria-label="CSV data preview"
+              >
                 <table>
                   <thead>
                     <tr>
                       {csv.headers.map((k) => (
-                        <th key={k}>{k}</th>
+                        <th key={k} scope="col">
+                          {k}
+                        </th>
                       ))}
                     </tr>
                   </thead>

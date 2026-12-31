@@ -1,16 +1,17 @@
-from math import sqrt
+from math import fsum, sqrt
 
 from scipy import stats
 
-from .core import count, estimate, interval, register, sample_moments, samples
+from .core import Invalid, center_parts, count, estimate, interval, register, samples, scaled_sd
 
 
-def t_bounds(label, mean, se, df, alpha, alt):
+def t_bounds(label, mean, se, df, alpha, alt, *, parts=None):
     width = stats.t.isf(alpha / (2 if alt == "two-sided" else 1), df) * se
+    origin, offset = parts if parts is not None else (0.0, mean)
     return interval(
         label,
-        None if alt == "less" else mean - width,
-        None if alt == "greater" else mean + width,
+        None if alt == "less" else fsum((origin, offset, -width)),
+        None if alt == "greater" else fsum((origin, offset, width)),
         alpha,
         "Student t",
     )
@@ -19,17 +20,23 @@ def t_bounds(label, mean, se, df, alpha, alt):
 @register("ci.mean")
 def mean(values, *, alpha=0.05, nan_policy="raise"):
     (a,), ns = samples(values, nan_policy=nan_policy)
-    avg, variance = sample_moments(a)
-    s = sqrt(variance)
+    origin, offset, dev = center_parts(a)
+    avg = origin + offset
+    s = scaled_sd(dev, len(a) - 1)
+    se = s / sqrt(len(a))
+    if s and not se:
+        raise Invalid("INVALID_INPUT_OR_RANGE")
+    ci = t_bounds("mean", avg, se, len(a) - 1, alpha, "two-sided", parts=(origin, offset))
+    warnings = ["CONSTANT_SAMPLE"] if not s else []
+    if s and (ci["low"] == avg or ci["high"] == avg):
+        warnings.append("INTERVAL_ROUNDED_TO_ESTIMATE")
     return dict(
         estimate=estimate("mean", avg),
         df=len(a) - 1,
         sampleSizes=ns,
         alpha=alpha,
-        confidenceInterval=t_bounds(
-            "mean", avg, s / sqrt(len(a)), len(a) - 1, alpha, "two-sided"
-        ),
-        warnings=["CONSTANT_SAMPLE"] if not s else [],
+        confidenceInterval=ci,
+        warnings=warnings,
         options=dict(nanPolicy=nan_policy),
         assumptions={"independent": "unknown", "normalMeans": "unknown"},
     )

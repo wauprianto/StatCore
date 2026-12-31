@@ -55,6 +55,27 @@ with TemporaryDirectory(dir=".") as out:
                 script.write_text(body, encoding="utf-8")
                 subprocess.run(["node", str(script)], check=True, stdout=subprocess.DEVNULL)
             checked += 1
+
+    # Keep the teaching notebook reproducible without installing Jupyter in CI.
+    # Execute only the checked-in code cells, in order, in a disposable script.
+    notebook = read("examples/teaching-quickstart.ipynb")
+    assert notebook["nbformat"] == 4
+    cells = notebook["cells"]
+    assert len({cell["id"] for cell in cells}) == len(cells)
+    teaching_cells = [cell for cell in cells if cell["cell_type"] == "code"]
+    assert teaching_cells
+    assert all(
+        cell["execution_count"] is None and not cell["outputs"] for cell in teaching_cells
+    ), "Commit the teaching notebook without stored outputs"
+    teaching_script = Path(out) / "teaching-notebook.py"
+    teaching_script.write_text(
+        "\n\n".join("".join(cell["source"]) for cell in teaching_cells),
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [sys.executable, str(teaching_script)], check=True, stdout=subprocess.DEVNULL
+    )
+    checked += 1
 assert checked >= 5
 print(
     f"Validated local links in {len(paths)} documents and ran {checked} examples for {version}"

@@ -1,0 +1,192 @@
+/* Keyboard and small-screen affordances layered over Scientific Glass. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #0b2858;
+  color: white;
+  transform: translateY(-180%);
+}
+.skip-link:focus {
+  transform: none;
+  color: white;
+}
+.shell
+  :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible,
+.shell .intro h1:focus-visible {
+  outline: 3px solid #1962c0;
+  outline-offset: 3px;
+}
+.shell:not(.light)
+  :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible,
+.shell
+  aside
+  :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible,
+.shell .skip-link:focus-visible {
+  outline-color: #f5e2a6;
+}
+.shell aside .methodSearch:focus-within {
+  outline: 3px solid #f5e2a6;
+  outline-offset: 2px;
+}
+/* Keep input focus visible inside its inset search field. */
+.shell aside .methodSearch input:focus-visible {
+  outline: none;
+}
+.shell .output:focus-visible {
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+.shell .field-label {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 600;
+}
+/* All white-on-blue controls need readable text even at their brightest
+   reflective edge. Preserve the glass border and depth, darken the face. */
+.shell {
+  --a11y-sapphire: linear-gradient(155deg, #285e9b, #0c3978 52%, #205e92);
+}
+.shell aside nav button[data-method][aria-current],
+.shell .btn.primary,
+.shell .btn.primary:hover:not(:disabled),
+.shell .mobile-workspace-tabs button[aria-pressed="true"],
+.shell .mobile-dock button[aria-pressed="true"] {
+  background: var(--a11y-sapphire);
+  color: #fff;
+}
+.shell .metrics:has(.metric-primary) .metric-decision {
+  background: #133c77;
+  color: #fff;
+}
+.shell :where(.preview, .research-detail-table) {
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-padding: 8px;
+}
+.shell :where(.preview, .research-detail-table):focus-visible {
+  outline-offset: 1px;
+}
+.shell .inputs :where(textarea, input, select),
+.shell dialog :where(textarea, input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 859px) {
+  .shell header > button:not(.btn),
+  .shell header > .btn,
+  .shell .mobile-workspace-tabs button,
+  .shell .workspaceGrid .results .tabs button,
+  .shell .mobile-dock button,
+  .shell aside .group-options button,
+  .shell aside .group-toggle,
+  .shell aside .brand button {
+    min-height: 44px;
+  }
+  .shell header > button {
+    flex-shrink: 0;
+    min-width: 44px;
+  }
+  .shell .workspaceGrid .results .tabs {
+    min-height: 44px;
+    height: auto;
+  }
+  .shell .workspaceGrid .results .tabs button {
+    height: auto;
+  }
+  .shell .mobile-workspace-tabs {
+    gap: 3px;
+  }
+  .shell .mobile-brand {
+    min-width: 0;
+  }
+  .shell .mobile-brand > div {
+    min-width: 0;
+  }
+  .shell .mobile-brand strong,
+  .shell .mobile-brand small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .shell .inputs :where(textarea, input:not([type="checkbox"]), select),
+  .shell dialog :where(textarea, input:not([type="checkbox"]), select),
+  .shell .methodSearch input {
+    font-size: 16px;
+  }
+  .shell .metrics:has(.metric-primary) {
+    /* Darken the mobile result surface without changing its figure layout. */
+    background-image: linear-gradient(155deg, #204b84, #0b3169 65%, #1b507e);
+  }
+  .shell .metrics:has(.metric-primary) > div:not(.metric-primary) {
+    background: #204975;
+  }
+}
+@media (max-width: 360px) {
+  .shell header {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .shell header .mobile-brand img {
+    display: none;
+  }
+  .shell header .header-export span {
+    display: none;
+  }
+  .shell .heading-tools {
+    gap: 4px;
+  }
+  .shell .heading .intro {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .shell .heading-tools .guide {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .shell .mobile-dock button {
+    min-width: 0;
+    padding-inline: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .shell *::before,
+  .shell *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .shell
+    :where(
+      button,
+      a,
+      input,
+      textarea,
+      select,
+      summary,
+      [tabindex]
+    ):focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .shell button[aria-current],
+  .shell button[aria-pressed="true"],
+  .shell button[aria-expanded="true"] {
+    border: 2px solid Highlight;
+  }
+}

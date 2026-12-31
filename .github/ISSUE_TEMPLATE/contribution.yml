@@ -1,0 +1,41 @@
+name: First contribution / Kontribusi pertama
+description: Propose a focused example, translation, accessibility improvement or test.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [the community quick start](https://github.com/wauprianto/StatCore/blob/main/docs/community.md) before proposing work. Use synthetic data only; report security issues privately.
+        Baca panduan komunitas. Gunakan contoh sintetis; laporkan masalah keamanan secara privat.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Bidang
+      options:
+        - Teaching example or translation / Contoh belajar atau terjemahan
+        - Numerical regression test / Tes regresi numerik
+        - Accessibility / Aksesibilitas
+        - Documentation / Dokumentasi
+        - Other focused improvement / Perbaikan terfokus lain
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal and motivation / Usulan dan alasan
+      description: Describe one specific change and any related issue or method.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Acceptance criteria / Kriteria selesai
+      description: Explain how another contributor can reproduce and check the result. Include versions, limitations, and numerical references if relevant.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Privasi
+      options:
+        - label: I have excluded credentials, private data and information that could identify participants.
+          required: true

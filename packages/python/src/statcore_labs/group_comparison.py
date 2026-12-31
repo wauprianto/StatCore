@@ -5,7 +5,16 @@ import math
 import numpy as np
 from scipy import stats
 
-from .core import Invalid, real, register, sample_moments, sizes
+from .core import (
+    Invalid,
+    center_parts,
+    checked_variance,
+    mean_contrast,
+    real,
+    register,
+    scaled_sd,
+    sizes,
+)
 
 MAX_VALUES = 50000
 
@@ -38,11 +47,14 @@ def _groups(groups):
 
 
 def _summary(arrays):
-    result = []
+    result, relative = [], []
+    anchor = center_parts(arrays[0])[:2]
     for a in arrays:
-        avg, variance = sample_moments(a)
-        result.append(dict(n=len(a), mean=avg, variance=variance))
-    return result
+        origin, offset, dev = center_parts(a)
+        variance = checked_variance(scaled_sd(dev, len(a) - 1))
+        result.append(dict(n=len(a), mean=origin + offset, variance=variance))
+        relative.append(mean_contrast((origin, offset), anchor))
+    return result, relative, anchor
 
 
 def _group_sizes(arrays):
@@ -58,10 +70,12 @@ def _group_hypothesis():
 @register("anova.oneway")
 def anova_oneway(groups, alpha=0.05):
     arrays = _groups(groups)
-    summary = _summary(arrays)
+    summary, relative, _ = _summary(arrays)
     k, n = len(arrays), sum(len(x) for x in arrays)
-    mean = sum(s["n"] * s["mean"] for s in summary) / n
-    between = sum(s["n"] * (s["mean"] - mean) ** 2 for s in summary)
+    mean = math.fsum(s["n"] * v for s, v in zip(summary, relative, strict=True)) / n
+    between = math.fsum(
+        s["n"] * (v - mean) ** 2 for s, v in zip(summary, relative, strict=True)
+    )
     within = sum((s["n"] - 1) * s["variance"] for s in summary)
     if within <= 0:
         raise Invalid("DEGENERATE_VARIANCE")
@@ -92,19 +106,19 @@ def anova_oneway(groups, alpha=0.05):
 @register("anova.welch")
 def anova_welch(groups, alpha=0.05):
     arrays = _groups(groups)
-    summary = _summary(arrays)
+    summary, relative, anchor = _summary(arrays)
     k = len(arrays)
     if any(s["variance"] <= 0 for s in summary):
         raise Invalid("DEGENERATE_VARIANCE")
     weights = [s["n"] / s["variance"] for s in summary]
     total = sum(weights)
-    mean = sum(w * s["mean"] for w, s in zip(weights, summary, strict=True)) / total
+    mean = math.fsum((w / total) * v for w, v in zip(weights, relative, strict=True))
     term = sum(
         (1 - w / total) ** 2 / (s["n"] - 1) for w, s in zip(weights, summary, strict=True)
     )
     d1, d2 = k - 1, (k * k - 1) / (3 * term)
     numerator = (
-        sum(w * (s["mean"] - mean) ** 2 for w, s in zip(weights, summary, strict=True)) / d1
+        math.fsum(w * (v - mean) ** 2 for w, v in zip(weights, relative, strict=True)) / d1
     )
     f = numerator / (1 + 2 * (k - 2) * term / (k * k - 1))
     return dict(
@@ -118,7 +132,9 @@ def anova_welch(groups, alpha=0.05):
             independentUnits="unknown", normalMeans="unknown", equalVariance="not_applicable"
         ),
         options=dict(method="Welch"),
-        details=dict(dfBetween=d1, dfWithin=d2, weightedMean=mean, groups=summary),
+        details=dict(
+            dfBetween=d1, dfWithin=d2, weightedMean=math.fsum((*anchor, mean)), groups=summary
+        ),
     )
 
 

@@ -1,5 +1,6 @@
 /** Reproducible, bounded resampling and Bayesian methods (browser-compatible). */
 import type { Params, Result } from "./index.js";
+import { nearbyOrigin, scaledSd, sum as stableSum } from "./moments.js";
 import {
   betaCdf,
   numeric as num,
@@ -34,19 +35,8 @@ function vector(x: unknown, minimum = 2): number[] {
   );
   return values;
 }
-function sum(a: number[]) {
-  let total = 0,
-    correction = 0;
-  for (const value of a) {
-    const y = value - correction,
-      t = total + y;
-    correction = t - total - y;
-    total = t;
-  }
-  return total;
-}
 function mean(a: number[]) {
-  return sum(a) / a.length;
+  return stableSum(a) / a.length;
 }
 function quantile(sorted: number[], q: number) {
   const index = (sorted.length - 1) * q,
@@ -121,6 +111,8 @@ export function computeResampling(method: string, p: Params, r: Result): void {
       n = a.length;
     const { repetitions, seed, index } = resampleOptions(p, n);
     const draws: number[] = [];
+    const origin = nearbyOrigin(a),
+      shifted = a.map((v) => v - origin);
     let lowest = a[0],
       highest = a[0];
     for (const value of a) {
@@ -128,19 +120,20 @@ export function computeResampling(method: string, p: Params, r: Result): void {
       highest = Math.max(highest, value);
     }
     for (let i = 0; i < repetitions; i++) {
-      const drawn = Array.from({ length: n }, () => a[index(n)]);
+      const drawn = Array.from({ length: n }, () => shifted[index(n)]);
       draws.push(mean(drawn));
     }
     const drawMean = mean(draws),
-      bootstrapSE = Math.sqrt(
-        sum(draws.map((x) => (x - drawMean) ** 2)) / (repetitions - 1),
+      bootstrapSE = scaledSd(
+        draws.map((x) => x - drawMean),
+        repetitions - 1,
       );
     draws.sort((x, y) => x - y);
-    r.estimate = estimate("mean", mean(a));
+    r.estimate = estimate("mean", origin + mean(shifted));
     r.confidenceInterval = interval(
       "mean",
-      quantile(draws, alpha / 2),
-      quantile(draws, 1 - alpha / 2),
+      origin + quantile(draws, alpha / 2),
+      origin + quantile(draws, 1 - alpha / 2),
       alpha,
       "percentile bootstrap",
     );
@@ -174,7 +167,8 @@ export function computeResampling(method: string, p: Params, r: Result): void {
     );
     const { repetitions, seed, index } = resampleOptions(p, n);
     const pooled = [...a, ...b],
-      shifted = pooled.map((x) => x - pooled[0]),
+      origin = nearbyOrigin(pooled),
+      shifted = pooled.map((x) => x - origin),
       obs = mean(shifted.slice(0, na)) - mean(shifted.slice(na));
     let extreme = 0;
     for (let rep = 0; rep < repetitions; rep++) {

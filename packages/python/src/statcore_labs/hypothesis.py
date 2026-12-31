@@ -1,19 +1,21 @@
 """Parametric inference with explicit estimands and assumptions."""
 
-from math import fsum, inf, sqrt
+from math import fsum, hypot, inf, sqrt
 
 import numpy as np
 from scipy import stats
 
 from .core import (
     Invalid,
+    center_parts,
     count,
     estimate,
     inference,
+    mean_contrast,
     real,
     register,
-    sample_moments,
     samples,
+    scaled_sd,
     sizes,
 )
 from .intervals import score, t_bounds
@@ -32,30 +34,39 @@ def _t(a, b, ns, mu, alpha, alt, policy, pooled=False, paired=False):
         a, b = a - b, None
         assumptions.append("matchedPairs")
     n = len(a)
-    value, va = sample_moments(a)
+    ao, am, dev = center_parts(a)
+    value = ao + am
+    contrast = mean_contrast((ao, am), (mu, 0.0))
     df = float(n - 1)
-    denom = sqrt(va)
+    denom = scaled_sd(dev, n - 1)
     se = denom / sqrt(n)
     definition = "sample SD of differences" if paired else "sample SD"
     if b is not None:
-        other, vb = sample_moments(b)
-        value -= other
+        bo, bm, bdev = center_parts(b)
+        value = contrast = mean_contrast((ao, am), (bo, bm))
         m = len(b)
         df = float(n + m - 2)
-        denom = sqrt(((n - 1) * va + (m - 1) * vb) / df)
+        sa, sb = denom, scaled_sd(bdev, m - 1)
+        denom = hypot(sa * sqrt((n - 1) / df), sb * sqrt((m - 1) / df))
         definition = "pooled within-group SD"
         if pooled:
             assumptions.append("equalVariance")
             se = denom * sqrt(1 / n + 1 / m)
         else:
-            x, y = va / n, vb / m
-            if x + y == 0:
-                raise Invalid("DEGENERATE_VARIANCE")
-            se = sqrt(x + y)
-            df = 1 / ((x / (x + y)) ** 2 / (n - 1) + (y / (x + y)) ** 2 / (m - 1))
-    if se == 0 or denom == 0:
+            x, y = sa / sqrt(n), sb / sqrt(m)
+            se = hypot(x, y)
+            if se == 0:
+                raise Invalid(
+                    "DEGENERATE_VARIANCE" if sa == sb == 0 else "INVALID_INPUT_OR_RANGE"
+                )
+            df = 1 / ((x / se) ** 4 / (n - 1) + (y / se) ** 4 / (m - 1))
+    if denom == 0:
         raise Invalid("DEGENERATE_VARIANCE")
-    t = (value - mu) / se
+    if se == 0:
+        raise Invalid("INVALID_INPUT_OR_RANGE")
+    t = contrast / se
+    ci = t_bounds(label, value, se, df, alpha, alt, parts=(ao, am) if b is None else None)
+    warnings = ["INTERVAL_ROUNDED_TO_ESTIMATE"] if value in (ci["low"], ci["high"]) else []
     return inference(
         label,
         mu,
@@ -67,8 +78,9 @@ def _t(a, b, ns, mu, alpha, alt, policy, pooled=False, paired=False):
         df=df,
         sampleSizes=ns,
         estimate=estimate(label, value),
-        confidenceInterval=t_bounds(label, value, se, df, alpha, alt),
-        effectSize=dict(name="Cohen d", value=(value - mu) / denom, definition=definition),
+        confidenceInterval=ci,
+        warnings=warnings,
+        effectSize=dict(name="Cohen d", value=contrast / denom, definition=definition),
         options=dict(
             nanPolicy=policy,
             alternative=alt,
@@ -174,6 +186,8 @@ def chi_square(table, *, alpha=0.05):
     x = np.asarray(table, dtype=object)
     if x.ndim != 2 or min(x.shape) < 2:
         raise Invalid("INVALID_SHAPE")
+    if x.size > 1_000_000:
+        raise Invalid("RESOURCE_LIMIT")
     for v in x.flat:
         count(v, 2**53 - 1)
     if x.sum() > 2**53 - 1 or any((x.sum(axis=i) == 0).any() for i in (0, 1)):

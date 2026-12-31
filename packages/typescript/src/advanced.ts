@@ -1,3 +1,9 @@
+import {
+  centerParts,
+  checkedVariance,
+  meanContrast,
+  scaledSd,
+} from "./moments.js";
 import type { Params, Result, Alternative } from "./index.js";
 import { numeric as num, requireValue as check, sf } from "./probability.js";
 
@@ -71,13 +77,12 @@ function ranks(a: number[]) {
 }
 function moments(values: number[]) {
   check(values.every((v) => Math.abs(v) <= MAX_MAGNITUDE));
-  const center = values.map((v) => v - values[0]),
+  const parts = centerParts(values),
     n = values.length;
-  const avg = sum(center) / n;
   return {
     n,
-    mean: values[0] + avg,
-    variance: sum(center.map((v) => (v - avg) ** 2)) / (n - 1),
+    ...parts,
+    variance: checkedVariance(scaledSd(parts.dev, n - 1)),
   };
 }
 export function computeAdvanced(method: string, p: Params, r: Result) {
@@ -137,7 +142,7 @@ export function computeAdvanced(method: string, p: Params, r: Result) {
     const pooledVar = ((x.n - 1) * x.variance + (y.n - 1) * y.variance) / df;
     check(pooledVar > 0, "DEGENERATE_VARIANCE");
     const pooledSD = Math.sqrt(pooledVar),
-      meanDifference = x.mean - y.mean;
+      meanDifference = meanContrast(x, y);
     const cohenD = meanDifference / pooledSD,
       correctionFactor = 1 - 3 / (4 * df - 1),
       g = correctionFactor * cohenD;
@@ -177,7 +182,7 @@ export function computeAdvanced(method: string, p: Params, r: Result) {
           v = a + b;
         check(v > 0, "DEGENERATE_VARIANCE");
         const df = 1 / ((a / v) ** 2 / (x.n - 1) + (b / v) ** 2 / (y.n - 1));
-        const diff = x.mean - y.mean,
+        const diff = meanContrast(x, y),
           t = diff / Math.sqrt(v);
         check(Number.isFinite(t));
         pairs.push({

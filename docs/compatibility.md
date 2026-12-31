@@ -1,6 +1,6 @@
 # API v1 compatibility and migration
 
-This guide covers both SDKs at `1.1.2`. Check the target registry for that version before upgrading. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
+This guide covers both SDKs at `1.1.3`. Check the target registry for that version before upgrading. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
@@ -11,9 +11,13 @@ This guide covers both SDKs at `1.1.2`. Check the target registry for that versi
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
 
+## Updating from 1.1.2
+
+The [1.1.3 numerical reliability patch](releases/v1.1.3.md) preserves the 33 method IDs, defaults, and v1 schema. It changes incorrect results at large offsets and extreme scales; rerun affected analyses. Base sample vectors larger than one million entries now return `RESOURCE_LIMIT` in Python as in TypeScript. Methods requiring an unrepresentable variance fail explicitly with `INVALID_INPUT_OR_RANGE`. A finite but rounded confidence bound may produce `INTERVAL_ROUNDED_TO_ESTIMATE`. Code that interpreted a result without checking its status must be updated.
+
 ## Updating from 1.1.1
 
-The [1.1.2 patch](releases/v1.1.2.md) refreshes package documentation and metadata. All 33 method identifiers, numerical algorithms, defaults, dependencies and v1 schemas are unchanged. Both SDKs and Studio use version 1.1.2 for release consistency; update pins and expect the new version in provenance.
+The [1.1.2 patch](releases/v1.1.2.md) refreshes package documentation and metadata. All 33 method identifiers, numerical algorithms, defaults, dependencies and v1 schemas are unchanged. Both SDKs and Studio used version 1.1.2 for that release.
 
 ## Updating from 1.1.0
 

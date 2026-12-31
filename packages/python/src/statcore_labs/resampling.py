@@ -11,7 +11,17 @@ from numbers import Integral
 import numpy as np
 from scipy import stats
 
-from .core import Invalid, estimate, inference, interval, real, register, sizes
+from .core import (
+    Invalid,
+    estimate,
+    inference,
+    interval,
+    nearby_origin,
+    real,
+    register,
+    scaled_sd,
+    sizes,
+)
 
 MAX_DRAWS = 2_000_000
 MAX_VECTOR = 100_000
@@ -45,18 +55,8 @@ def _vector(x, minimum: int = 2) -> list[float]:
     return values
 
 
-def _sum(a: list[float]) -> float:
-    total = correction = 0.0
-    for value in a:
-        y = value - correction
-        t = total + y
-        correction = (t - total) - y
-        total = t
-    return total
-
-
 def _mean(a: list[float]) -> float:
-    return _sum(a) / len(a)
+    return math.fsum(a) / len(a)
 
 
 def _quantile(sorted_values: list[float], q: float) -> float:
@@ -95,10 +95,12 @@ def bootstrap_mean(values, repetitions=2000, seed=12345, alpha=0.05):
     a = _vector(values)
     n = len(a)
     reps, clean_seed, rng = _resample_options(repetitions, seed, n)
-    center = _mean(a)
-    draws = [_mean([a[rng.index(n)] for _ in range(n)]) for _ in range(reps)]
-    draw_mean = _mean(draws)
-    standard_error = math.sqrt(_sum([(x - draw_mean) ** 2 for x in draws]) / (reps - 1))
+    origin = nearby_origin(np.asarray(a))
+    shifted = [v - origin for v in a]
+    center = origin + math.fsum(shifted) / n
+    draws = [math.fsum(shifted[rng.index(n)] for _ in range(n)) / n for _ in range(reps)]
+    draw_mean = math.fsum(draws) / reps
+    standard_error = scaled_sd(np.asarray(draws) - draw_mean, reps - 1)
     draws.sort()
     warnings = ["MONTE_CARLO_INTERVAL"]
     if min(a) == max(a):
@@ -107,8 +109,8 @@ def bootstrap_mean(values, repetitions=2000, seed=12345, alpha=0.05):
         estimate=estimate("mean", center),
         confidenceInterval=interval(
             "mean",
-            _quantile(draws, alpha / 2),
-            _quantile(draws, 1 - alpha / 2),
+            origin + _quantile(draws, alpha / 2),
+            origin + _quantile(draws, 1 - alpha / 2),
             alpha,
             "percentile bootstrap",
         ),
@@ -132,7 +134,7 @@ def permutation_mean(
     reps, clean_seed, rng = _resample_options(repetitions, seed, n)
     pooled = a + b
     # Translation removes an arbitrary common offset before comparisons.
-    origin = pooled[0]
+    origin = nearby_origin(np.asarray(pooled))
     shifted = [x - origin for x in pooled]
     obs = _mean(shifted[:na]) - _mean(shifted[na:])
     extreme = 0
