@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 · Exact Inference & Generalized Linear Models (candidate)
+## 1.2.0 · Exact Inference & Generalized Linear Models (2026-12-31)
 
 - Add exact conditional Mann–Whitney and Wilcoxon signed-rank, distribution-free median CI and exact Clopper–Pearson proportion CI.
 - Add probit and Poisson regression with maximum likelihood, diagnostics and explicit unsupported-input limits.

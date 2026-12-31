@@ -15,7 +15,7 @@ StatCore is an open-source statistical computing toolkit for students, researche
 
 ## Installation
 
-Release candidate 1.2.0 adds exact rank inference, exact median/binomial intervals, probit and Poisson regression while preserving the 1.1.3 numerical fixes. Confirm availability before pinning the new version.
+**StatCore 1.2.0 is published.** It supports 39 method identifiers, adding exact rank inference, exact median/binomial intervals, probit and Poisson regression while preserving earlier numerical fixes. See the [verified release](https://github.com/wauprianto/StatCore/releases/tag/v1.2.0).
 
 Use Python 3.11–3.14 in a virtual environment.
 
@@ -137,7 +137,7 @@ Record the input data version or digest, method parameters, missing-data rules, 
 
 ## Numerical validation and research quality
 
-StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The 1.1.3 release covered **488 cross-runtime cases**, **161 reference and API checks** and all 33 then-available method identifiers. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
+StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The 1.2.0 release covered **567 cross-runtime cases**, **184 reference and API checks**, 333 Python tests, 81 TypeScript tests and all **39 method identifiers**. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
 
 - [Validation methodology](https://github.com/wauprianto/StatCore/blob/main/docs/validation.md)
 - [Palmer Penguins reproducible case study](https://github.com/wauprianto/StatCore/blob/main/docs/research-case-study.md)
