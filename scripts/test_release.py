@@ -32,6 +32,98 @@ from release_assets import (
     verify_python_metadata,
     version,
 )
+from release_gate import authorize
+
+
+class DispatchAuthorization(unittest.TestCase):
+    def setUp(self):
+        self.sha = "a" * 40
+        self.manifest = "b" * 64
+        self.context = {
+            "GITHUB_REPOSITORY": "wauprianto/StatCore",
+            "GITHUB_ACTOR": "wauprianto",
+            "GITHUB_TRIGGERING_ACTOR": "wauprianto",
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": self.sha,
+        }
+
+    def test_github_requires_exact_commit_manifest_and_owner_dispatch(self):
+        authorize("github", self.sha, self.manifest, self.context)
+        invalid = {
+            "GITHUB_REPOSITORY": "fork/StatCore",
+            "GITHUB_ACTOR": "github-actions[bot]",
+            "GITHUB_TRIGGERING_ACTOR": "someone-else",
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_REF": "refs/heads/codex/release",
+            "GITHUB_SHA": "c" * 40,
+        }
+        for key, value in invalid.items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                authorize("github", self.sha, self.manifest, dict(self.context, **{key: value}))
+        for commit, manifest in (
+            ("main", self.manifest),
+            (self.sha, ""),
+            (self.sha, "g" * 64),
+            (self.sha, "b" * 63),
+        ):
+            with self.assertRaises(ValueError):
+                authorize("github", commit, manifest, self.context)
+        with self.assertRaises(ValueError):
+            authorize("github", self.sha, self.manifest, self.context, "pypi")
+
+    def test_registry_only_accepts_approved_exact_tag_and_destinations(self):
+        tagged = dict(self.context, GITHUB_REF="refs/tags/v1.2.1")
+        for destination in ("testpypi", "pypi", "npm"):
+            authorize("registry", self.sha, self.manifest, tagged, destination)
+        for ref in ("refs/heads/main", "refs/tags/v1.2.0", "refs/tags/v1.2.2"):
+            with self.assertRaises(ValueError):
+                authorize(
+                    "registry", self.sha, self.manifest, dict(tagged, GITHUB_REF=ref), "pypi"
+                )
+        for destination in ("", "studio", "https://other.example/"):
+            with self.assertRaises(ValueError):
+                authorize("registry", self.sha, self.manifest, tagged, destination)
+        with self.assertRaises(ValueError):
+            authorize("registry", "c" * 40, self.manifest, tagged, "pypi")
+
+
+class WorkflowSeparation(unittest.TestCase):
+    def test_release_workflows_are_explicit_and_never_auto_dispatch(self):
+        paths = Path(".github/workflows")
+        release = (paths / "release-github.yml").read_text(encoding="utf-8")
+        self.assertIn("default: verify", release)
+        self.assertEqual(release.count("if: inputs.mode == 'release'"), 2)
+        self.assertIn("needs: [assemble, attest]", release)
+        self.assertIn("gh attestation verify", release)
+        self.assertIn("create-storage-record: false", release)
+        self.assertNotIn("npm publish", release)
+        self.assertNotIn("gh-action-pypi-publish@", release)
+        for name in ("release-github.yml", "release-python.yml", "release-npm.yml"):
+            text = (paths / name).read_text(encoding="utf-8")
+            events = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+            self.assertTrue(events.startswith("  workflow_dispatch:"))
+            self.assertEqual(
+                [
+                    line
+                    for line in events.splitlines()
+                    if line.startswith("  ") and not line.startswith("    ")
+                ],
+                ["  workflow_dispatch:"],
+            )
+            self.assertNotIn("gh workflow run", text)
+            self.assertNotIn("actions: write", text)
+        for name in ("release-python.yml", "release-npm.yml"):
+            text = (paths / name).read_text(encoding="utf-8")
+            self.assertIn("refs/tags/v1.2.1", text)
+            self.assertIn("needs: release_files", text)
+            self.assertIn("./.github/workflows/verify-bundle.yml", text)
+            self.assertIn("./.github/workflows/verify-registry.yml", text)
+            self.assertIn("environment:", text)
+            self.assertNotIn("contents: write", text)
+        verify = (paths / "verify-bundle.yml").read_text(encoding="utf-8")
+        self.assertIn("gh attestation verify", verify)
+        self.assertIn("python scripts/registry_check.py testpypi bundle v1.2.1", verify)
 
 
 class RegistryPolling(unittest.TestCase):
@@ -277,11 +369,20 @@ class LaunchChecks(unittest.TestCase):
     def test_registry_rejects_rounding_regressions(self):
         details = {"variance": 0, "sampleSd": 0, "skew": None, "excessKurtosis": None}
         pearson = {"pValue": 3.67552596947861e-8}
+        residuals = [0] * 21
+        for i, expected in (
+            (0, -1.5095717425332857e-8),
+            (10, 1.4530055145290581),
+            (11, -1.4530055145290575),
+            (20, 3.3600934645459555e-7),
+        ):
+            residuals[i] = expected
 
         def run(request):
             fields = {
                 "describe": {"details": details},
                 "pearson": pearson,
+                "regression.probit": {"details": {"devianceResiduals": residuals}},
                 "ttest.welch": {
                     "estimate": {"value": -10 / 3},
                     "decision": "reject",
@@ -297,6 +398,12 @@ class LaunchChecks(unittest.TestCase):
             return {"status": "ok", "provenance": {"sdk": self.version}, **fields}
 
         check_numerics(run, self.version)
+        if tuple(map(int, self.version.split("."))) >= (1, 2, 1):
+            old_value = residuals[0]
+            residuals[0] = -1.4901161193847656e-8
+            with self.assertRaisesRegex(ValueError, "Stable probit"):
+                check_numerics(run, self.version)
+            residuals[0] = old_value
         details["variance"] = 1.93e-34
         with self.assertRaisesRegex(ValueError, "Constant sample variance"):
             check_numerics(run, self.version)

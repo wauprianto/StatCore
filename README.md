@@ -4,9 +4,9 @@
 
 > StatCore **1.2.0** is available on [PyPI](https://pypi.org/project/statcore-labs/1.2.0/) and [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.0). It provides 39 statistical methods, including exact rank inference, distribution-free median and exact binomial intervals, and probit/Poisson regression.
 
-The development branch targets **1.2.1**, a numerical reliability and security candidate. It is not yet published. Build this candidate from the checkout rather than assuming the new registry version is available.
+The source version is **1.2.1**, a numerical reliability and security patch. Check the matching [GitHub Release](https://github.com/wauprianto/StatCore/releases), PyPI/npm versions and Studio deployment independently. Install the exact 1.2.1 registry package only when it is available, or use the verified release archive.
 
-[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.2.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
+[PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.2.1.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
 
@@ -14,10 +14,10 @@ StatCore runs locally. A single result format carries the estimate, decision, sa
 
 Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. Studio 1.2.0 offers 39 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
 
-Install the SDK in a Node 24 ESM project (see [compatibility and supported runtime checks](docs/compatibility.md)):
+Once 1.2.1 is confirmed on npm, install it in a Node 24 ESM project (see [compatibility and supported runtime checks](docs/compatibility.md)):
 
 ```sh
-npm install @wauprianto/statcore@1.2.0
+npm install @wauprianto/statcore@1.2.1
 ```
 
 ```typescript
@@ -32,14 +32,14 @@ console.log(result.pValue);
 
 [Studio guide and supported operations](docs/studio.md) · [TypeScript SDK guide](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
-## Python 1.2.0
+## Python 1.2.1
 
-Use Python 3.11–3.14 in a virtual environment. Install the package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
+Use Python 3.11–3.14 in a virtual environment. Once 1.2.1 is confirmed on PyPI, install the exact package (the distribution name is `statcore-labs`, the import name is `statcore_labs`).
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install statcore-labs==1.2.0
+python -m pip install statcore-labs==1.2.1
 ```
 
 For the CLI examples below, use the [reviewed source checkout](https://github.com/wauprianto/StatCore) or download the corresponding example files.
@@ -79,4 +79,4 @@ Studio can export a **Request JSON** containing the method and inputs. Replay it
 - [Governance](GOVERNANCE.md) · [Conduct](CODE_OF_CONDUCT.md) · [Citation](CITATION.cff)
 - [Release checklist](docs/release.md) · [Roadmap](docs/roadmap.md) · [How to support StatCore](SUPPORT.md)
 
-All 39 method identifiers share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.2.0 installation and verification](docs/releases/v1.2.0.md).
+All 39 method identifiers share a result contract across the SDKs. Distribution operations differ by runtime. For a fixed version, use a tagged checkout and the verified files on [GitHub Releases](https://github.com/wauprianto/StatCore/releases). See [1.2.1 release verification](docs/releases/v1.2.1.md).

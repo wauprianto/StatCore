@@ -313,9 +313,9 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        This guide covers the v1.2.1 source candidate. The published SDKs are
-        currently v1.2.0; use the matching reviewed checkout to reproduce the
-        candidate until the new registry versions are available.
+        This guide matches source v1.2.1. Check the exact SDK versions in each
+        registry before installing. Use the matching verified GitHub release
+        assets or reviewed source checkout when the registry version is unavailable.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -324,24 +324,24 @@ function Install() {
       </p>
       <Code
         source={
-          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.2.0"
+          "python -m venv .venv\n. .venv/bin/activate\npython -m pip install statcore-labs==1.2.1"
         }
       />
       <h2>TypeScript and Studio</h2>
       <p>
-        Use Node 24 with npm 11 to build Studio. The SDK candidate supports Node
+        Use Node 24 with npm 11 to build Studio. The SDK supports Node
         22.12+ in 22.x or Node 24.11+ in 24.x. Install the published SDK or open
         Studio in this browser.
       </p>
-      <Code source={"npm install @wauprianto/statcore@1.2.0"} />
+      <Code source={"npm install @wauprianto/statcore@1.2.1"} />
       <h2>Source checkout and examples</h2>
       <p>
-        Use the v1.2.0 tag to reproduce the published SDKs. For the candidate,
-        run these build commands in the matching reviewed source checkout.
+        Check that the matching v1.2.1 GitHub release exists before cloning
+        the tag. Otherwise use the reviewed source checkout.
       </p>
       <Code
         source={
-          "git clone --branch v1.2.0 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
+          "git clone --branch v1.2.1 --depth 1 https://github.com/wauprianto/StatCore.git\ncd StatCore\npython -m pip install ./packages/python\nnpm ci\nnpm run dev"
         }
       />
       <a className="jump" href="#requests">
