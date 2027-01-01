@@ -112,6 +112,32 @@ def check_numerics(run_request, v):
             "Tiny CI bounds",
         )
         print("Verified translated Welch decision and scaled mean interval")
+    if tuple(map(int, v.split("."))) >= (1, 2, 1):
+        probit = run_request(
+            {
+                "method": "regression.probit",
+                "params": {
+                    "x": [[i] for i in range(-10, 11)],
+                    "y": [0] * 10 + [1, 0] + [1] * 9,
+                },
+            }
+        )
+        require(
+            probit["status"] == "ok" and probit["provenance"]["sdk"] == v,
+            "Finite near-separated probit status",
+        )
+        residuals = probit["details"]["devianceResiduals"]
+        for i, expected in (
+            (0, -1.5095717425332857e-8),
+            (10, 1.4530055145290581),
+            (11, -1.4530055145290575),
+            (20, 3.3600934645459555e-7),
+        ):
+            require(
+                math.isclose(residuals[i], expected, rel_tol=1e-8, abs_tol=0),
+                "Stable probit deviance residual",
+            )
+        print("Verified finite probit deviance residuals against independent score roots")
 
 
 def query(url, timeout=20):

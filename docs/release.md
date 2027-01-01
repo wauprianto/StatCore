@@ -5,7 +5,20 @@
 1. Review the API, [compatibility policy](compatibility.md), licensing, package ownership, citation, changelog, method registry and versioned notes. Authorize each publication destination before acting.
 2. Require successful Python, Studio, security and CodeQL runs for the pull request and the final merge commit. Investigate every security finding. Compare the exact Git tree, the release files and live Studio with the reviewed source.
 3. Inspect both CI archives. The Python archive includes a wheel, source distribution and CycloneDX inventory of the pinned Linux verification environment, including development tools. Consumers resolve NumPy and SciPy separately. The other archive includes the ESM package, a comparison summary and a production dependency inventory for the browser workspace. The TypeScript SDK has no runtime dependencies.
-4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle v1.2.0` from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
+4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle vX.Y.Z` with the exact approved version from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
+
+## 1.2.1 GitHub-only release gate
+
+For v1.2.1, discard the obsolete automatic launch chain on the development branch. Historical tags and releases remain immutable. No branch creation, push, pull request, merge, or tag event publishes a release.
+
+1. Review and merge the scoped workflows, then require all four push workflows on the exact reviewed main SHA. Read and hash the two CI ZIPs, assemble the seven-file bundle and calculate the SHA-256 of its SHA256SUMS. Review the matching release notes. The artifact lifetime is three days.
+2. Explicitly dispatch **GitHub release 1.2.1** on main with the reviewed commit and manifest digest. Use mode `verify` first to verify the exact CI artifacts and replay all reference checks (only the workflow's evidence artifact is uploaded; no tag, release or attestation).
+3. After the verified result and separate release authorization, dispatch mode `release` with the same commit and manifest. The workflow rechecks all main CI evidence and tag absence. It attests all seven files via a separate job, cryptographically verifies those attestations against the exact source and signer workflow, creates the lightweight tag at the approved commit and downloads the draft to compare the uploaded bytes. Only then does it make the GitHub release stable. There is no automatic registry dispatch or deployment.
+4. Check the resulting tag SHA, stable release and seven file hashes. A failed or interrupted release must be investigated; do not overwrite an existing tag or change its target. If a tag/draft was already created, obtain specific authorization for a verified recovery rather than rerunning blindly.
+5. TestPyPI, PyPI and npm each need separate explicit authorization and a manual workflow dispatch on the exact v1.2.1 tag with its commit and manifest. The specific Python destination or npm stable channel is selected at dispatch. The workflows require the stable GitHub release, original source, checksum and all seven signed attestations. They use only existing registry environments and OIDC trusted publishing; the publication step receives the approved files only. Verify TestPyPI digest and clean install before either production registry. Post-publication verification checks exact bytes and the installed numerical API, including the corrected probit residuals. No environment, variable or token is enabled by this workflow change.
+6. Studio production remains independent. Verify and deploy it only with separate approval after production SDK versions are confirmed.
+
+The release gate checks repository, owner, triggering actor, dispatch event, exact branch or tag, reviewed commit SHA, and manifest format. Only an actual successful verify/assemble or publication job establishes completion; a skipped gate is not a release. Existing GitHub tag rulesets and registry environment protections remain in force.
 
 ## One-time 1.2.0 launch (completed)
 
@@ -46,7 +59,7 @@ The maintainer-approved 1.1.0 launch uses the same immutable reviewed-main, rele
 
 ## Other versions
 
-Keep `STATCORE_RELEASE_ENABLED` and `STATCORE_NPM_RELEASE_ENABLED` unset except for explicitly authorized manual dispatches on other reviewed tags. Their workflows require matching versions, trusted publishers and the corresponding GitHub environments. Verify TestPyPI before production and reserve `latest` for approved stable npm versions. Recheck the publication plan and remove obsolete launch jobs before the next stable release.
+Keep `STATCORE_RELEASE_ENABLED` and `STATCORE_NPM_RELEASE_ENABLED` unset. The development-branch workflows are scoped to v1.2.1 only; future versions require separately reviewed launch workflow changes and successful CI, exact version, commit and signed manifest bindings. Verify TestPyPI before production and reserve `latest` for approved stable npm versions. Do not dispatch historical workflows or recreate historical tags.
 
 References include [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/), [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) and [GitHub attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
 

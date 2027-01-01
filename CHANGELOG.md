@@ -1,12 +1,12 @@
 # Changelog
 
-## 1.2.1 · Numerical reliability and security (candidate, not published)
+## 1.2.1 · Numerical reliability and security
 
 - Preserve small TypeScript probit likelihood terms using a stable normal-tail complement; validate finite near-separated fits and extreme residuals against independent SciPy score roots.
 - Extend cross-SDK boundary checks for exact ranks, analytic tails, near-dependent regression designs and Poisson limitations.
 - Add Node LTS engine metadata and test the same ESM archive at Node 22.12.0, current 22.x, 24.11.0 and current 24.x; clarify browser coverage and remaining physical-device checks.
 - Preserve the blocking local CodeQL gate and add scoped dashboard uploads for trusted upstream runs. Refresh SHA-pinned checkout and artifact actions to their reviewed Node 24 releases.
-- Keep all 39 methods, request defaults and v1 schemas. No release, registry publication or Studio deployment is authorized by this candidate.
+- Keep all 39 methods, request defaults and v1 schemas. GitHub release, registry publication and Studio deployment are separately authorized.
 
 ## 1.2.0 · Exact Inference & Generalized Linear Models (2026-12-31)
 
