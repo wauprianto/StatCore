@@ -103,6 +103,19 @@ def test_near_separation_and_large_count_stability():
     fit = probit(x, near)
     assert fit["status"] == "ok"
     assert fit["details"]["coefficients"][1]["estimate"] == pytest.approx(0.7815638386327889)
+    # Independent original-unit score root and stable log_ndtr.
+    assert fit["details"]["devianceResiduals"][0] == pytest.approx(
+        -1.5095717425332857e-08, rel=1e-8, abs=0
+    )
+    assert fit["details"]["devianceResiduals"][10] == pytest.approx(
+        1.4530055145290581, rel=1e-8, abs=0
+    )
+    assert fit["details"]["devianceResiduals"][11] == pytest.approx(
+        -1.4530055145290575, rel=1e-8, abs=0
+    )
+    assert fit["details"]["devianceResiduals"][-1] == pytest.approx(
+        3.3600934645459555e-07, rel=1e-8, abs=0
+    )
     quasi = probit([[0]] * 4 + [[1]] * 4, [0, 0, 0, 1, 1, 1, 1, 1])
     assert quasi["error"]["code"] == "DEGENERATE_VARIANCE"
     counts = [900_000_000 + i % 3 for i in range(21)]

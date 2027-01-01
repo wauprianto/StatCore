@@ -96,7 +96,7 @@ with (
     assert page.evaluate(
         """() => getComputedStyle(document.querySelector('.btn.primary')).transitionDuration === '0s'"""
     )
-    expect(page.locator(".desktop-masthead")).to_contain_text("v1.2.0")
+    expect(page.locator(".desktop-masthead")).to_contain_text("v1.2.1")
     expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
         "aria-expanded", "true"
     )

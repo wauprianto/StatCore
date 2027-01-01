@@ -1,6 +1,6 @@
 {
   "name": "@wauprianto/statcore",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "description": "StatCore local statistical methods for TypeScript and ESM",
   "type": "module",
@@ -27,5 +27,8 @@
     "directory": "packages/typescript"
   },
   "homepage": "https://github.com/wauprianto/StatCore",
-  "bugs": "https://github.com/wauprianto/StatCore/issues"
+  "bugs": "https://github.com/wauprianto/StatCore/issues",
+  "engines": {
+    "node": "^22.12.0 || ^24.11.0"
+  }
 }

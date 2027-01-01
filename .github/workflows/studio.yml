@@ -10,9 +10,9 @@ permissions:
 jobs:
   studio:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -41,7 +41,40 @@ jobs:
           npm sbom --package-lock-only --sbom-format cyclonedx --omit=dev > dist/studio.cdx.json
           cd dist
           sha256sum *.tgz *.json > SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22.12.0"
+          package-manager-cache: false
+      - name: Verify SDK runtime Node 22.12.0
+        env:
+          npm_config_engine_strict: "true"
+        run: |
+          node --version
+          node --test tests/js/*.test.mjs
+          node scripts/smoke-js.mjs dist/*.tgz
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Verify SDK runtime Node 22
+        env:
+          npm_config_engine_strict: "true"
+        run: |
+          node --version
+          node --test tests/js/*.test.mjs
+          node scripts/smoke-js.mjs dist/*.tgz
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24.11.0"
+          package-manager-cache: false
+      - name: Verify SDK runtime Node 24.11.0
+        env:
+          npm_config_engine_strict: "true"
+        run: |
+          node --version
+          node --test tests/js/*.test.mjs
+          node scripts/smoke-js.mjs dist/*.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: statcore-typescript
           retention-days: 3
@@ -54,7 +87,7 @@ jobs:
       matrix:
         browser: [firefox, webkit]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce

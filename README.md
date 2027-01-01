@@ -4,6 +4,8 @@
 
 > StatCore **1.2.0** is available on [PyPI](https://pypi.org/project/statcore-labs/1.2.0/) and [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.0). It provides 39 statistical methods, including exact rank inference, distribution-free median and exact binomial intervals, and probit/Poisson regression.
 
+The development branch targets **1.2.1**, a numerical reliability and security candidate. It is not yet published. Build this candidate from the checkout rather than assuming the new registry version is available.
+
 [PyPI](https://pypi.org/project/statcore-labs/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore) · [Release notes](docs/releases/v1.2.0.md) · [Open Studio](https://statcore-studio.vercel.app/) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md)
 
 StatCore runs locally. A single result format carries the estimate, decision, sample counts, diagnostics and backend versions from Python to the command line. The SDK uses NumPy and SciPy. No account or API key is needed.
@@ -12,7 +14,7 @@ StatCore runs locally. A single result format carries the estimate, decision, sa
 
 Open [Studio](https://statcore-studio.vercel.app/) directly, or from a tagged checkout with Node 24 run `npm ci` then `npm run dev`. Open the local address printed by Vite. Studio 1.2.0 offers 39 methods with synthetic samples or your own CSV, assumption checks, code generation and reproducible exports. Calculations stay in the browser.
 
-Install the SDK in a Node 24 ESM project:
+Install the SDK in a Node 24 ESM project (see [compatibility and supported runtime checks](docs/compatibility.md)):
 
 ```sh
 npm install @wauprianto/statcore@1.2.0
@@ -28,7 +30,7 @@ const result = tTestIndependent({
 console.log(result.pValue);
 ```
 
-[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK 1.2.0](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
+[Studio guide and supported operations](docs/studio.md) · [TypeScript SDK guide](packages/typescript/README.md) · [Changelog](CHANGELOG.md)
 
 ## Python 1.2.0
 

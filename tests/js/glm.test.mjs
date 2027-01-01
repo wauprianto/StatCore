@@ -119,6 +119,17 @@ test("near-separated finite probit stays estimable; quasi-separation and large c
     x,
   );
   near(fit.details.coefficients[1].estimate, 0.7815638386327889);
+  // Independent root of the original-unit SciPy score and log_ndtr:
+  // deviance residuals in the well-classified tails must remain nonzero
+  // and accurate on a relative scale, not merely pass an absolute tolerance.
+  for (const [i, expected] of [
+    [0, -1.5095717425332857e-8],
+    [10, 1.4530055145290581],
+    [11, -1.4530055145290575],
+    [20, 3.3600934645459555e-7],
+  ]) {
+    assert.ok(Math.abs(fit.details.devianceResiduals[i] / expected - 1) < 1e-8);
+  }
   assert.throws(
     () =>
       run(

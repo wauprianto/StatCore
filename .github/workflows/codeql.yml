@@ -11,21 +11,40 @@ jobs:
   review:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
         language: [python, javascript-typescript]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+      - id: analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           output: ${{ runner.temp }}/findings
           upload: never
       - name: Check local CodeQL results
         run: python3 scripts/check_sarif.py "$RUNNER_TEMP/findings"
+      # Preserve the local blocking gate even when publishing findings to the dashboard.
+      # Fork PRs retain the local check, with no write-token or target-event workaround.
+      - name: Report CodeQL findings to GitHub
+        if: >-
+          ${{ !cancelled() && steps.analyze.outcome == 'success' &&
+          github.repository == 'wauprianto/StatCore' &&
+          (github.ref == 'refs/heads/main' ||
+          (github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository)) }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          sarif_file: ${{ runner.temp }}/findings
+          category: /language:${{ matrix.language }}
+          wait-for-processing: true
