@@ -142,6 +142,99 @@ def edge_cases():
     )
 
 
+def p1_edges():
+    """Additional public-API boundary checks with independent analytic references."""
+    for family, params, expected in (
+        ("normal", {"x": 20}, math.erfc(20 / math.sqrt(2)) / 2),
+        ("t", {"x": 1e10, "df": 1}, math.atan(1e-10) / math.pi),
+        ("chi2", {"x": 100, "df": 2}, math.exp(-50)),
+    ):
+        yield (
+            "distribution",
+            dict(family=family, operation="sf", **params),
+            {"estimate.value": expected},
+        )
+    # Rank allocation enumeration yields inclusive tails 10/20 and 13/20.
+    # Signed-rank enumeration gives 14/16 and 4/16, omitting one zero.
+    for method, a, b, stat, tails, permutations in (
+        ("rank.mannwhitney_exact", [1, 1, 3], [1, 2, 2], 4, (10, 13), 20),
+        ("rank.wilcoxon_exact", [1, 4, 4, 9, 2], [3, 2, 4, 6, 1], 7.5, (14, 4), 16),
+    ):
+        lo, hi = (v / permutations for v in tails)
+        for alternative, expected in (
+            ("less", lo),
+            ("greater", hi),
+            ("two-sided", min(1, 2 * min(lo, hi))),
+        ):
+            yield (
+                method,
+                dict(group_a=a, group_b=b, alternative=alternative),
+                {
+                    "statistic": stat,
+                    "pValue": expected,
+                    "details.permutations": str(permutations),
+                },
+            )
+    # Near-dependent columns (not exactly identical): never report trustworthy inference.
+    x = [[i, i + (i % 2) * 1e-12] for i in range(10)]
+    binary = [0, 1, 0, 1, 1, 0, 0, 1, 0, 1]
+    count = [0, 12, 0, 1, 0, 20, 0, 3, 0, 30]
+    for method in (
+        "regression.linear",
+        "regression.linear_hc3",
+        "regression.logistic",
+        "regression.probit",
+        "regression.poisson",
+    ):
+        y = binary if method in ("regression.logistic", "regression.probit") else count
+        yield method, dict(x=x, y=y), {"error.code": "DEGENERATE_VARIANCE"}
+    # Finite near-separation and overdispersion: original-unit SciPy score roots.
+    yield (
+        "regression.probit",
+        dict(x=[[i] for i in range(-10, 11)], y=[0] * 10 + [1, 0] + [1] * 9),
+        {"details.coefficients.1.estimate": 0.7815638386327889},
+    )
+    yield (
+        "regression.probit",
+        dict(x=[[i] for i in range(8)], y=[0] * 4 + [1] * 4),
+        {"error.code": "DEGENERATE_VARIANCE"},
+    )
+    yield (
+        "regression.poisson",
+        dict(x=[[i] for i in range(8)], y=[0] * 8),
+        {"error.code": "DEGENERATE_VARIANCE"},
+    )
+    yield (
+        "regression.poisson",
+        dict(
+            x=[
+                [1, 0],
+                [2, 1],
+                [4, 0],
+                [5, 2],
+                [5, 1],
+                [7, 3],
+                [8, 1],
+                [9, 0],
+                [11, 4],
+                [13, 4],
+            ],
+            y=count,
+        ),
+        {
+            "details.dispersion": 10.310725113117414,
+            "statistic": 50.95322590798952,
+            "warnings": ["POISSON_OVERDISPERSION"],
+        },
+    )
+    # Unknown exposure parameters must not be silently ignored.
+    yield (
+        "regression.poisson",
+        dict(x=[[i] for i in range(10)], y=count, exposure=[1] * 10),
+        {"error.code": "INVALID_INPUT_OR_RANGE"},
+    )
+
+
 def penguins():
     report = json.loads(
         subprocess.check_output(
@@ -213,6 +306,8 @@ for method, params, _ in reference:
     )
 for i, (m, p, t) in enumerate(edge_cases()):
     cases[f"edge/{i}/{m}"] = m, p, t
+for i, (m, p, t) in enumerate(p1_edges()):
+    cases[f"p1-edge/{i}/{m}"] = m, p, t
 for m, p, t in penguins():
     cases[f"penguins/{m}"] = m, p, t
 requests = [dict(method=m, params=p) for m, p, _ in cases.values()]

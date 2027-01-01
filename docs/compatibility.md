@@ -1,15 +1,19 @@
 # API v1 compatibility and migration
 
-This guide covers both SDKs at `1.2.0`. Check the target registry for that version before upgrading. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
+This guide covers the API at the published `1.2.0` release and the `1.2.1` development candidate. Check the exact registry package before upgrading; runtime metadata and CI additions on the development branch do not change an already published archive. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
 | Python SDK and CLI | CPython 3.11–3.14 | Linux tests, pinned 3.12 reference environment and clean wheel/sdist installs |
 | macOS 15 (Intel) and Windows | CPython 3.12 | CLI replay and adapter smoke test |
-| TypeScript SDK | Node 24, ESM, TypeScript 7.1 | Declarations, clean archive and example consumer |
-| Studio and docs | Modern browser with modules, workers and structured data | Chromium at five viewport widths. Safari, Firefox and assistive technologies still need separate checks |
+| TypeScript SDK | Node 22.12+ (22.x) or 24.11+ (24.x), ESM, TypeScript 7.1 | Candidate CI executes the JS suite and installs the same clean archive at both LTS floors and current 22.x/24.x; the original 1.2.0 archive was verified with Node 24. |
+| Studio and docs | Modern browser with modules, workers and structured data | Playwright Chromium at six viewport widths; separate Firefox and WebKit E2E/keyboard checks. WebKit is not proof of Safari on physical Apple devices. Assistive technologies and physical devices still require separate checks. |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
+
+## Updating from 1.2.0 (1.2.1 candidate)
+
+The candidate keeps all 39 identifiers and the v1 wire schema. TypeScript probit now preserves the small normal-tail likelihood and nonzero deviance residuals of well-classified observations. Rerun affected near-separated binary fits after release. The Python likelihood already used a stable log CDF; no change to its method is required. The patch does not extend the documented finite-solution constraints.
 
 ## Updating from 1.1.3
 

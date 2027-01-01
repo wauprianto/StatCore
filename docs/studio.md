@@ -75,7 +75,7 @@ python -m playwright install chromium
 npm run e2e
 ```
 
-Smoke tests install an npm tarball offline into an empty directory, compile a strict consumer and run it. Parity tests compare schema-validated results except runtime provenance. Chromium exercises the built site at widths 375, 768, 860, 1121 and 1440 and blocks requests outside its static file list. This checks the tested flows in Chromium. Other browsers, screen readers and physical devices need separate verification.
+Smoke tests install an npm tarball offline into an empty directory, compile a strict consumer and run it. Parity tests compare schema-validated results except runtime provenance. Chromium exercises the built site at widths 320, 375, 768, 860, 1121 and 1440 and blocks requests outside its static file list. CI also runs E2E and keyboard checks using Playwright Firefox and WebKit (run with `STATCORE_BROWSER=firefox npm run e2e` or `STATCORE_BROWSER=webkit npm run e2e` after installing that browser). Playwright WebKit is not a substitute for physical Safari/iOS testing; physical Android/iOS and screen readers remain separate verification.
 
 
 ## V3 research tools

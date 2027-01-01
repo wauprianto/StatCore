@@ -55,7 +55,8 @@ function values(a: number[][], y: number[], b: number[], probit: boolean) {
     if (probit) {
       const sign = 2 * y[i] - 1,
         t = sign * v,
-        loss = -Math.log(sf(-t)),
+        // For t >= 0, log1p retains the small complement even when Phi(t) rounds to 1.
+        loss = t >= 0 ? -Math.log1p(-sf(t)) : -Math.log(sf(-t)),
         pdf = density(v);
       const mills = Math.exp((-t * t) / 2 - 0.5 * Math.log(2 * Math.PI) + loss);
       const w = mills * (mills + t),

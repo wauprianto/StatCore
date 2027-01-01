@@ -313,8 +313,9 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        This guide covers StatCore v1.2.0. Confirm that the matching package
-        version is available in the registry before installing.
+        This guide covers the v1.2.1 source candidate. The published SDKs are
+        currently v1.2.0; use the matching reviewed checkout to reproduce the
+        candidate until the new registry versions are available.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -328,15 +329,15 @@ function Install() {
       />
       <h2>TypeScript and Studio</h2>
       <p>
-        Use Node 24 with npm 11 in an ESM project. Install the published SDK or
-        open Studio in this browser.
+        Use Node 24 with npm 11 to build Studio. The SDK candidate supports Node
+        22.12+ in 22.x or Node 24.11+ in 24.x. Install the published SDK or open
+        Studio in this browser.
       </p>
       <Code source={"npm install @wauprianto/statcore@1.2.0"} />
       <h2>Source checkout and examples</h2>
       <p>
-        Use the matching tagged source checkout to build the SDKs and run the
-        same methods locally. The 1.2.0 tag is created by the reviewed release
-        workflow.
+        Use the v1.2.0 tag to reproduce the published SDKs. For the candidate,
+        run these build commands in the matching reviewed source checkout.
       </p>
       <Code
         source={
@@ -495,7 +496,7 @@ function Docs() {
           <img src="/scientific-mark.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.2.0</code>
+        <code>v1.2.1</code>
         <button
           className="docs-theme"
           aria-label="Change documentation theme"
