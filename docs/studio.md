@@ -1,10 +1,10 @@
 # StatCore Studio and TypeScript · API v1
 
-Studio is a static React application. The TypeScript engine runs inside a dedicated Web Worker. No Python server, database, API key or external font service is required.
+Studio is a static React application. The TypeScript engine runs inside a dedicated Web Worker. [Version 1.2.1](releases/v1.2.1.md) corrects small probit residuals. When reproducing a fit, check `provenance.sdk` in the exported JSON. No Python server, database, API key or external font service is required.
 
 ## Run locally
 
-Use Node 24 and npm 11 from the repository root.
+Use Node 24.11+ within 24.x and npm 11 from the repository root.
 
 ```sh
 npm ci
@@ -78,11 +78,11 @@ npm run e2e
 Smoke tests install an npm tarball offline into an empty directory, compile a strict consumer and run it. Parity tests compare schema-validated results except runtime provenance. Chromium exercises the built site at widths 320, 375, 768, 860, 1121 and 1440 and blocks requests outside its static file list. CI also runs E2E and keyboard checks using Playwright Firefox and WebKit (run with `STATCORE_BROWSER=firefox npm run e2e` or `STATCORE_BROWSER=webkit npm run e2e` after installing that browser). Playwright WebKit is not a substitute for physical Safari/iOS testing; physical Android/iOS and screen readers remain separate verification.
 
 
-## V3 research tools
+## Research tools
 
 Open Modeling & groups, Rank methods, or Research methods in the left navigation. Regression accepts one predictor observation per line, with one numeric/binary outcome per observation; CSV import supports choosing an outcome and multiple numeric predictors. Do not include a constant/intercept column. ANOVA and Kruskal–Wallis accept one independent group per line. Resampling exposes repetitions and seed. Bayesian output labels the posterior credible interval. Multiple correction lists original and adjusted p-values. The Details tab exposes the complete diagnostics and assumptions; the Export menu offers a reproducible Markdown report with original inputs and provenance. Review reports for private data before sharing. See [Advanced methods](advanced.md).
 
 
 ## Research Intelligence (1.1)
 
-Version 1.1 adds a design-first method selector, Normal Q–Q plot with point inspection, group-value and IQR plots, Spearman scatterplot, VIF and Holm-adjusted comparison tables, HC3 coefficient inference, and bilingual result interpretation. Research reports include the exact request, complete result, assumptions and version provenance. VIF CSV import selects predictors only; no outcome is needed. See [the new methods](research-intelligence.md) and [reproducible case study](research-case-study.md). Check the hosted Studio version; version 1.0 does not include these additions.
+Version 1.1 adds a design-first method selector, Normal Q–Q plot with point inspection, group-value and IQR plots, Spearman scatterplot, VIF and Holm-adjusted comparison tables, HC3 coefficient inference, and bilingual result interpretation. Research reports include the exact request, complete result, assumptions and version provenance. VIF CSV import selects predictors only; no outcome is needed. See [the method guide](research-intelligence.md) and [reproducible case study](research-case-study.md). Check the hosted Studio version; version 1.0 does not include these additions.

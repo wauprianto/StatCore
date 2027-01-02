@@ -1,6 +1,6 @@
 # Method guide
 
-All 39 method identifiers in StatCore 1.2.0 are available as `statcore_labs.analyze(method, **params)`. For CLI use `statcore test METHOD --input params.json`. Supply just the parameter object in that file. The shared wire format wraps it as `{"method":"ttest.welch","params":{"group_a":[1,2],"group_b":[3,5]}}`. The registry lists direct Python call paths. JSON Schema validates the message shape. Python validates method-specific combinations and mathematical constraints.
+All 39 method identifiers in StatCore 1.2.1 are available as `statcore_labs.analyze(method, **params)`. For CLI use `statcore test METHOD --input params.json`. Supply just the parameter object in that file. The shared wire format wraps it as `{"method":"ttest.welch","params":{"group_a":[1,2],"group_b":[3,5]}}`. The [registry](../packages/contracts/methods.json) lists direct Python call paths. See the [runtime matrix](studio.md#supported-surface) for the subset of distribution operations available to TypeScript and Studio. JSON Schema validates the message shape. Python validates method-specific combinations and mathematical constraints.
 
 For arrays use finite one-dimensional numbers. The default nan_policy is raise. With omit, NaN and None are dropped, jointly for paired samples. Infinities are invalid. Check sampleSizes and possible selection bias. Tests use alpha 0.05 unless supplied, with two-sided, greater or less alternatives where supported. Direction refers to A minus B. H0 shows the boundary for one-sided tests. Decisions compare unrounded p to alpha with equality counted as rejection. Interpret the magnitude and uncertainty alongside the decision.
 
@@ -42,12 +42,12 @@ Check status before using results. Invalid requests return a stable error code. 
 Technical references include [SciPy t-test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html), [Pearson correlation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html) and [NumPy quantile](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html).
 
 
-## V3 advanced methods
+## Regression, groups and resampling
 
 See [Advanced statistical intelligence](advanced.md) for regression, ANOVA, rank tests, bounded resampling, Bayesian proportions and multiplicity correction.
 
 
-The original 25 stable identifiers remain supported; new diagnostics and advanced results are documented in the [Research Intelligence guide](research-intelligence.md).
+The [Research Intelligence guide](research-intelligence.md) covers diagnostics, Spearman correlation, Hedges’ g, HC3 and adjusted pairwise comparisons.
 
 ## Numerical range (1.1.3)
 
@@ -75,4 +75,4 @@ Both methods automatically include an intercept, center/scale predictors interna
 
 Both test the slope vector against the intercept-only model via an asymptotic likelihood-ratio chi-square. They report coefficient z tests and nominal Wald intervals, in-sample fit, deviance and residual diagnostics; do not treat Brier score, likelihood, AIC/BIC or R² alone as out-of-sample predictive evidence.
 
-The 1.2.1 candidate corrects cancellation in TypeScript probit's log likelihood and deviance residuals for well-classified observations. Python already evaluates the log normal CDF directly. Very small finite residuals still do not prove a model's predictive validity. Near-dependent standardized designs are rejected at the QR-rank tolerance; designs above that tolerance may nevertheless be ill-conditioned, so review collinearity and stability. Poisson exposure durations must be comparable under the modeled count mean; differing exposure requires an offset model not supplied here. The overdispersion warning does not automatically adjust inference.
+[Version 1.2.1](releases/v1.2.1.md) corrects cancellation in TypeScript probit's log likelihood and deviance residuals for well-classified observations. Python already evaluates the log normal CDF directly. Very small finite residuals still do not prove a model's predictive validity. Near-dependent standardized designs are rejected at the QR-rank tolerance; designs above that tolerance may nevertheless be ill-conditioned, so review collinearity and stability. Poisson exposure durations must be comparable under the modeled count mean; differing exposure requires an offset model not supplied here. The overdispersion warning does not automatically adjust inference.

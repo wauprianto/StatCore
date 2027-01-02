@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.2.1 · Numerical reliability and security
+## 1.2.1 · Numerical reliability and security (2027-01-01)
+
+[Release evidence](docs/releases/v1.2.1.md) · [GitHub release](https://github.com/wauprianto/StatCore/releases/tag/v1.2.1) · [PyPI](https://pypi.org/project/statcore-labs/1.2.1/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.1)
 
 - Preserve small TypeScript probit likelihood terms using a stable normal-tail complement; validate finite near-separated fits and extreme residuals against independent SciPy score roots.
 - Extend cross-SDK boundary checks for exact ranks, analytic tails, near-dependent regression designs and Poisson limitations.

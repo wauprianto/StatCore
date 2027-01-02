@@ -56,6 +56,10 @@ statcore run --input examples/request.json --format json
 
 This example is not a validation claim for every dataset. The design must justify independent observations, and the t test is not a causal inference by itself. For paired samples, use a paired method rather than silently dropping the pairing. Keep the assumptions, effect size and interval with the p-value. See [methods](methods.md), [validation](validation.md) and [compatibility](compatibility.md).
 
+### From an Indonesian CSV to the same Welch test
+
+The [IndoDataKit research walkthrough](https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.en.md) uses the same ten scores as rupiah amounts. It shows how to preserve decimal commas and group order before exporting a request. IndoDataKit 1.1.0 tests seven request types with StatCore 1.1.2 and 1.2.0. Use its documented environment to reproduce that combination separately from this SDK’s 1.2.1 examples.
+
 ### Find a first contribution
 
 The issue tracker is the source of truth for available work. Search [open issues](https://github.com/wauprianto/StatCore/issues) and the [good first issue filter](https://github.com/wauprianto/StatCore/labels/good%20first%20issue). An empty list simply means no task has been labeled yet. Propose a small task with its acceptance criteria if no issue fits. These are **suggested starter tasks**, not claims of open issues or promised assignments.
@@ -97,6 +101,10 @@ statcore run --input examples/request.json --format json
 ```
 
 Hasil ini bukan bukti validasi untuk seluruh dataset. Asumsi independensi observasi harus ditopang oleh desain penelitian. Uji t saja tidak membuktikan hubungan sebab akibat. Untuk sampel berpasangan, gunakan metode berpasangan dan pertahankan urutan pasangan. Lihat [metode](methods.md), [validasi](validation.md) dan [kompatibilitas](compatibility.md).
+
+### Dari CSV rupiah ke uji Welch
+
+[Panduan riset IndoDataKit](https://github.com/wauprianto/IndoDataKit/blob/main/docs/research.id.md) memakai sepuluh nilai yang sama dalam format rupiah. Periksa pemisah desimal dan urutan kelompok sebelum mengekspor masukan. IndoDataKit 1.1.0 menguji tujuh bentuk masukan dengan StatCore 1.1.2 dan 1.2.0. Gunakan lingkungan terpisah untuk mengulang kombinasi tersebut.
 
 ### Kontribusi pertama
 

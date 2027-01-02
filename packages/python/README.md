@@ -17,7 +17,7 @@ StatCore is an open-source statistical computing toolkit for students, researche
 
 **StatCore 1.2.1** is a numerical reliability and security patch preserving all 39 method identifiers, including exact rank inference, exact median/binomial intervals, probit and Poisson regression. See the [versioned release history and assets](https://github.com/wauprianto/StatCore/releases).
 
-Use Python 3.11–3.14 in a virtual environment. Check [PyPI](https://pypi.org/project/statcore-labs/) for the exact package version before using the registry command below; otherwise install the verified matching GitHub release wheel or reviewed source checkout.
+Use Python 3.11–3.14 in a virtual environment. Install the [1.2.1 wheel from PyPI](https://pypi.org/project/statcore-labs/1.2.1/) with the commands below. The [release record](https://github.com/wauprianto/StatCore/blob/main/docs/releases/v1.2.1.md) links the package checks and installation results.
 
 ```bash
 python -m venv .venv
@@ -27,7 +27,7 @@ python -m pip install statcore-labs==1.2.1
 
 Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`.
 
-The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis, pin the exact SDK version recorded in the result's provenance, including `statcore-labs==1.2.1` for this source version.
+The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis, pin the exact SDK version recorded in the result's provenance, including `statcore-labs==1.2.1` for this release.
 
 ## Quick start
 
@@ -137,7 +137,7 @@ Record the input data version or digest, method parameters, missing-data rules, 
 
 ## Numerical validation and research quality
 
-StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The reviewed 1.2.1 numerical patch covered **567 cross-runtime cases**, **203 reference and API checks**, 333 Python tests, 81 TypeScript tests per checked Node runtime and all **39 method identifiers**. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
+StatCore's verification includes independent analytical examples, SciPy references, property tests, frozen R reference values and seeded cross-SDK comparisons. The [1.2.1 verification run](https://github.com/wauprianto/StatCore/actions/runs/53113689936) and [Python CI](https://github.com/wauprianto/StatCore/actions/runs/53113689964) covered **567 cross-runtime cases**, **203 reference and API checks**, 333 Python tests, 81 TypeScript tests per checked Node runtime and all **39 method identifiers**. These are finite checks with documented tolerances, not a claim of correctness for every dataset.
 
 - [Validation methodology](https://github.com/wauprianto/StatCore/blob/main/docs/validation.md)
 - [Palmer Penguins reproducible case study](https://github.com/wauprianto/StatCore/blob/main/docs/research-case-study.md)
@@ -156,4 +156,4 @@ Float64 arithmetic, extreme inputs, sampling assumptions and model limitations c
 
 Licensed under the [MIT License](https://github.com/wauprianto/StatCore/blob/main/LICENSE).
 
-If StatCore helps your work, consider [supporting future open-source maintenance](https://github.com/sponsors/wauprianto). All released methods remain available under the same open-source license.
+[Sponsor Prian on GitHub](https://github.com/sponsors/wauprianto) to help maintain independent numerical checks and bilingual lessons, or [contribute a reproducible test](https://github.com/wauprianto/StatCore/blob/main/SUPPORT.md).
