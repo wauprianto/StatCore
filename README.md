@@ -47,6 +47,8 @@ The figures above come from the [1.2.3 Python and TypeScript comparisons](https:
 
 **Native R SDK (0.3.0 candidate):** [install from source and review the complete 39-method catalog](packages/r/README.md). This candidate shares the result vocabulary with Python and TypeScript but has its own version and is not yet published on CRAN. See the [phase-3 validation record](docs/r-sdk-phase3-validation.md) and [CRAN readiness plan](docs/cran-submission.md).
 
+**Experimental Rust engine (0.1.0-alpha.1 candidate):** [native source prototype](packages/rust/README.md) for descriptive moments, Pearson coefficient and Welch statistic components, not full statistical inference or a 39-method SDK. See the [numerical validation, local benchmark and crates.io readiness](docs/rust-engine.md). Not published to crates.io.
+
 <p align="center">
   <a href="packages/python/README.md"><img src="docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
   <a href="packages/typescript/README.md"><img src="docs/assets/readme/tool-ts.svg" alt="TypeScript" width="62"></a>
