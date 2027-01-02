@@ -1,8 +1,8 @@
 # Roadmap
 
-## [1.2.3 source candidate](releases/v1.2.3.md) — under review
+## [1.2.3 released](releases/v1.2.3.md)
 
-Prioritize confirmed numerical defects, scoped Studio/CI hardening and independent regression coverage before deciding on publication. Keep the 39 method IDs and wire schema v1; verify the exact reviewed revision rather than relying on 1.2.1 results. No public distribution is authorized by candidate preparation.
+1.2.3 preserves 39 method IDs and wire schema v1. It carries the 1.2.2 numerical reliability and Studio safeguards and fixes the exact installed CLI release verification. Future releases should continue to require independent regression coverage and full gate verification.
 
 ## [1.2.1 released](releases/v1.2.1.md)
 

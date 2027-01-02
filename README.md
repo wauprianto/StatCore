@@ -13,14 +13,14 @@
 
 <p align="center">
   <a href="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
-  <a href="https://github.com/wauprianto/StatCore/releases/tag/v1.2.1"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.2.1" height="20"></a>
+  <a href="https://github.com/wauprianto/StatCore/releases/tag/v1.2.3"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.2.3" height="20"></a>
   <a href="https://doi.org/10.5281/zenodo.25890500"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25890500.svg" alt="Zenodo DOI 10.5281/zenodo.25890500" height="20"></a>
   <a href="LICENSE"><img src="docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
 </p>
 
 **StatCore** lets you run a statistical test in your browser and reproduce it in Python or TypeScript. A single request keeps the method, data and settings together.
 
-> **Published stable: 1.2.1.** This source checkout targets an unreleased [1.2.3 candidate](docs/releases/v1.2.3.md). Published version badges, install commands, Zenodo citation and validation counts below refer to 1.2.1. Do not install 1.2.3 from a registry or assume Studio is on that version until its release and deployment have been separately verified.
+> **Published stable: 1.2.3.** [GitHub release](https://github.com/wauprianto/StatCore/releases/tag/v1.2.3) · [PyPI](https://pypi.org/project/statcore-labs/1.2.3/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.3) · [verification record](docs/releases/v1.2.3.md). The 1.2.1 Zenodo DOI refers only to that archived version. Studio reports the exact SDK version in result provenance; confirm it when reproducing an analysis.
 
 ## Interactive demo
 
@@ -33,13 +33,13 @@
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="docs/assets/readme/metrics-mobile.svg">
-    <img src="docs/assets/readme/metrics.svg" width="100%" alt="39 Method IDs, 567 Parity cases, 203 Reference & API, 333 Python tests">
+    <img src="docs/assets/readme/metrics.svg" width="100%" alt="39 Method IDs, 583 Parity cases, 203 Reference & API, 548 Python tests">
   </picture>
 </p>
 
 **A small residual can change a model check.** In some nearly separated probit fits, TypeScript rounded tiny residuals to zero. [Version 1.2.1](docs/releases/v1.2.1.md) preserves these differences and checks them against independent SciPy calculations. If you fitted one of these models, [review the upgrade notes](docs/compatibility.md).
 
-The figures above come from the [1.2.1 Python and TypeScript comparisons](https://github.com/wauprianto/StatCore/actions/runs/53113689936) and [Python tests](https://github.com/wauprianto/StatCore/actions/runs/53113689964).
+The figures above come from the [1.2.3 Python and TypeScript comparisons](https://github.com/wauprianto/StatCore/actions/runs/53274899313) and [Python tests](https://github.com/wauprianto/StatCore/actions/runs/53274899368).
 
 ## Run it your way
 
@@ -73,12 +73,12 @@ The interval excludes zero but spans a wide range of effects. With five scores p
 
 ### Python and command line
 
-Use Python 3.11–3.14 in a virtual environment. Install [`statcore-labs`](https://pypi.org/project/statcore-labs/1.2.1/) from PyPI and import it as `statcore_labs`.
+Use Python 3.11–3.14 in a virtual environment. Install [`statcore-labs`](https://pypi.org/project/statcore-labs/1.2.3/) from PyPI and import it as `statcore_labs`.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install statcore-labs==1.2.1
+python -m pip install statcore-labs==1.2.3
 ```
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
@@ -95,10 +95,10 @@ print(result["provenance"])
 
 ### TypeScript and JavaScript
 
-Install the [ESM package](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.1) on Node 22.12+ within 22.x or 24.11+ within 24.x. It includes TypeScript declarations and has no runtime dependencies.
+Install the [ESM package](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.3) on Node 22.12+ within 22.x or 24.11+ within 24.x. It includes TypeScript declarations and has no runtime dependencies.
 
 ```sh
-npm install @wauprianto/statcore@1.2.1
+npm install @wauprianto/statcore@1.2.3
 ```
 
 ```typescript
@@ -118,7 +118,7 @@ console.log(result.estimate, result.confidenceInterval, result.pValue);
 2. Save the request as `my.request.json` and run `statcore run --input my.request.json --locale id --format text`. In a script, pass the parsed JSON to Python `run_request` or TypeScript `runRequest`.
 3. Compare the method, group order, sample counts, interval, warnings and SDK version. Save the input, settings and version together. See the [bilingual walkthrough](docs/community.md).
 
-From a [v1.2.1 checkout](https://github.com/wauprianto/StatCore/tree/v1.2.1), these commands use the included [request](examples/request.json), [CSV](examples/sample.csv) and [parameter file](examples/welch.json).
+From a [v1.2.3 checkout](https://github.com/wauprianto/StatCore/tree/v1.2.3), these commands use the included [request](examples/request.json), [CSV](examples/sample.csv) and [parameter file](examples/welch.json).
 
 ```sh
 statcore run --input examples/request.json --locale id --format text
@@ -138,11 +138,11 @@ statcore test welch --input examples/welch.json --alpha 0.05 --format text --loc
 
 Both SDKs recognize the same method IDs. Distribution operations vary by runtime. For example, binomial calculations and log survival require Python. Check the [runtime matrix](docs/studio.md#supported-surface) before sharing requests.
 
-## Evidence behind 1.2.1
+## Evidence behind 1.2.3
 
-The [cross-runtime run](https://github.com/wauprianto/StatCore/actions/runs/53113689936) compared **567 cases** and ran **203 reference and API checks** across 39 methods. Agreement between implementations can miss a shared error. The [reference suite](docs/validation.md) also compares against analytical results, SciPy and frozen R values. Its tolerances and finite examples define what was checked.
+The [cross-runtime run](https://github.com/wauprianto/StatCore/actions/runs/53274899313) compared **583 cases** and ran **203 reference and API checks** across 39 methods. Agreement between implementations can miss a shared error. The [reference suite](docs/validation.md) also compares against analytical results, SciPy and frozen R values. Its tolerances and finite examples define what was checked.
 
-For a concrete example, the [Palmer Penguins analysis](docs/research-case-study.md) documents why 342 of 344 observations were used and how to check the reported estimates. Inspect the [fixtures](tests/fixtures/reference.json), [Python CI](https://github.com/wauprianto/StatCore/actions/runs/53113689964) or [release evidence](docs/releases/v1.2.1.md) to reproduce the checks.
+For a concrete example, the [Palmer Penguins analysis](docs/research-case-study.md) documents why 342 of 344 observations were used and how to check the reported estimates. Inspect the [fixtures](tests/fixtures/reference.json), [Python CI](https://github.com/wauprianto/StatCore/actions/runs/53274899368) or [release evidence](docs/releases/v1.2.3.md) to reproduce the checks.
 
 ## Cite StatCore
 

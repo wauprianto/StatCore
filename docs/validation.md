@@ -30,9 +30,9 @@ The six new method fixtures use independent explicit enumeration (Mann–Whitney
 Use the [1.2.0 release notes](releases/v1.2.0.md) for model limitations and the exact significance conventions. Successful numerical comparisons do not independently verify a user's study assumptions.
 
 
-## 1.2.3 candidate verification (pending)
+## 1.2.3 release verification
 
-The candidate's regression targets and required validation are listed in [the candidate notes](releases/v1.2.3.md). Retain the existing independent reference and parity tolerances, required security review and release safeguards. Record new observed test counts and outcomes for the exact candidate revision; none of the previous release counts are a substitute for that evidence.
+The exact release main commit passed 548 Python tests (97.63% line, 92.45% branch coverage), 263 TypeScript tests, 583 cross-SDK parity cases, and 203 reference/API checks across 39 methods; all 13 CI jobs succeeded. Independent CI-archive replay also passed 9 boundary cases each through the Python SDK, installed CLI and TypeScript SDK. [Release verification record](releases/v1.2.3.md) links the exact CI and distribution checks. These finite tests do not prove validity of every possible analysis.
 
 ## 1.2.1 boundary and security validation
 

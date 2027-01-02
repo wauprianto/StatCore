@@ -1,6 +1,6 @@
 # StatCore Studio and TypeScript · API v1
 
-Studio is a static React application. The public release is 1.2.1; this checkout targets the unreleased [1.2.3 candidate](releases/v1.2.3.md). The hosted app may advance separately; check the exact SDK version in the exported result before comparing it with a local candidate. The TypeScript engine runs inside a dedicated Web Worker. [Version 1.2.1](releases/v1.2.1.md) corrects small probit residuals. When reproducing a fit, check `provenance.sdk` in the exported JSON. No Python server, database, API key or external font service is required.
+Studio is a static React application. The published SDK release is [1.2.3](releases/v1.2.3.md). The hosted app is deployed separately; check the exact SDK version in the exported result before comparing it with a local build. The TypeScript engine runs inside a dedicated Web Worker. [Version 1.2.1](releases/v1.2.1.md) corrects small probit residuals. When reproducing a fit, check `provenance.sdk` in the exported JSON. No Python server, database, API key or external font service is required.
 
 ## Run locally
 
