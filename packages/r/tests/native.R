@@ -7,7 +7,7 @@ ok <- function(method, ...) {
     r <- statcore_analyze(method, ...)
     stopifnot(identical(r$status, "ok"), is.null(r$error),
               identical(r$provenance$runtime, "r"),
-              identical(r$provenance$sdk, "0.1.0"))
+              identical(r$provenance$sdk, "0.2.0"))
     r
 }
 invalid <- function(method, code, ...) {
@@ -15,7 +15,7 @@ invalid <- function(method, code, ...) {
     stopifnot(identical(r$status, "invalid"), identical(r$error$code, code))
 }
 
-stopifnot(length(statcore_methods()) == 13L, !anyDuplicated(statcore_methods()))
+stopifnot(length(statcore_methods()) == 29L, !anyDuplicated(statcore_methods()))
 a <- c(1, 2, 3, 4, 5)
 b <- c(2, 2, 4, 8, 10)
 d <- ok("describe", values = a)
