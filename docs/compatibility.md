@@ -1,19 +1,19 @@
 # API v1 compatibility and migration
 
-This guide covers the published [StatCore 1.2.1](releases/v1.2.1.md) and the proposed [1.2.3 source candidate](releases/v1.2.3.md). The JSON schema version remains `1.0`. Record the package version separately in result provenance. When upgrading from a release candidate, update the package pin and allow for additional method IDs in newer minor releases.
+This guide covers published [StatCore 1.2.3](releases/v1.2.3.md) and earlier versions. The JSON schema version remains `1.0`; record the exact package version separately in result provenance.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
 | Python SDK and CLI | CPython 3.11–3.14 | Linux tests, pinned 3.12 reference environment and clean wheel/sdist installs |
 | macOS 15 (Intel) and Windows | CPython 3.12 | CLI replay and adapter smoke test |
-| TypeScript SDK | Node 22.12+ (22.x) or 24.11+ (24.x), ESM, TypeScript 7.1 | [Release CI](https://github.com/wauprianto/StatCore/actions/runs/53113689936) executed the JS suite and installed the same clean archive at both LTS floors and current 22.x/24.x; the original 1.2.0 archive was verified with Node 24. |
+| TypeScript SDK | Node 22.12+ (22.x) or 24.11+ (24.x), ESM, TypeScript 7.1 | [Release CI](https://github.com/wauprianto/StatCore/actions/runs/53274899313) executed the JS suite and installed the same clean archive at both LTS floors and current 22.x/24.x; the original 1.2.0 archive was verified with Node 24. |
 | Studio and docs | Modern browser with modules, workers and structured data | Playwright Chromium at six viewport widths; separate Firefox and WebKit E2E/keyboard checks. WebKit is not proof of Safari on physical Apple devices. Assistive technologies and physical devices still require separate checks. |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
 
-## Evaluating the 1.2.3 candidate (not released)
+## Updating from 1.2.1 to 1.2.3
 
-This patch is intended to retain all 39 method identifiers and v1 schemas. Regression targets include numerical stability and input handling. A result that previously appeared successful may need correction or an explicit failure; do not assume old p-values, intervals or decisions are unchanged. Review the [candidate notes](releases/v1.2.3.md) and rerun affected analyses using the reviewed implementation after it passes the required gates. Pin and record the exact SDK version; the published 1.2.1 archive and DOI are not the source for a 1.2.3 result.
+1.2.3 retains all 39 method identifiers and v1 schemas. It carries forward the 1.2.2 numerical stability and input-handling fixes and corrects the release verification process. Previously affected results may need correction or explicit failure; review the [release notes](releases/v1.2.3.md) and rerun analyses. The 1.2.1 archive and DOI are not the source of 1.2.3 results.
 
 ## Updating from 1.2.0 to 1.2.1
 

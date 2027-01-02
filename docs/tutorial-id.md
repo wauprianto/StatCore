@@ -1,8 +1,8 @@
 # Membandingkan dua kelompok dengan Welch
 
-**Status versi:** rilis publik stabil tetap 1.2.1. Kode sumber 1.2.3 di sini masih berupa [kandidat yang belum dirilis](releases/v1.2.3.md). Perintah instalasi dan sitasi pada panduan ini merujuk rilis 1.2.1; jangan mengasumsikan Studio sudah menggunakan kandidat. Cocokkan `provenance.sdk` sebelum membandingkan hasil.
+**Status versi:** rilis SDK publik stabil adalah [1.2.3](releases/v1.2.3.md). Cocokkan `provenance.sdk` saat membandingkan hasil dan gunakan DOI 1.2.1 hanya untuk hasil versi tersebut.
 
-Gunakan Python 3.11–3.14 dalam lingkungan virtual. Instal [StatCore 1.2.1 dari PyPI](https://pypi.org/project/statcore-labs/1.2.1/) dengan `python -m pip install statcore-labs==1.2.1`. Untuk perintah di bawah, buka direktori utama [kode sumber v1.2.1](https://github.com/wauprianto/StatCore/tree/v1.2.1) yang memuat [data sintetis](../examples/welch.json).
+Gunakan Python 3.11–3.14 dalam lingkungan virtual. Instal [StatCore 1.2.3 dari PyPI](https://pypi.org/project/statcore-labs/1.2.3/) dengan `python -m pip install statcore-labs==1.2.3`. Untuk perintah di bawah, buka direktori utama [kode sumber v1.2.3](https://github.com/wauprianto/StatCore/tree/v1.2.3) yang memuat [data sintetis](../examples/welch.json).
 
     statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
 

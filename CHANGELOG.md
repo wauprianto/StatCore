@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.2.3 · Release verification repair (candidate)
+## 1.2.3 · Release verification repair (2027-01-02)
 
-[Candidate release notes](docs/releases/v1.2.3.md). Preserve the 1.2.2 statistical algorithms and all supported method IDs; verify successful CLI calls exit 0 and expected invalid results exit 2. Reject malformed JSON, inconsistent status/exit codes and unrelated process failures. Exercise the exact installed wheel and source archive in CI, including nine boundary cases, before distribution. All publication remains gated.
+[Release notes and verification record](docs/releases/v1.2.3.md). Preserve the 1.2.2 statistical algorithms and all supported method IDs; verify successful CLI calls exit 0 and expected invalid results exit 2. Reject malformed JSON, inconsistent status/exit codes and unrelated process failures. Exercise the exact installed wheel and source archive in CI, including nine boundary cases, before distribution. The original TestPyPI, PyPI, npm and signed bundle checks are recorded in the release notes.
 
 ## 1.2.2 · Numerical reliability and Studio hardening (GitHub and TestPyPI only)
 

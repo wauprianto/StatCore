@@ -1,6 +1,6 @@
 # @wauprianto/statcore
 
-> This source and package target 1.2.3. At release preparation, the verified public stable version is 1.2.1. Registry publication is independent: verify the exact 1.2.3 version on [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.3) before using the command below. Otherwise use the verified prior version 1.2.1 or build from reviewed source with `npm ci` and `npm run sdk`.
+> StatCore 1.2.3 was published on [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.3). See the [versioned verification record](https://github.com/wauprianto/StatCore/blob/main/docs/releases/v1.2.3.md).
 
 Run statistical analyses locally with an ESM package that includes TypeScript declarations and has no runtime dependencies. Use Node 22.12+ within 22.x or 24.11+ within 24.x, or a modern ES2022 browser with a bundler.
 

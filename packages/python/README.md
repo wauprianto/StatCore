@@ -15,11 +15,11 @@ StatCore is an open-source statistical computing toolkit for students, researche
 
 ## Installation
 
-> This source and package target version 1.2.3. At release preparation, the verified public stable version is 1.2.1. Registry publication is a separate decision: verify the exact 1.2.3 release on [PyPI](https://pypi.org/project/statcore-labs/1.2.3/) before using the command below. For source review before publication, use an isolated virtual environment and `python -m pip install ./packages/python` from the reviewed checkout. Historical test counts below refer to 1.2.1.
+> StatCore 1.2.3 was published on [PyPI](https://pypi.org/project/statcore-labs/1.2.3/). See the [versioned verification record](https://github.com/wauprianto/StatCore/blob/main/docs/releases/v1.2.3.md); historical counts identified as 1.2.1 below describe that release.
 
 **StatCore 1.2.3** targets numerical reliability and Studio hardening, retaining all 39 method identifiers, including exact rank inference, exact median/binomial intervals, probit and Poisson regression. See the [versioned release history and assets](https://github.com/wauprianto/StatCore/releases).
 
-Use Python 3.11–3.14 in a virtual environment. When the exact 1.2.3 package is verified on PyPI, install it with the commands below; otherwise use the verified prior version 1.2.1 or the reviewed source. See the [release checklist](https://github.com/wauprianto/StatCore/blob/main/docs/release.md) for the publication and installation gates.
+Use Python 3.11–3.14 in a virtual environment. Install the exact verified package with the commands below; see the [release checklist](https://github.com/wauprianto/StatCore/blob/main/docs/release.md) for the publication and installation gates.
 
 ```bash
 python -m venv .venv
