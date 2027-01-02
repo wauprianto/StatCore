@@ -33,6 +33,7 @@ from release_assets import (
     version,
 )
 from release_gate import authorize
+from release_numerics import candidate_cases, check_122_numerics
 
 
 class DispatchAuthorization(unittest.TestCase):
@@ -73,10 +74,15 @@ class DispatchAuthorization(unittest.TestCase):
             authorize("github", self.sha, self.manifest, self.context, "pypi")
 
     def test_registry_only_accepts_approved_exact_tag_and_destinations(self):
-        tagged = dict(self.context, GITHUB_REF="refs/tags/v1.2.1")
+        tagged = dict(self.context, GITHUB_REF="refs/tags/v1.2.2")
         for destination in ("testpypi", "pypi", "npm"):
             authorize("registry", self.sha, self.manifest, tagged, destination)
-        for ref in ("refs/heads/main", "refs/tags/v1.2.0", "refs/tags/v1.2.2"):
+        for ref in (
+            "refs/heads/main",
+            "refs/tags/v1.2.0",
+            "refs/tags/v1.2.1",
+            "refs/tags/v1.2.3",
+        ):
             with self.assertRaises(ValueError):
                 authorize(
                     "registry", self.sha, self.manifest, dict(tagged, GITHUB_REF=ref), "pypi"
@@ -115,7 +121,7 @@ class WorkflowSeparation(unittest.TestCase):
             self.assertNotIn("actions: write", text)
         for name in ("release-python.yml", "release-npm.yml"):
             text = (paths / name).read_text(encoding="utf-8")
-            self.assertIn("refs/tags/v1.2.1", text)
+            self.assertIn("refs/tags/v1.2.2", text)
             self.assertIn("needs: release_files", text)
             self.assertIn("./.github/workflows/verify-bundle.yml", text)
             self.assertIn("./.github/workflows/verify-registry.yml", text)
@@ -123,7 +129,7 @@ class WorkflowSeparation(unittest.TestCase):
             self.assertNotIn("contents: write", text)
         verify = (paths / "verify-bundle.yml").read_text(encoding="utf-8")
         self.assertIn("gh attestation verify", verify)
-        self.assertIn("python scripts/registry_check.py testpypi bundle v1.2.1", verify)
+        self.assertIn("python scripts/registry_check.py testpypi bundle v1.2.2", verify)
 
 
 class RegistryPolling(unittest.TestCase):
@@ -411,6 +417,50 @@ class LaunchChecks(unittest.TestCase):
         pearson["pValue"] = 0
         with self.assertRaisesRegex(ValueError, "Pearson tail"):
             check_numerics(run, self.version)
+
+    def test_candidate_boundary_replay_rejects_old_defect_outputs(self):
+        expected = {
+            json.dumps({"method": method, "params": params}, sort_keys=True): values
+            for method, params, values in candidate_cases()
+        }
+
+        def simulated(request):
+            values = expected[json.dumps(request, sort_keys=True)]
+            result = {
+                "status": "invalid" if "error.code" in values else "ok",
+                "provenance": {"sdk": "1.2.2"},
+            }
+            for key, value in values.items():
+                current = result
+                parts = key.split(".")
+                for part in parts[:-1]:
+                    current = current.setdefault(part, {})
+                current[parts[-1]] = value
+            return result
+
+        check_122_numerics(simulated, "1.2.2")
+        for method, field, bad_value in (
+            ("ztest.one", "decision", "fail_to_reject"),
+            ("ztest.two", "pValue", 0.07),
+            ("ci.wilson", "confidenceInterval.low", 0),
+            ("distribution", "estimate.value", 0),
+            ("rank.wilcoxon", "status", "ok"),
+        ):
+
+            def broken(request):
+                result = simulated(request)
+                if request["method"] == method and (
+                    result["status"] == "ok" or field == "status"
+                ):
+                    current = result
+                    parts = field.split(".")
+                    for part in parts[:-1]:
+                        current = current[part]
+                    current[parts[-1]] = bad_value
+                return result
+
+            with self.subTest(method=method, field=field), self.assertRaises(ValueError):
+                check_122_numerics(broken, "1.2.2")
 
     def test_sarif_must_be_complete_and_reviewed(self):
         with self.assertRaises(ValueError):

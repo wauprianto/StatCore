@@ -15,21 +15,21 @@ StatCore is an open-source statistical computing toolkit for students, researche
 
 ## Installation
 
-> The published stable version is 1.2.1. This checkout targets the unreleased 1.2.2 candidate; the following installation commands and cited test counts refer to 1.2.1. For candidate work, use an isolated virtual environment and `python -m pip install ./packages/python` from the reviewed source checkout. See [candidate status](https://github.com/wauprianto/StatCore/blob/main/docs/releases/v1.2.2.md).
+> This source and package target version 1.2.2. At release preparation, the verified public stable version is 1.2.1. Registry publication is a separate decision: verify the exact 1.2.2 release on [PyPI](https://pypi.org/project/statcore-labs/1.2.2/) before using the command below. For source review before publication, use an isolated virtual environment and `python -m pip install ./packages/python` from the reviewed checkout. Historical test counts below refer to 1.2.1.
 
-**StatCore 1.2.1** is a numerical reliability and security patch preserving all 39 method identifiers, including exact rank inference, exact median/binomial intervals, probit and Poisson regression. See the [versioned release history and assets](https://github.com/wauprianto/StatCore/releases).
+**StatCore 1.2.2** targets numerical reliability and Studio hardening, retaining all 39 method identifiers, including exact rank inference, exact median/binomial intervals, probit and Poisson regression. See the [versioned release history and assets](https://github.com/wauprianto/StatCore/releases).
 
-Use Python 3.11–3.14 in a virtual environment. Install the [1.2.1 wheel from PyPI](https://pypi.org/project/statcore-labs/1.2.1/) with the commands below. The [release record](https://github.com/wauprianto/StatCore/blob/main/docs/releases/v1.2.1.md) links the package checks and installation results.
+Use Python 3.11–3.14 in a virtual environment. When the exact 1.2.2 package is verified on PyPI, install it with the commands below; otherwise use the verified prior version 1.2.1 or the reviewed source. See the [release checklist](https://github.com/wauprianto/StatCore/blob/main/docs/release.md) for the publication and installation gates.
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install statcore-labs==1.2.1
+python -m pip install statcore-labs==1.2.2
 ```
 
 Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`.
 
-The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis, pin the exact SDK version recorded in the result's provenance, including `statcore-labs==1.2.1` for this release.
+The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis, pin the exact SDK version recorded in the result's provenance, including `statcore-labs==1.2.2` only for a result actually produced by that version.
 
 ## Quick start
 
