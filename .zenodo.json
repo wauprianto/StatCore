@@ -1,0 +1,33 @@
+{
+  "creators": [
+    {
+      "name": "Wau, Prianto Sanema"
+    }
+  ],
+  "title": "StatCore: Reproducible statistical analysis for Python and JavaScript",
+  "version": "1.2.3",
+  "description": "Open-source statistical software for reproducible research in Python and JavaScript/TypeScript, with CLI and browser Studio. The 1.2.3 release retains the 39 method IDs and v1 schemas and corrects installed CLI release verification. Refer to the versioned release evidence and numerical limits.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "statistics",
+    "reproducible research",
+    "hypothesis testing",
+    "regression",
+    "statistical software",
+    "open source"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/wauprianto/StatCore/releases/tag/v1.2.3",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/wauprianto/StatCore/commit/c1f992d4f176a722d4337c648557ee2399d8690e",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    }
+  ]
+}

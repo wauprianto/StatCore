@@ -13,7 +13,7 @@ For a separate Apple Silicon check, run **Verify StatCore** manually on the same
 
 ## Updating from 1.2.1 to 1.2.3
 
-1.2.3 retains all 39 method identifiers and v1 schemas. It carries forward the 1.2.2 numerical stability and input-handling fixes and corrects the release verification process. Previously affected results may need correction or explicit failure; review the [release notes](releases/v1.2.3.md) and rerun analyses. The 1.2.1 archive and DOI are not the source of 1.2.3 results.
+1.2.3 retains all 39 method identifiers and v1 schemas. It carries forward the 1.2.2 numerical stability and input-handling fixes and corrects the release verification process. Previously affected results may need correction or explicit failure; review the [release notes](releases/v1.2.3.md) and rerun analyses. The 1.2.1 archive and DOI are not the source of 1.2.3 results; cite [the version-specific 1.2.3 archive](https://doi.org/10.5281/zenodo.25894081).
 
 ## Updating from 1.2.0 to 1.2.1
 
