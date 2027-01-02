@@ -33,7 +33,17 @@ for(alt in c("two-sided","less","greater")) {
     for(method in c("rank.mannwhitney","rank.wilcoxon")) {
         paired <- method=="rank.wilcoxon"
         z <- ok(method,group_a=a,group_b=b,alternative=alt)
-        ref <- stats::wilcox.test(a,b,paired=paired,alternative=ralt,exact=FALSE,correct=FALSE)
+        # R >= 4.7 uses Pratt zero handling by default for asymptotic signed ranks.
+        # StatCore explicitly uses Wilcox zero omission. Fix the reference sample,
+        # not the contract, and continue comparing the original paired request.
+        if (paired) {
+            d <- a-b
+            stopifnot(z$details$zerosOmitted==sum(d==0),
+                      z$sampleSizes$A$included==sum(d!=0))
+            ref <- stats::wilcox.test(d[d!=0],alternative=ralt,exact=FALSE,correct=FALSE)
+        } else {
+            ref <- stats::wilcox.test(a,b,alternative=ralt,exact=FALSE,correct=FALSE)
+        }
         near(z$statistic,ref$statistic);near(z$pValue,ref$p.value)
     }
     # Independent exact enumeration (small tied data): combinations and signs.

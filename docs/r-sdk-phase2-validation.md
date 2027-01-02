@@ -54,7 +54,12 @@ Exact rank tests use doubled midranks with integer counts in three radix-2^26
 limbs, bounded to 64 pooled observations or pairs. Decimal permutation totals
 retain exact integers; conversion to binary64 is limited to reported probabilities.
 Asymptotic rank tests are uncorrected normal tails, with ties and zero omission
-according to the common contract. Proportion z-tests retain signed products
+according to the common contract. R-devel (R 4.7) has changed its default
+asymptotic signed-rank zero treatment to Pratt; see the [R-devel documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html).
+The native reference test now explicitly removes zero paired differences before
+calling the R statistical reference, while testing the original input (including
+zeros) through StatCore. The algorithm and comparison tolerances are unchanged.
+Proportion z-tests retain signed products
 through compensated arithmetic instead of subtracting rounded proportions.
 
 The existing TypeScript distribution surface is intentionally narrower than
