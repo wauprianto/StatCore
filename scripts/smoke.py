@@ -10,7 +10,9 @@ from email.parser import BytesParser
 from pathlib import Path
 from zipfile import ZipFile
 
+from cli_contract import run_cli_json
 from release_assets import require, verify_python_metadata
+from release_numerics import check_122_numerics
 
 release_version = tomllib.loads(Path("packages/python/pyproject.toml").read_text())["project"][
     "version"
@@ -82,4 +84,12 @@ for suffix in ("*.whl", "*.tar.gz"):
         )
         if replay != result:
             raise SystemExit("Replay changed the reference analysis")
+
+        def run_installed(request):
+            request_file = Path(temp) / "boundary.json"
+            request_file.write_text(json.dumps(request, allow_nan=False), encoding="utf-8")
+            return run_cli_json(bindir / "statcore", request_file, Path(temp))
+
+        if release_version == "1.2.3":
+            check_122_numerics(run_installed, release_version)
         print("verified", artifact)

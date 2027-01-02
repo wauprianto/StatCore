@@ -1,8 +1,12 @@
 # Changelog
 
-## 1.2.2 · Numerical reliability and Studio hardening (unreleased candidate)
+## 1.2.3 · Release verification repair (candidate)
 
-[Candidate scope and release gates](docs/releases/v1.2.2.md). The version identifiers are staged for evaluation; no registry publication, GitHub release, new DOI or Studio deployment is implied. Historical release counts do not establish candidate validation. See the candidate notes for regression targets and required evidence.
+[Candidate release notes](docs/releases/v1.2.3.md). Preserve the 1.2.2 statistical algorithms and all supported method IDs; verify successful CLI calls exit 0 and expected invalid results exit 2. Reject malformed JSON, inconsistent status/exit codes and unrelated process failures. Exercise the exact installed wheel and source archive in CI, including nine boundary cases, before distribution. All publication remains gated.
+
+## 1.2.2 · Numerical reliability and Studio hardening (GitHub and TestPyPI only)
+
+[Historical status and evidence](docs/releases/v1.2.2.md). The signed GitHub assets and TestPyPI files matched. The hosted verifier rejected an expected CLI exit code, so the production registries and Studio were held. Preserve this tag and artifacts rather than replacing them.
 
 ## 1.2.1 · Numerical reliability and security (2027-01-01)
 

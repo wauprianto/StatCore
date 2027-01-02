@@ -1,6 +1,6 @@
 # Roadmap
 
-## [1.2.2 source candidate](releases/v1.2.2.md) — under review
+## [1.2.3 source candidate](releases/v1.2.3.md) — under review
 
 Prioritize confirmed numerical defects, scoped Studio/CI hardening and independent regression coverage before deciding on publication. Keep the 39 method IDs and wire schema v1; verify the exact reviewed revision rather than relying on 1.2.1 results. No public distribution is authorized by candidate preparation.
 

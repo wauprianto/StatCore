@@ -1,4 +1,4 @@
-name: GitHub release 1.2.2
+name: GitHub release 1.2.3
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +19,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: statcore-github-v1.2.2
+  group: statcore-github-v1.2.3
   cancel-in-progress: false
 jobs:
   assemble:
@@ -53,7 +53,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$COMMIT"
           repo="repos/$GITHUB_REPOSITORY"
           test "$(gh api "$repo/commits/main" --jq .sha)" = "$COMMIT"
-          test "$(gh api "$repo/git/matching-refs/tags/v1.2.2" --jq 'map(select(.ref=="refs/tags/v1.2.2")) | length')" = 0
+          test "$(gh api "$repo/git/matching-refs/tags/v1.2.3" --jq 'map(select(.ref=="refs/tags/v1.2.3")) | length')" = 0
           for file in ci studio security codeql; do
             run=$(gh api "$repo/actions/workflows/$file.yml/runs?event=push&branch=main&head_sha=$COMMIT&per_page=1" --jq '.workflow_runs[0]')
             id=$(jq -er --arg sha "$COMMIT" 'select(.head_sha==$sha and .conclusion=="success" and .event=="push" and .head_branch=="main") | .id' <<<"$run")
@@ -68,9 +68,9 @@ jobs:
           MANIFEST: ${{ inputs.manifest }}
         run: |
           set -euo pipefail
-          python scripts/release_assets.py verified bundle v1.2.2
+          python scripts/release_assets.py verified bundle v1.2.3
           echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
-          cp docs/releases/v1.2.2-github-notes.md notes.md
+          cp docs/releases/v1.2.3-github-notes.md notes.md
       - name: Replay numerical references with the exact CI wheel and npm tarball
         run: |
           set -euo pipefail
@@ -88,7 +88,7 @@ jobs:
           (cd bundle && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-1.2.2
+          name: release-1.2.3
           retention-days: 3
           if-no-files-found: error
           path: |
@@ -106,7 +106,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-1.2.2
+          name: release-1.2.3
           digest-mismatch: error
       - name: Confirm exact approved manifest before attestation
         env:
@@ -131,7 +131,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-1.2.2
+          name: release-1.2.3
           digest-mismatch: error
       - name: Verify signed provenance for all seven files and create GitHub stable release only
         env:
@@ -157,16 +157,16 @@ jobs:
           done
           repo="repos/$GH_REPO"
           test "$(gh api "$repo/commits/main" --jq .sha)" = "$COMMIT"
-          test "$(gh api "$repo/git/matching-refs/tags/v1.2.2" --jq 'map(select(.ref=="refs/tags/v1.2.2")) | length')" = 0
-          gh api --method POST "$repo/git/refs" -f ref=refs/tags/v1.2.2 -f sha="$COMMIT" >/dev/null
-          gh release create v1.2.2 "${assets[@]}" --verify-tag --draft --title "StatCore 1.2.2" --notes-file notes.md
-          gh release view v1.2.2 --json tagName,isDraft,isPrerelease,assets | jq -e '.tagName=="v1.2.2" and .isDraft and (.isPrerelease == false) and (.assets | length == 7)'
-          test "$(gh api "$repo/git/ref/tags/v1.2.2" --jq .object.sha)" = "$COMMIT"
-          gh release download v1.2.2 -D confirm
+          test "$(gh api "$repo/git/matching-refs/tags/v1.2.3" --jq 'map(select(.ref=="refs/tags/v1.2.3")) | length')" = 0
+          gh api --method POST "$repo/git/refs" -f ref=refs/tags/v1.2.3 -f sha="$COMMIT" >/dev/null
+          gh release create v1.2.3 "${assets[@]}" --verify-tag --draft --title "StatCore 1.2.3" --notes-file notes.md
+          gh release view v1.2.3 --json tagName,isDraft,isPrerelease,assets | jq -e '.tagName=="v1.2.3" and .isDraft and (.isPrerelease == false) and (.assets | length == 7)'
+          test "$(gh api "$repo/git/ref/tags/v1.2.3" --jq .object.sha)" = "$COMMIT"
+          gh release download v1.2.3 -D confirm
           echo "$MANIFEST  confirm/SHA256SUMS" | sha256sum -c -
           (cd confirm && sha256sum -c SHA256SUMS)
           for asset in "${assets[@]}"; do cmp "$asset" "confirm/${asset##*/}"; done
-          gh release edit v1.2.2 --draft=false --latest
-          gh release view v1.2.2 --json tagName,isDraft,isPrerelease,assets | jq -e '.tagName=="v1.2.2" and (.isDraft == false) and (.isPrerelease == false) and (.assets | length == 7)'
-          test "$(gh api "$repo/git/ref/tags/v1.2.2" --jq .object.sha)" = "$COMMIT"
+          gh release edit v1.2.3 --draft=false --latest
+          gh release view v1.2.3 --json tagName,isDraft,isPrerelease,assets | jq -e '.tagName=="v1.2.3" and (.isDraft == false) and (.isPrerelease == false) and (.assets | length == 7)'
+          test "$(gh api "$repo/git/ref/tags/v1.2.3" --jq .object.sha)" = "$COMMIT"
           # No registry dispatch or deployment belongs in this workflow.

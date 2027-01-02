@@ -11,6 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 from check_sarif import review
+from cli_contract import run_cli_json
 from registry_check import (
     NEW_METHODS,
     NPM_METADATA_SECONDS,
@@ -34,6 +35,39 @@ from release_assets import (
 )
 from release_gate import authorize
 from release_numerics import candidate_cases, check_122_numerics
+
+
+class CLIExitContract(unittest.TestCase):
+    def test_expected_invalid_results_are_not_process_failures(self):
+        for code, status in ((0, "ok"), (2, "invalid")):
+            with (
+                self.subTest(code=code, status=status),
+                patch("cli_contract.subprocess.run") as run,
+            ):
+                run.return_value = subprocess.CompletedProcess(
+                    [], code, json.dumps({"status": status}), ""
+                )
+                self.assertEqual(
+                    run_cli_json("statcore", "request.json", "."), {"status": status}
+                )
+
+    def test_exit_status_mismatch_or_malformed_response_fails_closed(self):
+        for code, payload, error in (
+            (0, '{"status":"invalid"}', ValueError),
+            (2, '{"status":"ok"}', ValueError),
+            (2, "invalid json", ValueError),
+            (2, "[]", ValueError),
+            (2, '{"status":"error"}', ValueError),
+            (1, '{"status":"invalid"}', subprocess.CalledProcessError),
+            (-9, '{"status":"invalid"}', subprocess.CalledProcessError),
+        ):
+            with (
+                self.subTest(code=code, payload=payload),
+                patch("cli_contract.subprocess.run") as run,
+            ):
+                run.return_value = subprocess.CompletedProcess([], code, payload, "")
+                with self.assertRaises(error):
+                    run_cli_json("statcore", "request.json", ".")
 
 
 class DispatchAuthorization(unittest.TestCase):
@@ -74,14 +108,15 @@ class DispatchAuthorization(unittest.TestCase):
             authorize("github", self.sha, self.manifest, self.context, "pypi")
 
     def test_registry_only_accepts_approved_exact_tag_and_destinations(self):
-        tagged = dict(self.context, GITHUB_REF="refs/tags/v1.2.2")
+        tagged = dict(self.context, GITHUB_REF="refs/tags/v1.2.3")
         for destination in ("testpypi", "pypi", "npm"):
             authorize("registry", self.sha, self.manifest, tagged, destination)
         for ref in (
             "refs/heads/main",
             "refs/tags/v1.2.0",
             "refs/tags/v1.2.1",
-            "refs/tags/v1.2.3",
+            "refs/tags/v1.2.2",
+            "refs/tags/v1.2.4",
         ):
             with self.assertRaises(ValueError):
                 authorize(
@@ -121,7 +156,7 @@ class WorkflowSeparation(unittest.TestCase):
             self.assertNotIn("actions: write", text)
         for name in ("release-python.yml", "release-npm.yml"):
             text = (paths / name).read_text(encoding="utf-8")
-            self.assertIn("refs/tags/v1.2.2", text)
+            self.assertIn("refs/tags/v1.2.3", text)
             self.assertIn("needs: release_files", text)
             self.assertIn("./.github/workflows/verify-bundle.yml", text)
             self.assertIn("./.github/workflows/verify-registry.yml", text)
@@ -129,7 +164,7 @@ class WorkflowSeparation(unittest.TestCase):
             self.assertNotIn("contents: write", text)
         verify = (paths / "verify-bundle.yml").read_text(encoding="utf-8")
         self.assertIn("gh attestation verify", verify)
-        self.assertIn("python scripts/registry_check.py testpypi bundle v1.2.2", verify)
+        self.assertIn("python scripts/registry_check.py testpypi bundle v1.2.3", verify)
 
 
 class RegistryPolling(unittest.TestCase):
@@ -428,7 +463,7 @@ class LaunchChecks(unittest.TestCase):
             values = expected[json.dumps(request, sort_keys=True)]
             result = {
                 "status": "invalid" if "error.code" in values else "ok",
-                "provenance": {"sdk": "1.2.2"},
+                "provenance": {"sdk": "1.2.3"},
             }
             for key, value in values.items():
                 current = result
@@ -438,7 +473,7 @@ class LaunchChecks(unittest.TestCase):
                 current[parts[-1]] = value
             return result
 
-        check_122_numerics(simulated, "1.2.2")
+        check_122_numerics(simulated, "1.2.3")
         for method, field, bad_value in (
             ("ztest.one", "decision", "fail_to_reject"),
             ("ztest.two", "pValue", 0.07),
@@ -460,7 +495,7 @@ class LaunchChecks(unittest.TestCase):
                 return result
 
             with self.subTest(method=method, field=field), self.assertRaises(ValueError):
-                check_122_numerics(broken, "1.2.2")
+                check_122_numerics(broken, "1.2.3")
 
     def test_sarif_must_be_complete_and_reviewed(self):
         with self.assertRaises(ValueError):
