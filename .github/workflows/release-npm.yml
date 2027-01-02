@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Exact reviewed v1.2.2 tag commit SHA
+        description: Exact reviewed v1.2.3 tag commit SHA
         required: true
         type: string
       manifest:
-        description: SHA-256 of the approved v1.2.2 GitHub release SHA256SUMS
+        description: SHA-256 of the approved v1.2.3 GitHub release SHA256SUMS
         required: true
         type: string
       channel:
@@ -18,13 +18,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: statcore-npm-v1.2.2
+  group: statcore-npm-v1.2.3
   cancel-in-progress: false
 jobs:
   release_files:
     if: >-
       github.repository == 'wauprianto/StatCore' && github.actor == 'wauprianto' &&
-      github.ref == 'refs/tags/v1.2.2' && inputs.commit == github.sha &&
+      github.ref == 'refs/tags/v1.2.3' && inputs.commit == github.sha &&
       inputs.manifest != '' && inputs.channel == 'latest'
     permissions:
       contents: read
@@ -60,11 +60,11 @@ jobs:
           test "$GITHUB_ACTOR" = wauprianto
           test "$GITHUB_TRIGGERING_ACTOR" = wauprianto
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
-          test "$GITHUB_REF" = refs/tags/v1.2.2
+          test "$GITHUB_REF" = refs/tags/v1.2.3
           test "$COMMIT" = "$GITHUB_SHA"
           test "$CHANNEL" = latest
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$MANIFEST" =~ ^[0-9a-f]{64}$ ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.2" --jq .object.sha)" = "$COMMIT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.3" --jq .object.sha)" = "$COMMIT"
           echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
           (cd bundle && sha256sum -c SHA256SUMS)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -74,7 +74,7 @@ jobs:
       - name: Publish only the approved tarball to the public npm registry
         run: |
           npm --version
-          npm publish ./bundle/wauprianto-statcore-1.2.2.tgz --registry=https://registry.npmjs.org --access public --provenance --ignore-scripts --tag latest
+          npm publish ./bundle/wauprianto-statcore-1.2.3.tgz --registry=https://registry.npmjs.org --access public --provenance --ignore-scripts --tag latest
   installed:
     needs: publish_approved
     uses: ./.github/workflows/verify-registry.yml

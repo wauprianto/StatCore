@@ -320,7 +320,7 @@ function Install() {
       <h1>Install StatCore</h1>
       <p className="lead">
         The published SDK version is v1.2.1. This documentation checkout is
-        part of the unreleased 1.2.2 source candidate. The installation commands
+        part of the unreleased 1.2.3 source candidate. The installation commands
         below reproduce 1.2.1; compare the exact SDK versions shown in result
         provenance before comparing results.
       </p>
@@ -503,7 +503,7 @@ function Docs() {
           <img src="/scientific-mark.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.2.2 candidate</code>
+        <code>v1.2.3 candidate</code>
         <button
           className="docs-theme"
           aria-label="Change documentation theme"

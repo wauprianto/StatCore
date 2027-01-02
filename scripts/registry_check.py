@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from cli_contract import run_cli_json
 from release_assets import digest, names, require, verify
 from release_numerics import check_122_numerics
 
@@ -275,7 +276,7 @@ def python_smoke(index, folder, v, cwd):
     )
     wheel = names(v)[0]
     require(digest(cwd / wheel) == digest(folder / wheel), "Wheel mismatch")
-    if v == "1.2.2":
+    if v == "1.2.3":
         # The release workflow uses Ubuntu x86_64 CPython 3.12, the scope of
         # the reviewed wheel-hash lock. Do not fall back to unpinned wheels.
         subprocess.run([sys.executable, "scripts/check_ci_hashes.py"], check=True)
@@ -321,15 +322,11 @@ def python_smoke(index, folder, v, cwd):
     def run_request(request):
         path = cwd / "request.json"
         path.write_text(json.dumps(request), encoding="utf-8")
-        return json.loads(
-            subprocess.check_output(
-                [str(bin_dir / "statcore"), "run", "--input", str(path)], cwd=cwd
-            )
-        )
+        return run_cli_json(bin_dir / "statcore", path, cwd)
 
     check_new_methods(run_request, v)
     check_numerics(run_request, v)
-    if v == "1.2.2":
+    if v == "1.2.3":
         check_122_numerics(run_request, v)
     return json.loads(raw)
 
@@ -387,7 +384,7 @@ def js_smoke(folder, v, cwd):
 
     check_new_methods(run_request, v)
     check_numerics(run_request, v)
-    if v == "1.2.2":
+    if v == "1.2.3":
         check_122_numerics(run_request, v)
     return run_request(json.loads(Path("examples/request.json").read_text(encoding="utf-8")))
 

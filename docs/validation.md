@@ -30,9 +30,9 @@ The six new method fixtures use independent explicit enumeration (Mann–Whitney
 Use the [1.2.0 release notes](releases/v1.2.0.md) for model limitations and the exact significance conventions. Successful numerical comparisons do not independently verify a user's study assumptions.
 
 
-## 1.2.2 candidate verification (pending)
+## 1.2.3 candidate verification (pending)
 
-The candidate's regression targets and required validation are listed in [the candidate notes](releases/v1.2.2.md). Retain the existing independent reference and parity tolerances, required security review and release safeguards. Record new observed test counts and outcomes for the exact candidate revision; none of the previous release counts are a substitute for that evidence.
+The candidate's regression targets and required validation are listed in [the candidate notes](releases/v1.2.3.md). Retain the existing independent reference and parity tolerances, required security review and release safeguards. Record new observed test counts and outcomes for the exact candidate revision; none of the previous release counts are a substitute for that evidence.
 
 ## 1.2.1 boundary and security validation
 

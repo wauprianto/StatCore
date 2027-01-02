@@ -1,6 +1,6 @@
 {
   "name": "@wauprianto/statcore",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "license": "MIT",
   "description": "StatCore local statistical methods for TypeScript and ESM",
   "type": "module",

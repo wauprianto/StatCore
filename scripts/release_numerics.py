@@ -1,11 +1,14 @@
-"""Verified 1.2.2 boundary regressions for the exact installed release archives."""
+"""Verified 1.2.3 boundary regressions for the exact installed release archives."""
 
 import json
 import math
 import os
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
+from cli_contract import run_cli_json
 from release_assets import require
 
 
@@ -75,7 +78,7 @@ def candidate_cases():
 
 
 def check_122_numerics(run_request, version):
-    require(version == "1.2.2", "Wrong candidate regression version")
+    require(version == "1.2.3", "Wrong candidate regression version")
     cases = candidate_cases()
     for method, params, expected in cases:
         result = run_request({"method": method, "params": params})
@@ -101,13 +104,24 @@ def check_122_numerics(run_request, version):
                 else actual == target
             )
             require(passed, f"{method}: {path} regression")
-    print(f"Verified {len(cases)} installed 1.2.2 boundary cases")
+    print(f"Verified {len(cases)} installed 1.2.3 boundary cases")
 
 
 def installed_checks():
     from statcore_labs import run_request
 
-    check_122_numerics(run_request, "1.2.2")
+    check_122_numerics(run_request, "1.2.3")
+    with tempfile.TemporaryDirectory() as temporary:
+        cwd = Path(temporary)
+        request_file = cwd / "request.json"
+        cli = Path(sys.executable).with_name("statcore")
+        require(cli.is_file(), "Missing installed candidate CLI")
+
+        def run_cli(request):
+            request_file.write_text(json.dumps(request, allow_nan=False), encoding="utf-8")
+            return run_cli_json(cli, request_file, cwd)
+
+        check_122_numerics(run_cli, "1.2.3")
     node_project = Path(os.environ["STATCORE_NODE_PROJECT"]).resolve(strict=True)
     code = (
         'import {runRequest} from "@wauprianto/statcore";'
@@ -124,7 +138,7 @@ def installed_checks():
             )
         )
 
-    check_122_numerics(run_js, "1.2.2")
+    check_122_numerics(run_js, "1.2.3")
 
 
 if __name__ == "__main__":
