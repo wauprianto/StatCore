@@ -1,6 +1,6 @@
 # Membandingkan dua kelompok dengan Welch
 
-Contoh ini memakai data sintetis. Versi 1.2.0 sudah tersedia di PyPI. Pasang SDK dalam lingkungan virtual dengan `python -m pip install statcore-labs==1.2.0`. Jalankan perintah berikut dari direktori utama proyek.
+Gunakan Python 3.11–3.14 dalam lingkungan virtual. Instal [StatCore 1.2.1 dari PyPI](https://pypi.org/project/statcore-labs/1.2.1/) dengan `python -m pip install statcore-labs==1.2.1`. Untuk perintah di bawah, buka direktori utama [kode sumber v1.2.1](https://github.com/wauprianto/StatCore/tree/v1.2.1) yang memuat [data sintetis](../examples/welch.json).
 
     statcore test welch --input examples/welch.json --alpha 0.05 --format text --locale id
 
@@ -18,11 +18,15 @@ Untuk membaca CSV dengan kolom value, jalankan perintah berikut. Kolom kosong ha
 
 1. Buka [contoh Welch](https://statcore-studio.vercel.app/#ttest.welch) dan pilih **Export → Download Request JSON**. Berkas ini memuat data masukan. Simpan secara privat.
 2. Jalankan `statcore run --input statcore-ttest.welch.request.json --format text --locale id` setelah memasang SDK Python dari PyPI.
-3. Bandingkan estimasi dan interval dengan hasil di Studio. Periksa juga jumlah observasi, arah pengujian dan tingkat signifikansi. Versi SDK di bagian provenance berbeda menurut bahasa.
+3. Bandingkan estimasi dan interval dengan hasil di Studio. Periksa juga jumlah observasi, arah pengujian dan tingkat signifikansi. Cocokkan versi pada `provenance.sdk`. Informasi pustaka perhitungan bisa berbeda antara Python dan TypeScript.
 
 Tanpa mengunduh berkas, gunakan `examples/request.json` dalam repositori. Pilihan **Download JSON** menyimpan hasil analisis. Untuk menjalankan ulang, pilih **Download Request JSON**.
 
-## Metode baru 1.2.0
+## Perubahan pada 1.2.1
+
+Jika Anda menggunakan regresi probit di TypeScript atau Studio, jalankan ulang model yang hampir memisahkan dua kelompok respons dengan sempurna. [Perbaikan 1.2.1](releases/v1.2.1.md) mempertahankan residual devians yang sangat kecil. Periksa konvergensi model dan peringatan sebelum menafsirkan hasil.
+
+## Metode yang diperkenalkan pada 1.2.0
 
 - `rank.mannwhitney_exact`: uji dua kelompok independen dengan distribusi permutasi kondisional, termasuk nilai sama (ties).
 - `rank.wilcoxon_exact`: uji peringkat bertanda berpasangan; selisih nol diabaikan. Asumsi simetri selisih tetap perlu ditinjau.

@@ -123,6 +123,12 @@ function Home() {
           <p>Walk through Welch’s test with a worked example.</p>
         </a>
       </section>
+      <p>
+        Explore the{" "}
+        <a href={repo + "/blob/main/docs/validation.md"}>numerical checks</a> or{" "}
+        <a href={repo + "/blob/main/SUPPORT.md"}>support the project</a> through
+        tests, translations or sponsorship.
+      </p>
       <h2>Method directory</h2>
       <p>Choose a method for assumptions, parameters and a runnable example.</p>
       {groups.map(([name, keys]) => (
@@ -313,9 +319,9 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        This guide matches source v1.2.1. Check the exact SDK versions in each
-        registry before installing. Use the matching verified GitHub release
-        assets or reviewed source checkout when the registry version is unavailable.
+        StatCore v1.2.1 is available on PyPI and npm. Pin the same version in
+        both environments to compare results. This patch improves the accuracy
+        of small deviance residuals in TypeScript probit regression.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -329,15 +335,15 @@ function Install() {
       />
       <h2>TypeScript and Studio</h2>
       <p>
-        Use Node 24 with npm 11 to build Studio. The SDK supports Node
-        22.12+ in 22.x or Node 24.11+ in 24.x. Install the published SDK or open
-        Studio in this browser.
+        Use Node 24 with npm 11 to build Studio. The SDK supports Node 22.12+ in
+        22.x or Node 24.11+ in 24.x. Install the published SDK or open Studio in
+        this browser.
       </p>
       <Code source={"npm install @wauprianto/statcore@1.2.1"} />
       <h2>Source checkout and examples</h2>
       <p>
-        Check that the matching v1.2.1 GitHub release exists before cloning
-        the tag. Otherwise use the reviewed source checkout.
+        The v1.2.1 tag includes the sample data, replayable requests and Studio
+        source. Run these commands in a fresh directory.
       </p>
       <Code
         source={

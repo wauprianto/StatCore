@@ -1,12 +1,14 @@
 # Roadmap
 
-## 1.2.0 released
+## [1.2.1 released](releases/v1.2.1.md)
 
-The [registry](../packages/contracts/methods.json) defines 39 shared method identifiers for the 1.2.0 release, including the original 33 from 1.1.3. Both SDKs use the v1 request and result schemas. The available operations for probability distributions differ by runtime. See [compatibility](compatibility.md) for details.
+The [registry](../packages/contracts/methods.json) defines 39 shared method identifiers for the 1.2.1 release. This patch improves TypeScript probit residuals and adds boundary checks while retaining the six methods introduced in 1.2.0. Both SDKs use the v1 request and result schemas. The available operations for probability distributions differ by runtime. See [compatibility](compatibility.md) for details.
 
 The [release checklist](release.md) covers the archives, their checksums, installation checks and package registries. Use the GitHub release as the reference for each version.
 
-## Next maintenance work
+## Maintenance priorities
+
+These are areas for contributions. Scope and dates depend on review.
 
 - Collect independent calculations for boundary cases, especially extreme tails and near-singular fits.
 - Expand accessibility checks, browser coverage and native Apple Silicon tests.

@@ -1,23 +1,23 @@
 # API v1 compatibility and migration
 
-This guide covers the API at the published `1.2.0` release and the `1.2.1` development candidate. Check the exact registry package before upgrading; runtime metadata and CI additions on the development branch do not change an already published archive. The JSON format stays at `1.0`. From `1.0.0rc1` on Python or `1.0.0-rc.1` on TypeScript, update the package pin and expect the new version in result provenance. For the eight added 1.1 methods, the accepted method enumeration expands; existing method definitions, defaults and result fields remain unchanged.
+This guide covers [StatCore 1.2.1](releases/v1.2.1.md). The JSON schema version remains `1.0`. Record the package version separately in result provenance. When upgrading from a release candidate, update the package pin and allow for additional method IDs in newer minor releases.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
 | Python SDK and CLI | CPython 3.11–3.14 | Linux tests, pinned 3.12 reference environment and clean wheel/sdist installs |
 | macOS 15 (Intel) and Windows | CPython 3.12 | CLI replay and adapter smoke test |
-| TypeScript SDK | Node 22.12+ (22.x) or 24.11+ (24.x), ESM, TypeScript 7.1 | Candidate CI executes the JS suite and installs the same clean archive at both LTS floors and current 22.x/24.x; the original 1.2.0 archive was verified with Node 24. |
+| TypeScript SDK | Node 22.12+ (22.x) or 24.11+ (24.x), ESM, TypeScript 7.1 | [Release CI](https://github.com/wauprianto/StatCore/actions/runs/53113689936) executed the JS suite and installed the same clean archive at both LTS floors and current 22.x/24.x; the original 1.2.0 archive was verified with Node 24. |
 | Studio and docs | Modern browser with modules, workers and structured data | Playwright Chromium at six viewport widths; separate Firefox and WebKit E2E/keyboard checks. WebKit is not proof of Safari on physical Apple devices. Assistive technologies and physical devices still require separate checks. |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
 
-## Updating from 1.2.0 (1.2.1 candidate)
+## Updating from 1.2.0 to 1.2.1
 
-The candidate keeps all 39 identifiers and the v1 wire schema. TypeScript probit now preserves the small normal-tail likelihood and nonzero deviance residuals of well-classified observations. Rerun affected near-separated binary fits after release. The Python likelihood already used a stable log CDF; no change to its method is required. The patch does not extend the documented finite-solution constraints.
+Version 1.2.1 keeps all 39 identifiers and the v1 wire schema. TypeScript probit now preserves the small normal-tail likelihood and nonzero deviance residuals of well-classified observations. Rerun affected near-separated binary fits with the updated SDK. The Python likelihood already used a stable log CDF; no change to its method is required. The patch does not extend the documented finite-solution constraints.
 
 ## Updating from 1.1.3
 
-Version 1.2.0 adds six method IDs while preserving the 33 existing methods, defaults and v1 wire schema. Consumers hard-coding method enumerations should accept additional values. No change to stored requests is required. The exact tests are distinct method IDs; asymptotic tests are not automatically substituted. Confirm availability before upgrading registry pins.
+Version 1.2.0 adds six method IDs while preserving the 33 existing methods, defaults and v1 wire schema. Consumers hard-coding method enumerations should accept additional values. No change to stored requests is required. The exact tests are distinct method IDs; asymptotic tests are not automatically substituted.
 
 ## Updating from 1.1.2
 
@@ -48,5 +48,3 @@ Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndepend
 After 1.0, patches fix defects and document numerical changes. Minor releases may add methods and optional capabilities. Renaming public exports, changing required fields, changing a default estimand or removing a method requires a major version. The public surface consists of the documented SDK exports, CLI commands, registry semantics and v1 request and result schemas. Helper modules, UI layout and wording may evolve.
 
 Before removal, announce a replacement in the changelog, document a migration example and keep the old interface for at least two minor releases through the rest of its major line. Security corrections may require immediate restriction with a published explanation. Current fixtures check the previous schemas, registry defaults, categorical decisions and numerical tolerances. Review any change to frozen snapshots with a compatibility note. Never loosen a test simply to ship a release.
-
-1.1.0 adds eight method identifiers. Existing method identifiers and their parameters are preserved; previously supported requests remain valid. Applications that enumerate method identifiers should handle additional values.

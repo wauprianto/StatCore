@@ -4,12 +4,12 @@ Reference cases are synthetic and deterministic. For t with 1 df, use the Cauchy
 
 For ordinary golden cases compare with pytest.approx using relative 1e-8 or absolute 1e-12. Use strict relative checks for small nonzero tails. CI requires at least 90% statement and 85% branch coverage. Validate the JSON Schema and regenerate the manifest on changes. These checks cannot establish correctness for every input. [Studio verification](studio.md#reproduce-verification) adds seeded comparisons against Python and tests the shared distribution subset.
 
-The CI workflow runs tests on Linux and builds a wheel and sdist. It verifies each distribution in a separate virtual environment. The [release checklist](release.md) describes version-specific authorization, TestPyPI check, independent OIDC jobs and post-publication checks. Other versions retain the general enablement gates. Keep credentials out of source.
+The CI workflow runs tests on Linux and builds a wheel and sdist. It verifies each distribution in a separate virtual environment. The [release checklist](release.md) describes version-specific authorization, TestPyPI check, independent OIDC jobs and post-publication checks. The release workflows are version-specific. Keep credentials out of source.
 
 Reference lock targets Linux Python 3.12. Direct requirements for additional Python versions are maintained separately. Review advisory reports for those resolutions too. Windows and macOS have a focused import, adapter and CLI smoke job on Python 3.12. They do not run the entire Linux matrix.
 
 
-V3 adds numerical comparison to SciPy for group and rank inference, NumPy least squares/SciPy root solving for regression, exact/analytic and SciPy references for resampling and Beta posteriors, negative/degenerate cases, and seeded cross-runtime full-envelope parity. `scripts/benchmark_v3.py` measures synthetic workloads without network requests. The V3 Studio tests also cover regression CSV mapping, reproducible Markdown export and credible-interval/multiplicity labels. Funding activation is separate from release verification.
+The suite includes numerical comparison to SciPy for group and rank inference, NumPy least squares/SciPy root solving for regression, exact/analytic and SciPy references for resampling and Beta posteriors, negative/degenerate cases, and seeded cross-runtime full-envelope parity. `scripts/benchmark_v3.py` measures synthetic workloads without network requests. The Studio tests also cover regression CSV mapping, reproducible Markdown export and credible-interval/multiplicity labels.
 
 ## Cross-runtime reference checks
 
@@ -30,8 +30,10 @@ The six new method fixtures use independent explicit enumeration (Mann–Whitney
 Use the [1.2.0 release notes](releases/v1.2.0.md) for model limitations and the exact significance conventions. Successful numerical comparisons do not independently verify a user's study assumptions.
 
 
-## 1.2.1 candidate boundary and security validation
+## 1.2.1 boundary and security validation
 
 Cross-runtime public API replay adds analytical Normal, Cauchy/t and chi-square tails; mixed tied-rank allocations and signed patterns with zero omission; near-dependent designs for all five regression methods; finite near-separated probit and invalid complete separation; zero-count and overdispersed Poisson, and explicitly unsupported exposure. The probit correction uses the normal survival complement with `log1p` for well-classified observations; independent SciPy score solutions and `log_ndtr` verify both positive and negative small deviance residuals with relative tolerances.
 
-The candidate also checks the identical ESM archive and complete JavaScript test suite at Node 22.12.0, current 22.x, 24.11.0 and current 24.x in the Studio CI gate. The existing package versions and release records are unchanged until a new reviewed release. The CodeQL local SARIF gate still blocks all unreviewed findings; the dashboard upload must be verified in hosted CI before claiming it active. The candidate pins official checkout v7.0.1, upload-artifact v7.0.2 and download-artifact v8.0.2 (Node 24); download now fails closed on an unexpected artifact digest. Hosted CI must still validate artifact transfer and checkout on GitHub runners. No automated test establishes sampling assumptions, performance on every browser/device, or the absence of undiscovered vulnerabilities.
+The [1.2.1 Studio run](https://github.com/wauprianto/StatCore/actions/runs/53113689936) tested the ESM archive and JavaScript suite on Node 22.12.0, 24.11.0 and the 22.x and 24.x patches resolved for that run. It recorded 567 cross-runtime cases and 203 reference/API checks across 39 method IDs. These counts describe different test suites and should be reported separately.
+
+Both languages passed the local SARIF review and GitHub upload steps in the [CodeQL run](https://github.com/wauprianto/StatCore/actions/runs/53113689984). This records completion of the configured steps. The checks cannot establish sampling assumptions, coverage of every device or the absence of undiscovered vulnerabilities. [Release evidence](releases/v1.2.1.md) links the publication and installation checks to the same commit.

@@ -7,9 +7,9 @@
 3. Inspect both CI archives. The Python archive includes a wheel, source distribution and CycloneDX inventory of the pinned Linux verification environment, including development tools. Consumers resolve NumPy and SciPy separately. The other archive includes the ESM package, a comparison summary and a production dependency inventory for the browser workspace. The TypeScript SDK has no runtime dependencies.
 4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle vX.Y.Z` with the exact approved version from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
 
-## 1.2.1 GitHub-only release gate
+## 1.2.1 GitHub-only release gate (completed)
 
-For v1.2.1, discard the obsolete automatic launch chain on the development branch. Historical tags and releases remain immutable. No branch creation, push, pull request, merge, or tag event publishes a release.
+The [1.2.1 distribution record](releases/v1.2.1.md) links the completed GitHub, TestPyPI, PyPI and npm runs. The following steps describe the reviewed process for this immutable tag. Do not repeat publication. No branch creation, push, pull request, merge, or tag event publishes a release.
 
 1. Review and merge the scoped workflows, then require all four push workflows on the exact reviewed main SHA. Read and hash the two CI ZIPs, assemble the seven-file bundle and calculate the SHA-256 of its SHA256SUMS. Review the matching release notes. The artifact lifetime is three days.
 2. Explicitly dispatch **GitHub release 1.2.1** on main with the reviewed commit and manifest digest. Use mode `verify` first to verify the exact CI artifacts and replay all reference checks (only the workflow's evidence artifact is uploaded; no tag, release or attestation).
@@ -59,15 +59,15 @@ The maintainer-approved 1.1.0 launch uses the same immutable reviewed-main, rele
 
 ## Other versions
 
-Keep `STATCORE_RELEASE_ENABLED` and `STATCORE_NPM_RELEASE_ENABLED` unset. The development-branch workflows are scoped to v1.2.1 only; future versions require separately reviewed launch workflow changes and successful CI, exact version, commit and signed manifest bindings. Verify TestPyPI before production and reserve `latest` for approved stable npm versions. Do not dispatch historical workflows or recreate historical tags.
+Keep `STATCORE_RELEASE_ENABLED` and `STATCORE_NPM_RELEASE_ENABLED` unset. The release workflows are scoped to v1.2.1 only. Future versions require separately reviewed launch workflow changes and successful CI, exact version, commit and signed manifest bindings. Verify TestPyPI before production and reserve `latest` for approved stable npm versions. Do not dispatch historical workflows or recreate historical tags.
 
 References include [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/), [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) and [GitHub attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
 
 ## Sponsorship
 
-Keep `.github/FUNDING.yml.example` inactive. The profile, tiers and funding link require separate owner approval and a verified public sponsor page. Account identity, payments and tax forms remain with the owner. Never share participant data or grant access to private repositories as a sponsor benefit.
+[FUNDING.yml](../.github/FUNDING.yml) points to the public [GitHub Sponsors profile](https://github.com/sponsors/wauprianto). Check the destination and [support page](../SUPPORT.md) when reviewing documentation. Software releases do not authorize changes to funding links, tiers or benefits. The owner manages account identity, payments and tax forms. Never share participant data or grant access to private repositories as a sponsor benefit.
 
 
 ## npm trusted publishing for the next approved release
 
-The initial 1.0.0 package was staged and approved interactively, and registry installation was independently verified. Do not rerun publication of that version. For the next authorized release, configure the package's Trusted publishing settings immediately before the approved workflow run: GitHub owner `wauprianto`, repository `StatCore`, workflow `release-npm.yml`, environment `npm`. The current workflow uses direct `npm publish`, so grant that capability only if intended. Keep release variables disabled until the next approved release. Unvalidated configurations expire in two days; see the [official npm guidance](https://docs.npmjs.com/trusted-publishers/). Do not create long-lived tokens or change the existing tag.
+The [1.2.1 npm run](https://github.com/wauprianto/StatCore/actions/runs/53119197655) published and verified the approved package. For a future approved release, verify the trusted publisher against GitHub owner `wauprianto`, repository `StatCore`, workflow `release-npm.yml` and environment `npm`. Check the [npm guidance](https://docs.npmjs.com/trusted-publishers/) and the current workflow before changing any settings. Do not create a long-lived token, move a published tag or rerun an earlier release.
