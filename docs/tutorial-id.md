@@ -22,6 +22,10 @@ Untuk membaca CSV dengan kolom value, jalankan perintah berikut. Kolom kosong ha
 
 Tanpa mengunduh berkas, gunakan `examples/request.json` dalam repositori. Pilihan **Download JSON** menyimpan hasil analisis. Untuk menjalankan ulang, pilih **Download Request JSON**.
 
+## Mengutip StatCore
+
+Untuk hasil dari versi **1.2.1**, gunakan DOI [10.5281/zenodo.25890500](https://doi.org/10.5281/zenodo.25890500). Simpan berkas permintaan dan hasil beserta nama dan versi SDK yang dipakai. Lihat [format sitasi](../CITATION.cff) dan [cara memeriksa arsip](zenodo.md).
+
 ## Perubahan pada 1.2.1
 
 Jika Anda menggunakan regresi probit di TypeScript atau Studio, jalankan ulang model yang hampir memisahkan dua kelompok respons dengan sempurna. [Perbaikan 1.2.1](releases/v1.2.1.md) mempertahankan residual devians yang sangat kecil. Periksa konvergensi model dan peringatan sebelum menafsirkan hasil.
