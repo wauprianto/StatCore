@@ -14,6 +14,7 @@
 <p align="center">
   <a href="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
   <a href="https://github.com/wauprianto/StatCore/releases/tag/v1.2.1"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.2.1" height="20"></a>
+  <a href="https://doi.org/10.5281/zenodo.25890500"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25890500.svg" alt="Zenodo DOI 10.5281/zenodo.25890500" height="20"></a>
   <a href="LICENSE"><img src="docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
 </p>
 
@@ -140,6 +141,10 @@ Both SDKs recognize the same method IDs. Distribution operations vary by runtime
 The [cross-runtime run](https://github.com/wauprianto/StatCore/actions/runs/53113689936) compared **567 cases** and ran **203 reference and API checks** across 39 methods. Agreement between implementations can miss a shared error. The [reference suite](docs/validation.md) also compares against analytical results, SciPy and frozen R values. Its tolerances and finite examples define what was checked.
 
 For a concrete example, the [Palmer Penguins analysis](docs/research-case-study.md) documents why 342 of 344 observations were used and how to check the reported estimates. Inspect the [fixtures](tests/fixtures/reference.json), [Python CI](https://github.com/wauprianto/StatCore/actions/runs/53113689964) or [release evidence](docs/releases/v1.2.1.md) to reproduce the checks.
+
+## Cite StatCore
+
+For an analysis run with version **1.2.1**, cite [the archived source on Zenodo](https://doi.org/10.5281/zenodo.25890500) and keep the request and result together. Record the SDK and its version from the result so readers can repeat the analysis. See [citation metadata](CITATION.cff) and [archive verification](docs/zenodo.md).
 
 ## Development roadmap
 

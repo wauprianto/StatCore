@@ -1,10 +1,17 @@
 cff-version: 1.2.0
-message: "Please cite the StatCore version and commit used for your analysis."
-title: StatCore
+message: "Please cite this archived release if you used StatCore 1.2.1."
 type: software
+title: "StatCore: Reproducible statistical analysis for Python and JavaScript"
 authors:
-  - name: StatCore contributors
-repository-code: "https://github.com/wauprianto/StatCore"
-license: MIT
+  - family-names: Wau
+    given-names: Prianto Sanema
 version: "1.2.1"
-date-released: 2027-01-01
+date-released: "2027-01-01"
+doi: "10.5281/zenodo.25890500"
+repository-code: "https://github.com/wauprianto/StatCore"
+identifiers:
+  - type: url
+    value: "https://github.com/wauprianto/StatCore/commit/754718e9b35d508b8077a7efe923679c5a210318"
+    description: "Git commit archived as version 1.2.1"
+url: "https://zenodo.org/records/25890500"
+license: MIT
