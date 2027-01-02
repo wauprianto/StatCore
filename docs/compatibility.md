@@ -47,6 +47,20 @@ Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndepend
 - [Python](../examples/adapter.py) and [TypeScript](../examples/adapter.ts) adapters transform domain-specific rows into a built-in request. Only pass reviewed local functions. They run with the caller's permissions and exceptions propagate. Keep the converter revision together with the input for reproducibility. JSON cannot register or fetch code.
 - JSON results include decisions, hypotheses, assumptions, error codes and runtime provenance. Save input and exact SDK versions independently. Never equate a rounded p-value with the comparison at full precision.
 
+## Native R candidate compatibility
+
+The [R 0.1.0 development package](../packages/r/README.md) accepts a subset of
+the 1.2.3 common request identifiers and returns structured results. The
+result schema accepts an additional R provenance variant without removing
+the Python or TypeScript variants. R provenance records its own SDK version,
+runtime version and reference contract SDK; these versions must not be
+treated as interchangeable. Unsupported methods return an explicit error.
+
+Native R requires no Python or Node.js runtime during ordinary use. The
+cross-SDK development checks intentionally install all three engines.
+The separate R distribution is not on CRAN yet; see the
+[publication checklist](cran-submission.md).
+
 ## Change policy
 
 After 1.0, patches fix defects and document numerical changes. Minor releases may add methods and optional capabilities. Renaming public exports, changing required fields, changing a default estimand or removing a method requires a major version. The public surface consists of the documented SDK exports, CLI commands, registry semantics and v1 request and result schemas. Helper modules, UI layout and wording may evolve.

@@ -311,6 +311,34 @@
             "reference"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "contractSdk": {
+              "type": "string"
+            },
+            "rVersion": {
+              "type": "string"
+            },
+            "reference": {
+              "type": "string"
+            },
+            "runtime": {
+              "const": "r"
+            },
+            "sdk": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sdk",
+            "runtime",
+            "rVersion",
+            "contractSdk",
+            "reference"
+          ],
+          "type": "object"
         }
       ]
     },
