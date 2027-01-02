@@ -1,0 +1,66 @@
+name: Rust alpha.1 bootstrap release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the approved alpha.1 (false verifies only)
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: statcore-engine-0.1.0-alpha.1-bootstrap
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'wauprianto/StatCore' && github.actor == 'wauprianto' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d9c1e859299ccbbf996dc941fac49de78c995b77 # pragma: allowlist secret (public reviewed source commit)
+          persist-credentials: false
+      - name: Verify reviewed archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d9c1e859299ccbbf996dc941fac49de78c995b77 # pragma: allowlist secret (public source commit)
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo +1.101.0 test --manifest-path packages/rust/Cargo.toml --locked --release --offline
+          cargo +1.101.0 package --manifest-path packages/rust/Cargo.toml --locked --offline
+          echo 'b90df0c71223924dbc6da92d57756925d40608ae0aaad5d99a823fc39a058fff  packages/rust/target/package/statcore-engine-0.1.0-alpha.1.crate' | sha256sum -c - # pragma: allowlist secret (public archive checksum)
+          cargo +1.101.0 publish --manifest-path packages/rust/Cargo.toml --locked --dry-run
+  publish:
+    if: inputs.publish && github.repository == 'wauprianto/StatCore' && github.actor == 'wauprianto' && github.ref == 'refs/heads/main'
+    needs: package
+    environment: crates-io-bootstrap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d9c1e859299ccbbf996dc941fac49de78c995b77 # pragma: allowlist secret (public approved source commit)
+          persist-credentials: false
+      - name: Rebuild and verify before first publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTOR" = wauprianto
+          test "$GITHUB_TRIGGERING_ACTOR" = wauprianto
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = d9c1e859299ccbbf996dc941fac49de78c995b77 # pragma: allowlist secret (public source commit)
+          test "$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' https://index.crates.io/st/at/statcore-engine)" = 404
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo +1.101.0 package --manifest-path packages/rust/Cargo.toml --locked --offline
+          echo 'b90df0c71223924dbc6da92d57756925d40608ae0aaad5d99a823fc39a058fff  packages/rust/target/package/statcore-engine-0.1.0-alpha.1.crate' | sha256sum -c - # pragma: allowlist secret (public archive checksum)
+      - name: Publish approved prerelease once
+        shell: bash
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CRATE_BOOTSTRAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CARGO_REGISTRY_TOKEN"
+          cargo +1.101.0 publish --manifest-path packages/rust/Cargo.toml --locked
