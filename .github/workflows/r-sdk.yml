@@ -1,0 +1,89 @@
+name: Native R SDK candidate
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  native-r:
+    name: R package check (${{ matrix.os }}, ${{ matrix.r }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, r: release}
+          - {os: windows-latest, r: release}
+          - {os: macos-latest, r: release}
+          - {os: ubuntu-latest, r: devel}
+          - {os: ubuntu-22.04, r: "4.2.3"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      _R_CHECK_CRAN_INCOMING_: "false"
+      _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # verified v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: false
+          install-macos-utils: false
+          cran: https://cloud.r-project.org
+      - name: Run native package and examples without external engines
+        run: |
+          set -euo pipefail
+          R CMD build packages/r
+          R CMD check --no-manual statcorelabs_0.1.0.tar.gz
+          cat statcorelabs.Rcheck/00check.log
+          grep -F 'Status: OK' statcorelabs.Rcheck/00check.log
+          grep -F 'Native R SDK: 13 method coverage, independent R references and edge tests passed.' statcorelabs.Rcheck/tests/native.Rout
+          grep -F 'Native R JSON: precision, list shapes and escaping regressions passed.' statcorelabs.Rcheck/tests/native.Rout
+      - name: Show check logs
+        if: always()
+        run: |
+          for f in statcorelabs.Rcheck/00check.log statcorelabs.Rcheck/tests/*.Rout*; do
+            if [[ -f "$f" ]]; then cat "$f"; fi
+          done
+  parity-r:
+    name: Python, TypeScript and R contract parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a
+        with:
+          r-version: release
+          use-public-rspm: false
+          install-macos-utils: false
+          cran: https://cloud.r-project.org
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+      - name: Install locked Python dependencies and build TypeScript SDK
+        run: |
+          python scripts/check_ci_hashes.py
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-ci-hashes.lock
+          python -m pip install --no-build-isolation --no-deps -e packages/python
+          npm ci --ignore-scripts
+          npm run sdk
+      - name: Install native R package and development JSON adapter
+        run: |
+          Rscript --vanilla -e 'install.packages("jsonlite", repos="https://cloud.r-project.org"); stopifnot(requireNamespace("jsonlite", quietly=TRUE))'
+          R CMD INSTALL packages/r
+          Rscript --vanilla -e 'stopifnot(as.character(packageVersion("statcorelabs"))=="0.1.0")'
+      - name: Validate the installed SDK result schema and numeric parity
+        run: |
+          python scripts/r_parity.py
+          python scripts/r_holdout.py

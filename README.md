@@ -45,6 +45,8 @@ The figures above come from the [1.2.3 Python and TypeScript comparisons](https:
 
 [conda-forge submission](docs/conda-forge.md) is in upstream review; PyPI and npm are the verified package registries.
 
+**Native R SDK (0.1.0 candidate):** [install from source and review the 13-method subset](packages/r/README.md). This candidate shares the result vocabulary with Python and TypeScript but has its own version and is not yet published on CRAN. See the [validation record](docs/r-sdk-validation.md) and [CRAN readiness plan](docs/cran-submission.md).
+
 <p align="center">
   <a href="packages/python/README.md"><img src="docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
   <a href="packages/typescript/README.md"><img src="docs/assets/readme/tool-ts.svg" alt="TypeScript" width="62"></a>

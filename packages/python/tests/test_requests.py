@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 from statcore_labs import analyze, create_adapter, run_request
 from statcore_labs.cli import main
 
@@ -67,6 +68,49 @@ V12_ADDITIONS = {
 }
 
 
+# The R candidate is an additive provenance variant. Its exact structure is
+# asserted before projecting it out for the historical digest tests below.
+R_PROVENANCE = {
+    "additionalProperties": False,
+    "properties": {
+        "sdk": {"type": "string"},
+        "runtime": {"const": "r"},
+        "rVersion": {"type": "string"},
+        "contractSdk": {"type": "string"},
+        "reference": {"type": "string"},
+    },
+    "required": ["sdk", "runtime", "rVersion", "contractSdk", "reference"],
+    "type": "object",
+}
+
+
+def test_r_provenance_additive_and_strict():
+    schema = json.loads((ROOT / "packages/contracts/schemas/result-v1.json").read_text())
+    variants = schema["properties"]["provenance"]["oneOf"]
+    assert len(variants) == 3 and variants[-1] == R_PROVENANCE
+    validator = Draft202012Validator(schema)
+    result = analyze("describe", values=[1, 2, 3, 4])
+    validator.validate(result)  # Existing Python result remains accepted.
+    provenance = dict(
+        sdk="0.1.0",
+        runtime="r",
+        rVersion="4.6.2",
+        contractSdk="1.2.3",
+        reference="docs/methods.md",
+    )
+    validator.validate(dict(result, provenance=provenance))
+    for key in provenance:
+        assert not validator.is_valid(
+            dict(result, provenance={k: v for k, v in provenance.items() if k != key})
+        )
+    for invalid in (
+        dict(provenance, runtime="unknown"),
+        dict(provenance, rVersion=4.6),
+        dict(provenance, extra="unexpected"),
+    ):
+        assert not validator.is_valid(dict(result, provenance=invalid))
+
+
 @pytest.mark.parametrize(
     "additions,digests",
     [
@@ -107,6 +151,11 @@ def test_wire_v1_frozen(additions, digests):
             data["then"]["properties"]["method"]["enum"] = [
                 m for m in enum if m not in additions
             ]
+            # Remove only the exact new R variant. No prior contract
+            # fields or digests are modified by this projection.
+            variants = data["properties"]["provenance"]["oneOf"]
+            assert len(variants) == 3 and variants[-1] == R_PROVENANCE
+            variants.pop()
         else:
             assert additions <= set(data)
             data = {m: v for m, v in data.items() if m not in additions}

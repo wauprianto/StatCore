@@ -1,0 +1,4 @@
+export(statcore_analyze)
+export(statcore_run_request)
+export(statcore_methods)
+export(statcore_to_json)

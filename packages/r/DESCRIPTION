@@ -1,0 +1,19 @@
+Package: statcorelabs
+Type: Package
+Title: Local Statistical Inference with Structured Results
+Version: 0.1.0
+Authors@R: person("Prianto Sanema", "Wau", role = c("aut", "cre"),
+    email = "maintainer@example.invalid")
+Description: A native R implementation of a subset of the StatCore
+    statistical computing contract. Provides descriptive statistics,
+    confidence intervals, t tests, rank and product-moment correlation,
+    contingency-table inference, and multiplicity adjustment using bounded
+    local computations and the standard R statistical functions. Results
+    expose numeric estimates, assumptions, warnings, and version provenance
+    to support reproducible research.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports: stats
+URL: https://github.com/wauprianto/StatCore
+BugReports: https://github.com/wauprianto/StatCore/issues

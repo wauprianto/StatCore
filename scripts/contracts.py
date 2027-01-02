@@ -196,6 +196,13 @@ result = obj(
         "oneOf": [
             obj(sdk=string, numpy=string, scipy=string, reference=string),
             obj(sdk=string, runtime={"const": "typescript"}, reference=string),
+            obj(
+                sdk=string,
+                runtime={"const": "r"},
+                rVersion=string,
+                contractSdk=string,
+                reference=string,
+            ),
         ]
     },
 )
