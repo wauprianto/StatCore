@@ -22,14 +22,14 @@ claim all 39 methods until the corresponding tests pass.
   Zenodo concept series after an approved release. Cite the actual tested
   version; do not label the earlier DOI as an R release DOI.
 
-## Name availability (checked 2027-01-02)
+## Name availability (refreshed 2027-01-02)
 
 Case-insensitive comparison of both `statcore` and `statcorelabs` found zero
 matches in the following successful indexes:
 
 | Repository | Entries checked |
 |---|---:|
-| CRAN current source PACKAGES.gz | 26,248 |
+| CRAN current source PACKAGES.gz | 26,233 |
 | CRAN source Archive directory | 28,877 |
 | Bioconductor 3.24 software | 2,489 |
 | Bioconductor 3.24 annotation | 929 |
@@ -85,7 +85,7 @@ is evaluated by implementation evidence, not by this plan.
 | 2 -- group, rank, diagnostics and distributions | `ztest.one`, `ztest.two`, `anova.oneway`, `anova.welch`, `anova.posthoc_welch`, `rank.kruskal`, `rank.mannwhitney`, `rank.mannwhitney_exact`, `rank.wilcoxon`, `rank.wilcoxon_exact`, `diagnostics.levene`, `diagnostics.normality`, `diagnostics.outliers`, `diagnostics.vif`, `effect.hedges_g`, `distribution` | 16 |
 | 3 -- regression, Bayesian, power and resampling | `regression.linear`, `regression.linear_hc3`, `regression.logistic`, `regression.poisson`, `regression.probit`, `power.means`, `power.proportions`, `bayes.beta_binomial`, `permutation.mean`, `bootstrap.mean` | 10 |
 
-Phase 1 and phase 2 were merged as source candidates 0.1.0 and 0.2.0. Phase 3 is a local 0.3.0 review candidate covering all 39 method IDs. See [phase-3 validation](r-sdk-phase3-validation.md) for exact evidence and known discrepancies. No phases imply CRAN acceptance. The candidate can qualify with a documented
+Phase 1 and phase 2 were merged as source candidates 0.1.0 and 0.2.0. Phase 3 was merged in [PR #37](https://github.com/wauprianto/StatCore/pull/37) covering all 39 method IDs. The subsequent CRAN preparation candidate 0.3.0 adds submission metadata and help documentation without changing the statistical runtime. See [phase-3 validation](r-sdk-phase3-validation.md) for exact evidence and known discrepancies. No phases imply CRAN acceptance. The candidate can qualify with a documented
 subset if it is robust and useful on its own. Do not submit repeatedly at each
 minor internal development step.
 
@@ -99,9 +99,9 @@ reviewed 2027-01-02.
 - Verify Authors@R correctly identifies the copyright holders, authors and one
   responsible human maintainer. The maintainer's public email must be working
   and accept CRAN notifications. A private personal address may not be
-  exposed, and an invalid or noreply address is not submission-ready. Ask
-  Prianto Sanema Wau to approve a dedicated public project contact before
-  finalizing. Do not publish credentials.
+  exposed, and an invalid or noreply address is not submission-ready. The owner approved a dedicated public Gmail account, recorded in DESCRIPTION;
+  the matching Google account was verified in its account settings.
+  Do not publish credentials, private personal email, or mailbox content.
 - Ensure source is minimal, no unnecessary dependencies, no external software
   downloads or telemetry during install/load/tests, and no changes to the
   user's files/global workspace. Examples should run quickly. Confirm legal
@@ -130,6 +130,6 @@ The R 0.3.0 candidate implements all 39 documented method identifiers in the exi
 StatCore method catalog. Distribution operation availability differs by runtime
 and two inherited subnormal-tail discrepancies are documented; method coverage
 does not imply universal numerical equivalence. It operates locally with no need to install Python or
-Node.js for ordinary use. Exact package version, verified R versions,
-platforms, check results and any remaining NOTES will be inserted from the
-final source tarball before submission.
+Node.js for ordinary use. See the [exact source artifact review](r-sdk-cran-preparation.md) for verified
+checks, pending approval, and a submission comment draft. Do not submit until
+the owner approves that exact archive.

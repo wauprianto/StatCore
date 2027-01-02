@@ -3,16 +3,21 @@ Type: Package
 Title: Local Statistical Inference with Structured Results
 Version: 0.3.0
 Authors@R: person("Prianto Sanema", "Wau", role = c("aut", "cre"),
-    email = "maintainer@example.invalid")
-Description: A native R implementation of the StatCore
-    statistical computing contract. Provides descriptive statistics,
-    confidence intervals, t tests, rank and product-moment correlation,
-    contingency-table inference, group and rank comparisons, diagnostics,
-    effect sizes, distributions, regression, power planning, Bayesian
-    proportions, seeded resampling, and multiplicity adjustment using bounded
-    local computations and the standard R statistical functions. Results
-    expose numeric estimates, assumptions, warnings, and version provenance
-    to support reproducible research.
+    email = "statcorelabs@gmail.com")
+Description: Provides 39 statistical method identifiers through a
+    local analysis interface with structured results, explicit diagnostics,
+    warnings, and numerical safeguards. Includes descriptive statistics,
+    hypothesis tests, confidence intervals, group and rank comparisons,
+    effect sizes, distributions, linear and generalized linear models,
+    power planning, Bayesian proportions, seeded resampling and multiplicity
+    adjustment. Methods include Welch's unequal-variance test
+    (Welch (1947) <doi:10.1093/biomet/34.1-2.28>) and HC3 covariance
+    estimation (MacKinnon and White (1985) <doi:10.1016/0304-4076(85)90158-7>).
+    The statcore_analyze() and statcore_run_request() functions provide
+    interoperable method and result semantics with the corresponding
+    Python and TypeScript implementations of 'StatCore', without requiring
+    either runtime for R analyses. Results retain assumptions, version
+    provenance and explicit errors for reproducible workflows.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.2.0)

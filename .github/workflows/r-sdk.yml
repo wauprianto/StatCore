@@ -91,3 +91,48 @@ jobs:
           python scripts/r_holdout.py
           python scripts/r_phase2_reference.py
           python scripts/r_phase3_reference.py
+  cran-devel:
+    name: R-devel full CRAN readiness
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      R_RD4PDF: times,hyper
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a
+        with:
+          r-version: devel
+          use-public-rspm: false
+          install-macos-utils: false
+          cran: https://cloud.r-project.org
+      - name: Install PDF and HTML manual check tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y tidy texlive-latex-base texlive-latex-recommended texlive-fonts-recommended
+          pdflatex --version | head -n 1
+          tidy --version
+      - name: Full online CRAN-mode check (readiness only)
+        run: |
+          set -euo pipefail
+          R --version
+          R CMD build packages/r
+          R CMD check --as-cran statcorelabs_0.3.0.tar.gz
+          log=statcorelabs.Rcheck/00check.log
+          cat "$log"
+          if grep -q '^Status: OK$' "$log"; then
+            echo 'No notes, warnings or errors'
+          else
+            grep -Fx 'Status: 1 NOTE' "$log"
+            grep -Fx 'New submission' "$log"
+          fi
+          grep -E '^\* checking CRAN incoming feasibility .*NOTE|^\* checking CRAN incoming feasibility .*OK' "$log"
+          grep -E '^\* checking PDF version of manual .*OK$' "$log"
+          grep -E '^\* checking HTML version of manual .*OK$' "$log"
+      - name: Report check logs
+        if: always()
+        run: |
+          for f in statcorelabs.Rcheck/00check.log statcorelabs.Rcheck/tests/*.Rout*; do
+            if [[ -f "$f" ]]; then cat "$f"; fi
+          done
