@@ -110,9 +110,10 @@ jobs:
       - name: Install PDF and HTML manual check tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y tidy texlive-latex-base texlive-latex-recommended texlive-fonts-recommended
+          sudo apt-get install --no-install-recommends -y tidy pandoc texlive-latex-base texlive-latex-recommended texlive-fonts-recommended
           pdflatex --version | head -n 1
           tidy --version
+          pandoc --version | head -n 1
       - name: Full online CRAN-mode check (readiness only)
         run: |
           set -euo pipefail
