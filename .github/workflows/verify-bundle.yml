@@ -37,18 +37,18 @@ jobs:
           set -euo pipefail
           python scripts/release_gate.py registry "$COMMIT" "$MANIFEST" "$DESTINATION"
           test "$(git rev-parse HEAD)" = "$COMMIT"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.1" --jq .object.sha)" = "$COMMIT"
-          gh release view v1.2.1 --json tagName,isDraft,isPrerelease,assets |
-            jq -e '(.tagName=="v1.2.1") and (.isDraft == false) and (.isPrerelease == false) and (.assets | length == 7)'
-          gh release download v1.2.1 -D bundle
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.2" --jq .object.sha)" = "$COMMIT"
+          gh release view v1.2.2 --json tagName,isDraft,isPrerelease,assets |
+            jq -e '(.tagName=="v1.2.2") and (.isDraft == false) and (.isPrerelease == false) and (.assets | length == 7)'
+          gh release download v1.2.2 -D bundle
           echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
-          python scripts/release_assets.py bundle v1.2.1
+          python scripts/release_assets.py bundle v1.2.2
           for asset in bundle/*; do
             gh attestation verify "$asset" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-github.yml" --source-ref refs/heads/main --source-digest "$COMMIT" --signer-digest "$COMMIT" --deny-self-hosted-runners
           done
       - name: Require matching TestPyPI files and a working install before production
         if: inputs.destination != 'testpypi'
-        run: python scripts/registry_check.py testpypi bundle v1.2.1
+        run: python scripts/registry_check.py testpypi bundle v1.2.2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-release

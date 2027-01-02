@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Exact reviewed v1.2.1 tag commit SHA
+        description: Exact reviewed v1.2.2 tag commit SHA
         required: true
         type: string
       manifest:
-        description: SHA-256 of the approved v1.2.1 GitHub release SHA256SUMS
+        description: SHA-256 of the approved v1.2.2 GitHub release SHA256SUMS
         required: true
         type: string
       destination:
@@ -18,13 +18,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: statcore-python-v1.2.1-${{ inputs.destination }}
+  group: statcore-python-v1.2.2-${{ inputs.destination }}
   cancel-in-progress: false
 jobs:
   release_files:
     if: >-
       github.repository == 'wauprianto/StatCore' && github.actor == 'wauprianto' &&
-      github.ref == 'refs/tags/v1.2.1' && inputs.commit == github.sha &&
+      github.ref == 'refs/tags/v1.2.2' && inputs.commit == github.sha &&
       inputs.manifest != '' && (inputs.destination == 'testpypi' || inputs.destination == 'pypi')
     permissions:
       contents: read
@@ -59,15 +59,16 @@ jobs:
           test "$GITHUB_REPOSITORY" = wauprianto/StatCore
           test "$GITHUB_ACTOR" = wauprianto
           test "$GITHUB_TRIGGERING_ACTOR" = wauprianto
-          test "$GITHUB_REF" = refs/tags/v1.2.1
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REF" = refs/tags/v1.2.2
           test "$COMMIT" = "$GITHUB_SHA"
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$MANIFEST" =~ ^[0-9a-f]{64}$ ]]
           [[ "$DESTINATION" == testpypi || "$DESTINATION" == pypi ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.1" --jq .object.sha)" = "$COMMIT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.2" --jq .object.sha)" = "$COMMIT"
           echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
           (cd bundle && sha256sum -c SHA256SUMS)
           mkdir dist
-          cp bundle/statcore_labs-1.2.1-py3-none-any.whl bundle/statcore_labs-1.2.1.tar.gz dist/
+          cp bundle/statcore_labs-1.2.2-py3-none-any.whl bundle/statcore_labs-1.2.2.tar.gz dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: ${{ inputs.destination == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}

@@ -13,6 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from release_assets import digest, names, require, verify
+from release_numerics import check_122_numerics
 
 REFERENCE = 0.03376928288476102
 NPM_NAME = "@wauprianto/statcore"
@@ -274,18 +275,38 @@ def python_smoke(index, folder, v, cwd):
     )
     wheel = names(v)[0]
     require(digest(cwd / wheel) == digest(folder / wheel), "Wheel mismatch")
-    subprocess.run(
-        [
-            *pip,
-            "install",
-            "--index-url",
-            "https://pypi.org/simple/",
-            "--only-binary=:all:",
-            wheel,
-        ],
-        cwd=cwd,
-        check=True,
-    )
+    if v == "1.2.2":
+        # The release workflow uses Ubuntu x86_64 CPython 3.12, the scope of
+        # the reviewed wheel-hash lock. Do not fall back to unpinned wheels.
+        subprocess.run([sys.executable, "scripts/check_ci_hashes.py"], check=True)
+        subprocess.run(
+            [
+                *pip,
+                "install",
+                "--index-url",
+                "https://pypi.org/simple/",
+                "--require-hashes",
+                "--only-binary=:all:",
+                "-r",
+                str(Path("requirements-ci-hashes.lock").resolve()),
+            ],
+            cwd=cwd,
+            check=True,
+        )
+        subprocess.run([*pip, "install", "--no-index", "--no-deps", wheel], cwd=cwd, check=True)
+    else:
+        subprocess.run(
+            [
+                *pip,
+                "install",
+                "--index-url",
+                "https://pypi.org/simple/",
+                "--only-binary=:all:",
+                wheel,
+            ],
+            cwd=cwd,
+            check=True,
+        )
     subprocess.run([*pip, "check"], cwd=cwd, check=True)
     raw = subprocess.check_output(
         [
@@ -308,6 +329,8 @@ def python_smoke(index, folder, v, cwd):
 
     check_new_methods(run_request, v)
     check_numerics(run_request, v)
+    if v == "1.2.2":
+        check_122_numerics(run_request, v)
     return json.loads(raw)
 
 
@@ -364,6 +387,8 @@ def js_smoke(folder, v, cwd):
 
     check_new_methods(run_request, v)
     check_numerics(run_request, v)
+    if v == "1.2.2":
+        check_122_numerics(run_request, v)
     return run_request(json.loads(Path("examples/request.json").read_text(encoding="utf-8")))
 
 

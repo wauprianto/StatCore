@@ -1,4 +1,4 @@
-"""Fail closed for the explicit, version-scoped StatCore 1.2.1 release."""
+"""Fail closed for the explicit, version-scoped StatCore 1.2.2 release."""
 
 import os
 import re
@@ -8,7 +8,7 @@ from release_assets import require
 
 REPOSITORY = "wauprianto/StatCore"
 OWNER = "wauprianto"
-TAG = "v1.2.1"
+TAG = "v1.2.2"
 DESTINATIONS = {"testpypi", "pypi", "npm"}
 
 

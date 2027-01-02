@@ -44,4 +44,4 @@ jobs:
           python scripts/release_gate.py registry "$COMMIT" "$MANIFEST" "$DESTINATION"
           test "$(git rev-parse HEAD)" = "$COMMIT"
           echo "$MANIFEST  bundle/SHA256SUMS" | sha256sum -c -
-          python scripts/registry_check.py "$DESTINATION" bundle v1.2.1
+          python scripts/registry_check.py "$DESTINATION" bundle v1.2.2
