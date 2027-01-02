@@ -6,10 +6,10 @@ library; neither Python, JavaScript, a network service, nor a remote
 execution engine is required. It is not published on CRAN and its version
 does not imply identical distribution operation support or universal numerical equivalence.
 
-> Development candidate only. A working public maintainer email, R-devel
-> review, broader validation, and separate owner approval are still required
-> before any CRAN submission. The placeholder email in DESCRIPTION is not
-> a valid submission contact.
+> Development candidate only. The designated public maintainer contact is
+> recorded in DESCRIPTION. Mailbox verification, completed pre-submission
+> checks, and separate owner approval are still required before any CRAN
+> submission.
 
 ## Install source and use
 
@@ -29,6 +29,8 @@ r$pValue
 r$confidenceInterval
 r$warnings
 statcore_methods()
+# Cite the installed R package (no DOI is assigned to this candidate):
+citation("statcorelabs")
 ```
 
 The local request format matches the Python/TypeScript method identifiers and
@@ -86,7 +88,7 @@ Asymptotic rank tests use no continuity correction. The distribution method
 implements the Python surface; binomial, log survival, and chi-square PDF/PPF
 are not available in the TypeScript 1.2.3 surface. Two known legacy SciPy
 subnormal p-value underflows are not silently reproduced in R; see the
-[phase-3 validation record](../../docs/r-sdk-phase3-validation.md).
+[phase-3 validation record](https://github.com/wauprianto/StatCore/blob/main/docs/r-sdk-phase3-validation.md).
 
 Unknown method IDs return `UNSUPPORTED_METHOD` and are not approximated with
 unreviewed substitutes. The exact median interval uses integer binomial
@@ -97,8 +99,8 @@ t-based intervals use base R quantile functions.
 All tests must distinguish availability of an implementation, numerical
 agreement under tested inputs and scientific validity under actual study
 design/assumptions. Do not treat a green CI matrix as universal accuracy.
-See the [CRAN review checklist](../../docs/cran-submission.md) and the
-[common method reference](../../docs/methods.md).
+See the [CRAN review checklist](https://github.com/wauprianto/StatCore/blob/main/docs/cran-submission.md) and the
+[common method reference](https://github.com/wauprianto/StatCore/blob/main/docs/methods.md).
 
 ## Bahasa Indonesia
 

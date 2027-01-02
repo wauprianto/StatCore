@@ -1,0 +1,3 @@
+# Derive the citation from the actual installed version's DESCRIPTION.
+# The earlier Python/TypeScript archive DOI does not identify this R package.
+citation(auto = meta)
