@@ -77,6 +77,42 @@ cases.extend(
         ["ztest.two", {"k_a": 0, "k_b": 0, "n_a": 2, "n_b": 5}],
     ]
 )
+# V1.2.2 count/rank reliability: independently checked near-boundary
+# decisions also need full result-contract parity, not just p-value agreement.
+large_n = 2**53 - 1
+for alt in ["two-sided", "less", "greater"]:
+    for flip in [False, True]:
+        n = 1850382919965690
+        p0 = 0.9999999999999749
+        cases.append(
+            [
+                "ztest.one",
+                dict(k=33 if flip else n - 33, n=n, p0=1 - p0 if flip else p0, alternative=alt),
+            ]
+        )
+        cases.append(
+            [
+                "ztest.two",
+                dict(
+                    k_a=6 if flip else large_n - 6,
+                    n_a=large_n,
+                    k_b=15 if flip else large_n - 15,
+                    n_b=large_n,
+                    alternative=alt,
+                ),
+            ]
+        )
+cases.extend(
+    [
+        ["ci.wilson", dict(k=large_n - 1, n=large_n, alpha=1e-16)],
+        ["ci.wilson", dict(k=1, n=large_n, alpha=1e-16)],
+        ["ztest.one", dict(k=0, n=10, p0=5e-324)],
+        [
+            "rank.wilcoxon",
+            dict(group_a=[1.5e308, -1.7e308, 1e308], group_b=[-1e308, 1.7e308, -1e308]),
+        ],
+    ]
+)
 # V3 parity: seeded resampling, tied/zero ranks, model diagnostics,
 # unequal groups, and skewed/boundary posterior distributions.
 for alt in ["two-sided", "less", "greater"]:

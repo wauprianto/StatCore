@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this archived release if you used StatCore 1.2.1."
+message: "Please cite this archived release if you used StatCore 1.2.1. The 1.2.2 source candidate is unreleased and is not covered by this DOI."
 type: software
 title: "StatCore: Reproducible statistical analysis for Python and JavaScript"
 authors:

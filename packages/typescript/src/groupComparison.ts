@@ -239,6 +239,7 @@ export function computeGroupComparison(method: string, p: Params, r: Result) {
   }
   check(n === m, "LENGTH_MISMATCH");
   const d = a.map((v, i) => v - b[i]).filter((v) => v !== 0);
+  check(d.every(Number.isFinite), "INVALID_INPUT_OR_RANGE");
   const count = d.length;
   check(count >= 2, "INSUFFICIENT_SAMPLE");
   const { ranks, ties } = rank(d.map(Math.abs)),

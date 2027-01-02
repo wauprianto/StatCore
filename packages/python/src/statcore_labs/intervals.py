@@ -43,15 +43,23 @@ def mean(values, *, alpha=0.05, nan_policy="raise"):
 
 
 def score(k, n, alpha, alt="two-sided"):
-    p = k / n
+    # Compute in the lower half of the probability domain and reflect.
+    # This preserves the complement for counts close to n and prevents
+    # cancellation from producing an upper endpoint greater than 1.
+    reflected = k > n - k
+    successes = min(k, n - k)
+    p, q = successes / n, (n - successes) / n
     z = stats.norm.isf(alpha / (2 if alt == "two-sided" else 1))
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
-    h = z * sqrt((p * (1 - p) + z * z / (4 * n)) / n) / d
+    h = z * sqrt((p * q + z * z / (4 * n)) / n) / d
+    low, high = c - h, c + h
+    if reflected:
+        low, high = 1 - high, 1 - low
     return interval(
         "proportion",
-        0 if k == 0 or alt == "less" else c - h,
-        1 if k == n or alt == "greater" else c + h,
+        0 if k == 0 or alt == "less" else max(0.0, min(1.0, low)),
+        1 if k == n or alt == "greater" else max(0.0, min(1.0, high)),
         alpha,
         "Wilson",
     )

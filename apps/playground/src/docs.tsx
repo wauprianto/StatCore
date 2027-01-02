@@ -319,9 +319,10 @@ function Install() {
       <small>Getting started</small>
       <h1>Install StatCore</h1>
       <p className="lead">
-        StatCore v1.2.1 is available on PyPI and npm. Pin the same version in
-        both environments to compare results. This patch improves the accuracy
-        of small deviance residuals in TypeScript probit regression.
+        The published SDK version is v1.2.1. This documentation checkout is
+        part of the unreleased 1.2.2 source candidate. The installation commands
+        below reproduce 1.2.1; compare the exact SDK versions shown in result
+        provenance before comparing results.
       </p>
       <h2>Python 3.11–3.14</h2>
       <p>
@@ -502,7 +503,7 @@ function Docs() {
           <img src="/scientific-mark.svg" width="30" alt="" />
           StatCore <span>Docs</span>
         </a>
-        <code>v1.2.1</code>
+        <code>v1.2.2 candidate</code>
         <button
           className="docs-theme"
           aria-label="Change documentation theme"

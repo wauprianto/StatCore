@@ -25,7 +25,21 @@ Use a fresh environment with Python 3.12. Run these commands at the repository r
     python -m build packages/python --outdir dist
     python scripts/smoke.py
 
-For other supported interpreters use requirements-dev.txt and allow pip to resolve compatible backend versions. Use an empty dist directory for each build.
+The Ubuntu x86-64 CPython 3.12 reference and verification-build CI jobs additionally
+verify every pinned wheel against `requirements-ci-hashes.lock` and disable
+build isolation so the pinned build tools are used. Python and pip itself
+are supplied by the environment. To reproduce this specific setup, run:
+
+    python scripts/check_ci_hashes.py
+    python -m pip install --require-hashes --only-binary=:all: -r requirements-ci-hashes.lock
+    python -m pip install --no-build-isolation --no-deps -e packages/python
+    pip-audit --disable-pip --require-hashes -r requirements-ci-hashes.lock
+    python -m build --no-isolation packages/python --outdir dist
+
+For pin changes, update both locks using the SHA-256 digests published in the
+official PyPI version JSON; only compatible, non-yanked wheels are accepted
+by the reference lock. Do not use the reference hash lock on other platforms.
+Other supported interpreters use requirements-dev.txt and allow pip to resolve compatible backend versions. Use an empty dist directory for each build.
 
 Submit a focused PR with a synthetic reproduction, mathematical reference, code provenance and limitations. New methods need registry and contract updates, a valid fixture and an invalid input test, numerical verification and documentation. Review generated files alongside source. Treat contributors respectfully. The maintainer reviews changes and handles release decisions. Use private reporting for security issues.
 

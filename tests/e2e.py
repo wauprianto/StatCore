@@ -96,7 +96,7 @@ with (
     assert page.evaluate(
         """() => getComputedStyle(document.querySelector('.btn.primary')).transitionDuration === '0s'"""
     )
-    expect(page.locator(".desktop-masthead")).to_contain_text("v1.2.1")
+    expect(page.locator(".desktop-masthead")).to_contain_text("v1.2.2")
     expect(page.get_by_role("button", name="Hypothesis tests", exact=True)).to_have_attribute(
         "aria-expanded", "true"
     )
@@ -284,6 +284,40 @@ with (
     expect(metrics).to_contain_text("Nonzero pairs")
     expect(metrics.locator("b").last).to_have_text("5")
     click("Welch’s t-test")
+    # Reject oversize manual input before native paste or vector parsing; do
+    # not silently truncate observations when the other input already uses
+    # some of the shared budget. Normal edits and calculation still work.
+    manual = page.locator(".inputs textarea").first
+    expect(manual).to_be_enabled()
+    previous = manual.input_value()
+    assert manual.evaluate(
+        """field => {
+          // Synthetic ClipboardEvent.clipboardData is not initialized
+          // consistently across browser engines. Deliver the exact payload
+          // on a cancelable paste event, and verify that the handler read it.
+          const oversized = "1,".repeat(2500001);
+          let read = false;
+          const event = new Event("paste", {bubbles: true, cancelable: true});
+          Object.defineProperty(event, "clipboardData", {value: {
+            getData(type) {
+              if (type !== "text/plain") return "";
+              read = true;
+              return oversized;
+            }
+          }});
+          field.setSelectionRange(0, field.value.length);
+          const accepted = field.dispatchEvent(event);
+          return read && !accepted && event.defaultPrevented;
+        }"""
+    )
+    expect(page.get_by_role("alert")).to_contain_text("Paste was not applied")
+    assert manual.input_value() == previous
+    manual.fill("1, 2, invalid")
+    click("Run analysis")
+    expect(page.get_by_role("alert")).to_contain_text("Use finite numbers")
+    manual.fill(previous)
+    click("Run analysis")
+    expect(metrics).to_be_visible()
     click("Import CSV")
     paste = page.locator("dialog textarea")
     paste.fill("x,x\n1,2")

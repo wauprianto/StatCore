@@ -81,7 +81,7 @@ function empty(method: string): Result {
     sampleSizes: {},
     error: null,
     provenance: {
-      sdk: "1.2.1",
+      sdk: "1.2.2",
       runtime: "typescript",
       reference: "docs/methods.md",
     },
@@ -114,6 +114,32 @@ function count(k: unknown, n: unknown) {
     "INVALID_COUNTS",
   );
   return [num(k), num(n)];
+}
+// Convert a ratio of exact integer counts only after forming the contrast.
+// In ztest.one a subnormal null can require a denominator larger than
+// binary64's finite range. Scale both integers before converting in that
+// case. Interior counts keep the contrast well above the discarded bits.
+function integerRatio(numerator: bigint, denominator: bigint) {
+  const negative = numerator < 0n;
+  let magnitude = negative ? -numerator : numerator;
+  const shift = BigInt(Math.max(0, denominator.toString(2).length - 1000));
+  if (shift > 0n) {
+    magnitude >>= shift;
+    denominator >>= shift;
+  }
+  const value = Number(magnitude) / Number(denominator);
+  return negative ? -value : value;
+}
+// The exact rational represented by a positive binary64 probability.
+function probabilityRatio(value: number): [bigint, bigint] {
+  const bits = new DataView(new ArrayBuffer(8));
+  bits.setFloat64(0, value);
+  const raw = bits.getBigUint64(0);
+  const exponent = Number((raw >> 52n) & 0x7ffn);
+  const mantissa = raw & ((1n << 52n) - 1n);
+  return exponent === 0
+    ? [mantissa, 1n << 1074n]
+    : [mantissa | (1n << 52n), 1n << BigInt(1075 - exponent)];
 }
 function compute(method: Method, p: Params, r: Result) {
   check(
@@ -291,14 +317,22 @@ function compute(method: Method, p: Params, r: Result) {
     size("A", n);
     assumed("independentBernoulli");
     if (!two) {
-      const z = critical(tail),
+      // Use success/failure symmetry to calculate the Wilson limits in
+      // the lower half, then reflect; only clip representational rounding.
+      const reflected = k > n - k,
+        successes = min(k, n - k),
+        prob = successes / n,
+        complement = (n - successes) / n,
+        z = critical(tail),
         d = 1 + (z * z) / n,
-        c = (value + (z * z) / (2 * n)) / d,
-        h = (z * sqrt((value * (1 - value) + (z * z) / (4 * n)) / n)) / d;
+        c = (prob + (z * z) / (2 * n)) / d,
+        h = (z * sqrt((prob * complement + (z * z) / (4 * n)) / n)) / d,
+        low = reflected ? 1 - (c + h) : c - h,
+        high = reflected ? 1 - (c - h) : c + h;
       r.confidenceInterval = {
         estimand: label,
-        low: k === 0 || alt === "less" ? 0 : c - h,
-        high: k === n || alt === "greater" ? 1 : c + h,
+        low: k === 0 || alt === "less" ? 0 : Math.max(0, min(1, low)),
+        high: k === n || alt === "greater" ? 1 : Math.max(0, min(1, high)),
         level: 1 - alpha,
         method: "Wilson",
         bound: "both",
@@ -311,23 +345,45 @@ function compute(method: Method, p: Params, r: Result) {
       check(nullValue > 0 && nullValue < 1, "INVALID_PROBABILITY");
     }
     let pooled = nullValue,
-      factor = 1 / n,
-      small = n;
+      complement = 1 - pooled,
+      scale = 1 / sqrt(n),
+      contrast: number,
+      small: boolean;
     if (two) {
       const [b, m] = count(p.k_b, p.n_b);
       size("B", m);
-      pooled = (k + b) / (n + m);
-      factor += 1 / m;
-      small = min(n, m);
+      const an = BigInt(n),
+        bn = BigInt(m),
+        successes = BigInt(k) + BigInt(b),
+        failures = an - BigInt(k) + (bn - BigInt(b)),
+        total = an + bn,
+        minCount = successes < failures ? successes : failures;
+      pooled = integerRatio(successes, total);
+      complement = integerRatio(failures, total);
+      scale = Math.hypot(1 / sqrt(n), 1 / sqrt(m));
+      small = (an < bn ? an : bn) * minCount < 5n * total;
       label = "p(A)-p(B)";
-      value -= b / m;
+      value = contrast = integerRatio(BigInt(k) * bn - BigInt(b) * an, an * bn);
       r.details = { pooledProportion: pooled };
+    } else {
+      const [pn, pd] = probabilityRatio(nullValue),
+        total = BigInt(n),
+        minCount = pn < pd - pn ? pn : pd - pn;
+      // The boundary cases avoid converting an enormous subnormal
+      // denominator when the contrast equals the null or its complement.
+      contrast =
+        k === 0
+          ? -nullValue
+          : k === n
+            ? complement
+            : integerRatio(BigInt(k) * pd - total * pn, total * pd);
+      small = total * minCount < 5n * pd;
     }
-    const se = sqrt(pooled * (1 - pooled) * factor);
+    const se = sqrt(pooled) * sqrt(complement) * scale;
     check(se > 0, "DEGENERATE_VARIANCE");
-    expected(small * min(pooled, 1 - pooled) < 5);
+    expected(small);
     estimate(label, value, "proportion");
-    test(label, nullValue, (value - nullValue) / se);
+    test(label, nullValue, contrast / se);
     r.options = { alternative: alt, null: nullValue };
     return;
   }

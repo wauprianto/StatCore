@@ -41,9 +41,51 @@ function fraction(b: number, term: (i: number) => [number, number]) {
   }
   throw new RangeError("INVALID_INPUT_OR_RANGE");
 }
+// DLMF 5.7.3: log Gamma(1+a) = -EulerGamma*a + sum_{n>=2} c_n*a^n,
+// c_n = (-1)^n*zeta(n)/n. Horner evaluation avoids subtracting two
+// O(1) log-gamma values when a is very small. At a<=1/8, the omitted
+// series remainder is below binary64 rounding for the retained result.
+function logGammaOnePlus(a: number) {
+  const coefficients = [
+    0.8224670334241132, -0.40068563438653143, 0.27058080842778454,
+    -0.20738555102867398, 0.1695571769974082, -0.1440498967688461,
+    0.12550966952474304, -0.11133426586956469, 0.1000994575127818,
+    -0.09095401714582904, 0.083353840546109, -0.0769325164113522,
+    0.07143294629536133, -0.06666870588242046, 0.06250095514121304,
+    -0.058823978658684585, 0.055555767627403614, -0.05263167937961666,
+    0.05000004769810169,
+  ];
+  let series = 0;
+  for (let i = coefficients.length - 1; i >= 0; i--)
+    series = coefficients[i] + a * series;
+  return a * (-0.5772156649015329 + a * series);
+}
+function checkedProbability(value: number) {
+  requireValue(Number.isFinite(value) && value >= 0 && value <= 1);
+  return value;
+}
+// DLMF 8.7.3 (power series for lower incomplete gamma):
+// P(a,x) = exp(a*log(x)-log Gamma(1+a)) *
+//          (1 + a*sum_{n>=1} (-x)^n/(n!*(a+n))).
+// With a<=1/8 and x<a+1, the alternating series converges quickly.
+// Calculate Q=-expm1(log P) directly instead of subtracting P from 1.
+function smallShapeGamma(a: number, x: number, upper: boolean) {
+  let term = 1;
+  let sum = 0;
+  for (let n = 1; n <= 32; n++) {
+    term *= -x / n;
+    sum += term / (a + n);
+  }
+  const logP = a * log(x) - logGammaOnePlus(a) + log1p(a * sum);
+  requireValue(logP <= 0);
+  return checkedProbability(upper ? -Math.expm1(logP) : exp(logP));
+}
+const MIN_CHI2_TAIL_DF = 1e-300;
 function gamma(a: number, x: number, upper: boolean) {
   if (x <= 0) return upper ? 1 : 0;
   if (x === Infinity) return upper ? 0 : 1;
+  requireValue(a > 0);
+  if (a <= 0.125 && x < a + 1) return smallShapeGamma(a, x, upper);
   const weight = exp(a * log(x) - x - lg(a));
   if (x < a + 1) {
     let s = 1 / a,
@@ -51,13 +93,14 @@ function gamma(a: number, x: number, upper: boolean) {
     for (let i = 1; i < 20000; i++) {
       t *= x / (a + i);
       s += t;
-      if (t < s * 1e-15) return upper ? 1 - s * weight : s * weight;
+      if (t < s * 1e-15)
+        return checkedProbability(upper ? 1 - s * weight : s * weight);
     }
     throw new RangeError("INVALID_INPUT_OR_RANGE");
   }
   const q =
     weight * fraction(x + 1 - a, (i) => [i * (a - i), x + 1 - a + 2 * i]);
-  return upper ? q : 1 - q;
+  return checkedProbability(upper ? q : 1 - q);
 }
 function beta(a: number, b: number, x: number, flip = false): number {
   if (x <= 0) return flip ? 1 : 0;
@@ -129,11 +172,15 @@ export function probability(p: Record<string, unknown>) {
   }
   if (family === "chi2") {
     requireValue(op === "cdf" || op === "sf", "INVALID_OPERATION");
+    // Subnormal shape/argument arithmetic may erase positive inputs.
+    // Preserve existing support-boundary semantics; reject unresolved range
+    // instead of silently treating positive x as zero.
+    requireValue(d! >= MIN_CHI2_TAIL_DF && (z <= 0 || z / 2 > 0));
     return gamma(d! / 2, z / 2, op === "sf");
   }
   if (op === "pdf") return density(z, d) / numeric(scale);
   requireValue(op === "cdf" || op === "sf", "INVALID_OPERATION");
-  return sf(op === "cdf" ? -z : z, d);
+  return checkedProbability(sf(op === "cdf" ? -z : z, d));
 }
 
 // F survival probability and regularized beta CDF for V3 methods.
