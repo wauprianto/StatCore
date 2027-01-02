@@ -1,0 +1,17 @@
+[package]
+name = "statcore-engine"
+version = "0.1.0-alpha.1"
+edition = "2021"
+rust-version = "1.70"
+description = "Experimental allocation-conscious statistical computation kernels for StatCore"
+license = "MIT"
+repository = "https://github.com/wauprianto/StatCore"
+homepage = "https://github.com/wauprianto/StatCore"
+readme = "README.md"
+keywords = ["statistics", "numerical", "scientific", "statistics-engine"]
+categories = ["science", "mathematics"]
+include = ["src/**", "tests/**", "examples/**", "Cargo.toml", "README.md", "LICENSE"]
+
+[lib]
+name = "statcore_engine"
+path = "src/lib.rs"

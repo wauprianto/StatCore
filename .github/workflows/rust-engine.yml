@@ -1,0 +1,52 @@
+name: Verify experimental Rust engine
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/rust/**"
+      - ".github/workflows/rust-engine.yml"
+  pull_request:
+    paths:
+      - "packages/rust/**"
+      - ".github/workflows/rust-engine.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            toolchain: stable
+          - os: windows-latest
+            toolchain: stable
+          - os: macos-15
+            toolchain: stable
+          - os: ubuntu-latest
+            toolchain: "1.70.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "${{ matrix.toolchain }}" --profile minimal
+      - run: cargo +${{ matrix.toolchain }} test --manifest-path packages/rust/Cargo.toml --locked --offline
+      - run: cargo +${{ matrix.toolchain }} run --manifest-path packages/rust/Cargo.toml --example demo --release --locked --offline
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo +stable fmt --manifest-path packages/rust/Cargo.toml --check
+      - run: cargo +stable clippy --manifest-path packages/rust/Cargo.toml --all-targets --locked --offline -- -D warnings
+      - run: cargo +stable package --manifest-path packages/rust/Cargo.toml --locked --offline
+      # Public crates.io index read only; dry-run explicitly aborts the
+      # upload, requires no registry credentials and cannot publish.
+      - run: cargo +stable publish --manifest-path packages/rust/Cargo.toml --locked --dry-run

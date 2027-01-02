@@ -1,0 +1,347 @@
+{
+  "scope": "validated descriptive moments subset, no quantiles/skew/kurtosis or wire envelope",
+  "baseCommit": "5d450f4b5c60",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "versions": {
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+    "node": "v24.24.0",
+    "python": "3.12.16",
+    "numpyScipy": "2.3.5 1.17.0"
+  },
+  "threads": "1",
+  "warmupCalls": 2,
+  "trialsPerRuntime": 5,
+  "memory": "Linux wait4 per-child whole-process peak RSS in KiB",
+  "fields": [
+    "count",
+    "mean",
+    "min",
+    "max",
+    "variance",
+    "sd",
+    "sampleVariance",
+    "sampleSd"
+  ],
+  "measurements": [
+    {
+      "n": 1000,
+      "repetitionsPerTrial": 100,
+      "matchingResult": [
+        1000,
+        996.97775,
+        374.75,
+        1623.625,
+        130660.41875493752,
+        361.469803379117,
+        130791.20996490242,
+        361.6506739450411
+      ],
+      "runtimes": {
+        "Rust": {
+          "medianMillisecondsPerCall": 0.010131369999999999,
+          "minMillisecondsPerCall": 0.00714491,
+          "maxMillisecondsPerCall": 0.012029890000000001,
+          "medianPeakRssKiB": 9364,
+          "minPeakRssKiB": 9356,
+          "maxPeakRssKiB": 9364,
+          "trials": [
+            {
+              "millisecondsPerCall": 0.011609369999999999,
+              "peakRssKiB": 9356
+            },
+            {
+              "millisecondsPerCall": 0.00714491,
+              "peakRssKiB": 9364
+            },
+            {
+              "millisecondsPerCall": 0.012029890000000001,
+              "peakRssKiB": 9364
+            },
+            {
+              "millisecondsPerCall": 0.00901748,
+              "peakRssKiB": 9364
+            },
+            {
+              "millisecondsPerCall": 0.010131369999999999,
+              "peakRssKiB": 9364
+            }
+          ]
+        },
+        "Python": {
+          "medianMillisecondsPerCall": 0.7336844499513973,
+          "minMillisecondsPerCall": 0.5823570599750383,
+          "maxMillisecondsPerCall": 1.191261969943298,
+          "medianPeakRssKiB": 80384,
+          "minPeakRssKiB": 80084,
+          "maxPeakRssKiB": 81032,
+          "trials": [
+            {
+              "millisecondsPerCall": 0.7336844499513973,
+              "peakRssKiB": 80384
+            },
+            {
+              "millisecondsPerCall": 0.662487810041057,
+              "peakRssKiB": 80384
+            },
+            {
+              "millisecondsPerCall": 1.191261969943298,
+              "peakRssKiB": 80212
+            },
+            {
+              "millisecondsPerCall": 0.9565914099948714,
+              "peakRssKiB": 80084
+            },
+            {
+              "millisecondsPerCall": 0.5823570599750383,
+              "peakRssKiB": 81032
+            }
+          ]
+        },
+        "TypeScript": {
+          "medianMillisecondsPerCall": 0.50605965,
+          "minMillisecondsPerCall": 0.33320826,
+          "maxMillisecondsPerCall": 1.0517470900000003,
+          "medianPeakRssKiB": 48332,
+          "minPeakRssKiB": 47896,
+          "maxPeakRssKiB": 48944,
+          "trials": [
+            {
+              "millisecondsPerCall": 0.50605965,
+              "peakRssKiB": 48944
+            },
+            {
+              "millisecondsPerCall": 0.7467479500000002,
+              "peakRssKiB": 48332
+            },
+            {
+              "millisecondsPerCall": 0.33320826,
+              "peakRssKiB": 47896
+            },
+            {
+              "millisecondsPerCall": 0.35953481,
+              "peakRssKiB": 48280
+            },
+            {
+              "millisecondsPerCall": 1.0517470900000003,
+              "peakRssKiB": 48504
+            }
+          ]
+        }
+      }
+    },
+    {
+      "n": 100000,
+      "repetitionsPerTrial": 20,
+      "matchingResult": [
+        100000,
+        1000.00015625,
+        374.625,
+        1625.375,
+        130391.32656106935,
+        361.0973920718195,
+        130392.63048737422,
+        361.09919757232115
+      ],
+      "runtimes": {
+        "Rust": {
+          "medianMillisecondsPerCall": 1.3823815,
+          "minMillisecondsPerCall": 0.8212379500000001,
+          "maxMillisecondsPerCall": 3.2476706999999996,
+          "medianPeakRssKiB": 9368,
+          "minPeakRssKiB": 9368,
+          "maxPeakRssKiB": 9368,
+          "trials": [
+            {
+              "millisecondsPerCall": 2.43494935,
+              "peakRssKiB": 9368
+            },
+            {
+              "millisecondsPerCall": 3.2476706999999996,
+              "peakRssKiB": 9368
+            },
+            {
+              "millisecondsPerCall": 1.19834275,
+              "peakRssKiB": 9368
+            },
+            {
+              "millisecondsPerCall": 0.8212379500000001,
+              "peakRssKiB": 9368
+            },
+            {
+              "millisecondsPerCall": 1.3823815,
+              "peakRssKiB": 9368
+            }
+          ]
+        },
+        "Python": {
+          "medianMillisecondsPerCall": 66.6822551000223,
+          "minMillisecondsPerCall": 55.673641199973645,
+          "maxMillisecondsPerCall": 95.21853830010514,
+          "medianPeakRssKiB": 84976,
+          "minPeakRssKiB": 84756,
+          "maxPeakRssKiB": 85016,
+          "trials": [
+            {
+              "millisecondsPerCall": 80.56906114979938,
+              "peakRssKiB": 84808
+            },
+            {
+              "millisecondsPerCall": 95.21853830010514,
+              "peakRssKiB": 84988
+            },
+            {
+              "millisecondsPerCall": 66.6822551000223,
+              "peakRssKiB": 84976
+            },
+            {
+              "millisecondsPerCall": 59.94611565001833,
+              "peakRssKiB": 84756
+            },
+            {
+              "millisecondsPerCall": 55.673641199973645,
+              "peakRssKiB": 85016
+            }
+          ]
+        },
+        "TypeScript": {
+          "medianMillisecondsPerCall": 60.57194145,
+          "minMillisecondsPerCall": 37.024015750000004,
+          "maxMillisecondsPerCall": 86.92172020000001,
+          "medianPeakRssKiB": 213808,
+          "minPeakRssKiB": 192996,
+          "maxPeakRssKiB": 242012,
+          "trials": [
+            {
+              "millisecondsPerCall": 86.92172020000001,
+              "peakRssKiB": 242012
+            },
+            {
+              "millisecondsPerCall": 71.727331,
+              "peakRssKiB": 214932
+            },
+            {
+              "millisecondsPerCall": 37.024015750000004,
+              "peakRssKiB": 207972
+            },
+            {
+              "millisecondsPerCall": 43.5462616,
+              "peakRssKiB": 213808
+            },
+            {
+              "millisecondsPerCall": 60.57194145,
+              "peakRssKiB": 192996
+            }
+          ]
+        }
+      }
+    },
+    {
+      "n": 1000000,
+      "repetitionsPerTrial": 5,
+      "matchingResult": [
+        1000000,
+        999.997568125,
+        374.625,
+        1625.375,
+        130390.76478525785,
+        361.09661419799806,
+        130390.89517615305,
+        361.0967947464406
+      ],
+      "runtimes": {
+        "Rust": {
+          "medianMillisecondsPerCall": 10.275845200000001,
+          "minMillisecondsPerCall": 8.3058706,
+          "maxMillisecondsPerCall": 13.9614642,
+          "medianPeakRssKiB": 9372,
+          "minPeakRssKiB": 9368,
+          "maxPeakRssKiB": 9372,
+          "trials": [
+            {
+              "millisecondsPerCall": 10.275845200000001,
+              "peakRssKiB": 9368
+            },
+            {
+              "millisecondsPerCall": 8.3058706,
+              "peakRssKiB": 9372
+            },
+            {
+              "millisecondsPerCall": 13.9614642,
+              "peakRssKiB": 9372
+            },
+            {
+              "millisecondsPerCall": 9.704404799999999,
+              "peakRssKiB": 9372
+            },
+            {
+              "millisecondsPerCall": 13.7506348,
+              "peakRssKiB": 9372
+            }
+          ]
+        },
+        "Python": {
+          "medianMillisecondsPerCall": 786.6535035995184,
+          "minMillisecondsPerCall": 570.0579185999231,
+          "maxMillisecondsPerCall": 1178.3278571994742,
+          "medianPeakRssKiB": 127172,
+          "minPeakRssKiB": 126920,
+          "maxPeakRssKiB": 127308,
+          "trials": [
+            {
+              "millisecondsPerCall": 570.0579185999231,
+              "peakRssKiB": 127264
+            },
+            {
+              "millisecondsPerCall": 890.4960205996758,
+              "peakRssKiB": 126920
+            },
+            {
+              "millisecondsPerCall": 786.6535035995184,
+              "peakRssKiB": 127172
+            },
+            {
+              "millisecondsPerCall": 573.974408399954,
+              "peakRssKiB": 127308
+            },
+            {
+              "millisecondsPerCall": 1178.3278571994742,
+              "peakRssKiB": 127048
+            }
+          ]
+        },
+        "TypeScript": {
+          "medianMillisecondsPerCall": 718.4037667999999,
+          "minMillisecondsPerCall": 464.5188112000001,
+          "maxMillisecondsPerCall": 829.4286325999999,
+          "medianPeakRssKiB": 451292,
+          "minPeakRssKiB": 427960,
+          "maxPeakRssKiB": 464324,
+          "trials": [
+            {
+              "millisecondsPerCall": 718.4037667999999,
+              "peakRssKiB": 451292
+            },
+            {
+              "millisecondsPerCall": 565.2204433999999,
+              "peakRssKiB": 451472
+            },
+            {
+              "millisecondsPerCall": 464.5188112000001,
+              "peakRssKiB": 450440
+            },
+            {
+              "millisecondsPerCall": 829.4286325999999,
+              "peakRssKiB": 464324
+            },
+            {
+              "millisecondsPerCall": 813.4306665999999,
+              "peakRssKiB": 427960
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
