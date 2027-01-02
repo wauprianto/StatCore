@@ -19,6 +19,10 @@
 
 Existing 1.2.1 and 1.2.2 tags, assets and release runs are historical evidence and remain untouched. The 1.2.1 Zenodo DOI is unchanged. The 1.2.2 TestPyPI publication is not a production release. New workflows target `v1.2.3` only; never dispatch them for an earlier tag.
 
+## Zenodo archive after registry verification
+
+[StatCore 1.2.3](https://doi.org/10.5281/zenodo.25894081) is archived under the [existing concept DOI](https://doi.org/10.5281/zenodo.25890499). Create future versions from that same record only after the immutable release is verified; inspect the exact source ZIP, check the downloaded SHA-256 and confirm DataCite relationships before updating citation metadata. See [archive workflow](zenodo.md). Do not rearchive a version with an existing DOI or create a duplicate series.
+
 ## 1.2.1 GitHub-only release gate (completed)
 
 The [1.2.1 distribution record](releases/v1.2.1.md) links the completed GitHub, TestPyPI, PyPI and npm runs. The following steps describe the reviewed process for this immutable tag. Do not repeat publication. No branch creation, push, pull request, merge, or tag event publishes a release.

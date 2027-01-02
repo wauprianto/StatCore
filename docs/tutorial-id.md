@@ -1,6 +1,6 @@
 # Membandingkan dua kelompok dengan Welch
 
-**Status versi:** rilis SDK publik stabil adalah [1.2.3](releases/v1.2.3.md). Cocokkan `provenance.sdk` saat membandingkan hasil dan gunakan DOI 1.2.1 hanya untuk hasil versi tersebut.
+**Status versi:** rilis SDK publik stabil adalah [1.2.3](releases/v1.2.3.md). Cocokkan `provenance.sdk` saat membandingkan hasil dan gunakan [DOI versi 1.2.3](https://doi.org/10.5281/zenodo.25894081) untuk hasil versi ini.
 
 Gunakan Python 3.11–3.14 dalam lingkungan virtual. Instal [StatCore 1.2.3 dari PyPI](https://pypi.org/project/statcore-labs/1.2.3/) dengan `python -m pip install statcore-labs==1.2.3`. Untuk perintah di bawah, buka direktori utama [kode sumber v1.2.3](https://github.com/wauprianto/StatCore/tree/v1.2.3) yang memuat [data sintetis](../examples/welch.json).
 
@@ -26,7 +26,7 @@ Tanpa mengunduh berkas, gunakan `examples/request.json` dalam repositori. Piliha
 
 ## Mengutip StatCore
 
-Untuk hasil dari versi **1.2.1**, gunakan DOI [10.5281/zenodo.25890500](https://doi.org/10.5281/zenodo.25890500). Simpan berkas permintaan dan hasil beserta nama dan versi SDK yang dipakai. Lihat [format sitasi](../CITATION.cff) dan [cara memeriksa arsip](zenodo.md).
+Untuk hasil dari versi **1.2.3**, gunakan DOI [10.5281/zenodo.25894081](https://doi.org/10.5281/zenodo.25894081). Hasil dari 1.2.1 tetap merujuk [DOI versi 1.2.1](https://doi.org/10.5281/zenodo.25890500); [DOI seluruh versi](https://doi.org/10.5281/zenodo.25890499) dapat dipakai untuk proyek secara umum. Simpan berkas permintaan, hasil, nama dan versi SDK. Lihat [format sitasi](../CITATION.cff) dan [verifikasi arsip](zenodo.md).
 
 ## Perubahan pada 1.2.1
 

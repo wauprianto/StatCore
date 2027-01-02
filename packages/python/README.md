@@ -27,6 +27,8 @@ python -m venv .venv
 python -m pip install statcore-labs==1.2.3
 ```
 
+A [conda-forge recipe](https://github.com/conda-forge/staged-recipes/pull/36488) is under upstream review, not yet a published channel package.
+
 Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`.
 
 The PyPI distribution is **`statcore-labs`**, while the Python import name is **`statcore_labs`**. To reproduce an analysis, pin the exact SDK version recorded in the result's provenance, including `statcore-labs==1.2.3` only for a result actually produced by that version.

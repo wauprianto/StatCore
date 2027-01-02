@@ -14,13 +14,13 @@
 <p align="center">
   <a href="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
   <a href="https://github.com/wauprianto/StatCore/releases/tag/v1.2.3"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.2.3" height="20"></a>
-  <a href="https://doi.org/10.5281/zenodo.25890500"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25890500.svg" alt="Zenodo DOI 10.5281/zenodo.25890500" height="20"></a>
+  <a href="https://doi.org/10.5281/zenodo.25894081"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25894081.svg" alt="Zenodo DOI 10.5281/zenodo.25894081 (v1.2.3)" height="20"></a>
   <a href="LICENSE"><img src="docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
 </p>
 
 **StatCore** lets you run a statistical test in your browser and reproduce it in Python or TypeScript. A single request keeps the method, data and settings together.
 
-> **Published stable: 1.2.3.** [GitHub release](https://github.com/wauprianto/StatCore/releases/tag/v1.2.3) · [PyPI](https://pypi.org/project/statcore-labs/1.2.3/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.3) · [verification record](docs/releases/v1.2.3.md). The 1.2.1 Zenodo DOI refers only to that archived version. Studio reports the exact SDK version in result provenance; confirm it when reproducing an analysis.
+> **Published stable: 1.2.3.** [GitHub release](https://github.com/wauprianto/StatCore/releases/tag/v1.2.3) · [PyPI](https://pypi.org/project/statcore-labs/1.2.3/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.3) · [verification record](docs/releases/v1.2.3.md). The [Zenodo DOI for 1.2.3](https://doi.org/10.5281/zenodo.25894081) archives the exact release source; the 1.2.1 DOI remains valid for its own version. Studio reports the exact SDK version in result provenance; confirm it when reproducing an analysis.
 
 ## Interactive demo
 
@@ -42,6 +42,8 @@
 The figures above come from the [1.2.3 Python and TypeScript comparisons](https://github.com/wauprianto/StatCore/actions/runs/53274899313) and [Python tests](https://github.com/wauprianto/StatCore/actions/runs/53274899368).
 
 ## Run it your way
+
+[conda-forge submission](docs/conda-forge.md) is in upstream review; PyPI and npm are the verified package registries.
 
 <p align="center">
   <a href="packages/python/README.md"><img src="docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
@@ -146,7 +148,7 @@ For a concrete example, the [Palmer Penguins analysis](docs/research-case-study.
 
 ## Cite StatCore
 
-For an analysis run with version **1.2.1**, cite [the archived source on Zenodo](https://doi.org/10.5281/zenodo.25890500) and keep the request and result together. Record the SDK and its version from the result so readers can repeat the analysis. See [citation metadata](CITATION.cff) and [archive verification](docs/zenodo.md).
+For an analysis run with version **1.2.3**, cite [DOI 10.5281/zenodo.25894081](https://doi.org/10.5281/zenodo.25894081); for 1.2.1 use [its version-specific DOI](https://doi.org/10.5281/zenodo.25890500). The [all-versions DOI](https://doi.org/10.5281/zenodo.25890499) identifies the project across releases, not one fixed revision. Record the SDK version and retain the request and result together. See [citation metadata](CITATION.cff) and [archive verification](docs/zenodo.md).
 
 ## Development roadmap
 
