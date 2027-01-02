@@ -4,6 +4,13 @@ Review date: 2027-01-02. The R source package is **not published**. Python and
 TypeScript remain at stable release 1.2.3. Native R 0.1.0 covers 13 of the 39
 shared method IDs; unsupported methods return an explicit error.
 
+**Historical record:** this page preserves the phase-1 local test evidence.
+[PR #33](https://github.com/wauprianto/StatCore/pull/33) subsequently merged to
+`main` at `505bd77f106e988f71c37032793a2d0b021bc9e2`; all 19 CI jobs passed,
+including the [hosted R platform matrix](https://github.com/wauprianto/StatCore/actions/runs/53285255237).
+For the current phase-2 candidate and its still-pending hosted checks, see
+[0.2.0 validation](r-sdk-phase2-validation.md).
+
 ## Exact candidate and test environments
 
 The source tarball was built with R 4.6.2 from the candidate's package directory

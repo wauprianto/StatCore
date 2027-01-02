@@ -41,6 +41,26 @@ The implemented method identifiers and parameters are:
   \code{nan_policy = "raise"}.}
   \item{\code{chisquare}}{\code{table}, a numeric count matrix or list of rows,
   \code{alpha = 0.05}.}
+  \item{\code{ztest.one}}{\code{k}, \code{n}, \code{p0}, \code{alpha = 0.05},
+  \code{alternative = "two-sided"}.}
+  \item{\code{ztest.two}}{\code{k_a}, \code{n_a}, \code{k_b}, \code{n_b},
+  \code{alpha = 0.05}, \code{alternative = "two-sided"}.}
+  \item{\code{anova.oneway}, \code{anova.welch}, \code{anova.posthoc_welch},
+  \code{rank.kruskal}, \code{diagnostics.levene}}{\code{groups},
+  a list of numeric vectors, \code{alpha = 0.05}.}
+  \item{\code{rank.mannwhitney}, \code{rank.mannwhitney_exact},
+  \code{rank.wilcoxon}, \code{rank.wilcoxon_exact}}{\code{group_a},
+  \code{group_b}, \code{alpha = 0.05}, \code{alternative = "two-sided"}.}
+  \item{\code{diagnostics.normality}}{\code{values}, \code{alpha = 0.05};
+  D'Agostino-Pearson omnibus K2, at least 20 observations.}
+  \item{\code{diagnostics.outliers}}{\code{values}; Tukey 1.5 IQR rule.}
+  \item{\code{diagnostics.vif}}{\code{x}; numeric matrix or list of rows.}
+  \item{\code{effect.hedges_g}}{\code{group_a}, \code{group_b},
+  \code{nan_policy = "raise"}.}
+  \item{\code{distribution}}{\code{family}, \code{operation}, \code{x},
+  optional \code{df}, \code{n}, \code{p}, \code{loc = 0}, \code{scale = 1}.
+  Families normal, t, chi2, binomial; operation cdf, sf, logsf, ppf,
+  pdf for continuous, pmf for binomial.}
   \item{\code{adjust.pvalues}}{\code{values}, \code{correction = "holm"},
   \code{alpha = 0.05}. Correction options include \code{"holm"},
   \code{"bonferroni"}, and \code{"bh"}.}
@@ -54,7 +74,7 @@ allows at most 100000 trials, and exact median interval at most 1000
 finite observations. Limits protect local computations and do not establish
 that any method is suitable for a given study.
 
-This is an initial native R candidate, not the complete Python or JavaScript
+This is a 29-method native R candidate, not the complete Python or JavaScript
 SDK. Unimplemented methods return \code{UNSUPPORTED_METHOD}. The returned
 assumption statuses do not establish assumptions that cannot be determined
 from data alone, and no output should replace methodological judgment.

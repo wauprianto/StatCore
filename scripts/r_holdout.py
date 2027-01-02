@@ -12,7 +12,7 @@ from statcore_labs import __version__, run_request
 
 root = Path(__file__).resolve().parents[1]
 requests = build_cases(root)
-assert len(requests) == 48
+assert len(requests) == 64
 schema = json.loads((root / "packages/contracts/schemas/result-v1.json").read_text())
 validator = Draft202012Validator(schema)
 payload = json.dumps(requests, allow_nan=False)
@@ -43,7 +43,7 @@ for i, (x, y, z) in enumerate(zip(python, js, r, strict=True)):
     assert z["provenance"]["runtime"] == "r"
     assert z["provenance"]["contractSdk"] == __version__
     assert z["provenance"]["reference"] == x["provenance"]["reference"]
-    assert z["provenance"]["sdk"] == "0.1.0"
+    assert z["provenance"]["sdk"] == "0.2.0"
 
     def fields(obj):
         return {k: v for k, v in obj.items() if k != "provenance"}

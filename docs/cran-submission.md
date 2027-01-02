@@ -85,7 +85,7 @@ is evaluated by implementation evidence, not by this plan.
 | 2 -- group, rank, diagnostics and distributions | `ztest.one`, `ztest.two`, `anova.oneway`, `anova.welch`, `anova.posthoc_welch`, `rank.kruskal`, `rank.mannwhitney`, `rank.mannwhitney_exact`, `rank.wilcoxon`, `rank.wilcoxon_exact`, `diagnostics.levene`, `diagnostics.normality`, `diagnostics.outliers`, `diagnostics.vif`, `effect.hedges_g`, `distribution` | 16 |
 | 3 -- regression, Bayesian, power and resampling | `regression.linear`, `regression.linear_hc3`, `regression.logistic`, `regression.poisson`, `regression.probit`, `power.means`, `power.proportions`, `bayes.beta_binomial`, `permutation.mean`, `bootstrap.mean` | 10 |
 
-No phases imply CRAN acceptance. The candidate can qualify with a documented
+Phase 1 was merged as candidate 0.1.0; phase 2 is a local review candidate 0.2.0 with 29 method IDs. Phase 3 (10 IDs) remains pending. See [phase-2 validation](r-sdk-phase2-validation.md) for exact evidence and known discrepancies. No phases imply CRAN acceptance. The candidate can qualify with a documented
 subset if it is robust and useful on its own. Do not submit repeatedly at each
 minor internal development step.
 
