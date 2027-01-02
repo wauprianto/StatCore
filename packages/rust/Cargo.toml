@@ -1,0 +1,11 @@
+[package]
+name = "statcore-moments"
+version = "0.1.0-alpha.1"
+edition = "2021"
+rust-version = "1.75"
+description = "Experimental bounded descriptive statistics kernel for StatCore"
+license = "MIT"
+repository = "https://github.com/wauprianto/StatCore"
+readme = "README.md"
+publish = false
+include = ["Cargo.toml", "src/**", "LICENSE", "README.md"]

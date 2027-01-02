@@ -1,0 +1,54 @@
+name: Rust moments prototype
+on:
+  pull_request:
+    paths:
+      - "packages/rust/**"
+      - "packages/python/**"
+      - "packages/typescript/**"
+      - ".github/workflows/rust-moments.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/rust/**"
+      - "packages/python/**"
+      - "packages/typescript/**"
+      - ".github/workflows/rust-moments.yml"
+permissions:
+  contents: read
+jobs:
+  moments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test and verify the local crate
+        working-directory: packages/rust
+        run: |
+          rustc --version
+          cargo test --locked --offline --release
+          cargo clippy --locked --offline --all-targets -- -D warnings
+          cargo build --locked --offline --release --examples
+          cargo package --locked --offline
+      - name: Measure duration and peak process memory
+        working-directory: packages/rust
+        run: /usr/bin/time -f 'peak_rss_kib=%M' ./target/release/examples/measure
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Compare bounded numerical fields with Python and TypeScript
+        run: |
+          python scripts/check_ci_hashes.py
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-ci-hashes.lock
+          python -m pip install --no-build-isolation --no-deps -e packages/python
+          npm ci --ignore-scripts
+          npm run sdk
+          python packages/rust/parity.py
+      - name: Check Rust formatting
+        working-directory: packages/rust
+        run: cargo fmt --all -- --check
