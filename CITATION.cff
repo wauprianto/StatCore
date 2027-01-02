@@ -9,6 +9,9 @@ version: "1.2.1"
 date-released: "2027-01-01"
 doi: "10.5281/zenodo.25890500"
 repository-code: "https://github.com/wauprianto/StatCore"
-commit: 754718e9b35d508b8077a7efe923679c5a210318
+identifiers:
+  - type: url
+    value: "https://github.com/wauprianto/StatCore/commit/754718e9b35d508b8077a7efe923679c5a210318"
+    description: "Git commit archived as version 1.2.1"
 url: "https://zenodo.org/records/25890500"
 license: MIT
