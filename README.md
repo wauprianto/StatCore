@@ -1,22 +1,63 @@
-# StatCore
+<p align="center">
+  <a href="https://github.com/sponsors/wauprianto"><img src="docs/assets/readme/sponsor.svg" width="228" alt="Sponsor @wauprianto on GitHub Sponsors"></a>
+</p>
 
-**Run a statistical analysis in your browser, then reproduce it in Python or TypeScript.**
+<p align="center">
+  <img src="docs/assets/readme/banner.svg" width="100%" alt="StatCore · One test, two SDKs. Reproduce the result.">
+</p>
 
-[![PyPI](https://img.shields.io/pypi/v/statcore-labs)](https://pypi.org/project/statcore-labs/)
-[![npm](https://img.shields.io/npm/v/%40wauprianto%2Fstatcore)](https://www.npmjs.com/package/@wauprianto/statcore)
-[![Verify StatCore](https://github.com/wauprianto/StatCore/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wauprianto/StatCore/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-16826c)](LICENSE)
-[![Sponsor Prian](https://img.shields.io/badge/Sponsor-%40wauprianto-bf3989)](https://github.com/sponsors/wauprianto)
+<p align="center">
+  <strong><a href="https://statcore-studio.vercel.app/">Studio</a> · <a href="https://statcore-studio.vercel.app/docs/v1/">API</a> · <a href="https://pypi.org/project/statcore-labs/">PyPI</a> · <a href="https://www.npmjs.com/package/@wauprianto/statcore">npm</a> · <a href="docs/tutorial-id.md">Bahasa Indonesia</a></strong><br>
+  <a href="#interactive-demo">Demo</a> · <a href="#project-impact">Impact</a> · <a href="#real-world-use-cases">Use cases</a> · <a href="#development-roadmap">Roadmap</a> · <a href="#sponsor-wall">Sponsors</a>
+</p>
 
-[Try a worked example](https://statcore-studio.vercel.app/#ttest.welch) · [API reference](https://statcore-studio.vercel.app/docs/v1/) · [Panduan Indonesia](docs/tutorial-id.md) · [Support the project](SUPPORT.md)
+<p align="center">
+  <a href="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml"><img src="https://github.com/wauprianto/StatCore/actions/workflows/ci.yml/badge.svg?branch=main" alt="GitHub Actions · main" height="20"></a>
+  <a href="https://github.com/wauprianto/StatCore/releases/tag/v1.2.1"><img src="docs/assets/readme/tag-release.svg" alt="Release v1.2.1" height="20"></a>
+  <a href="LICENSE"><img src="docs/assets/readme/tag-license.svg" alt="License MIT" height="20"></a>
+</p>
 
-StatCore pairs each estimate with the information needed to interpret it, including uncertainty, assumptions, warnings and software versions. Studio runs locally in your browser. Use the same request in a script or a teaching notebook without an account or API key.
+**StatCore** lets you run a statistical test in your browser and reproduce it in Python or TypeScript. A single request keeps the method, data and settings together.
 
-**[Version 1.2.1](https://github.com/wauprianto/StatCore/releases/tag/v1.2.1)** fixes a TypeScript probit regression issue that could round small residuals to zero. It preserves all **39 method IDs** and the v1 request and result formats. If you fitted a nearly separated binary response, [check the upgrade notes](docs/compatibility.md).
+## Interactive demo
+
+> [**Open the Welch test in Studio**](https://statcore-studio.vercel.app/#ttest.welch) and select **Run analysis**. With ten synthetic scores, the mean difference is **6.4** and the two-sided p-value is **0.03377**.
+>
+> Change the last score in **Group A** from `92` to `87` and run it again. The difference falls to **5.4**. Select **Reset** to restore the [original inputs](examples/request.json).
+
+## Project impact
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/assets/readme/metrics-mobile.svg">
+    <img src="docs/assets/readme/metrics.svg" width="100%" alt="39 Method IDs, 567 Parity cases, 203 Reference & API, 333 Python tests">
+  </picture>
+</p>
+
+**A small residual can change a model check.** In some nearly separated probit fits, TypeScript rounded tiny residuals to zero. [Version 1.2.1](docs/releases/v1.2.1.md) preserves these differences and checks them against independent SciPy calculations. If you fitted one of these models, [review the upgrade notes](docs/compatibility.md).
+
+The figures above come from the [1.2.1 Python and TypeScript comparisons](https://github.com/wauprianto/StatCore/actions/runs/53113689936) and [Python tests](https://github.com/wauprianto/StatCore/actions/runs/53113689964).
+
+## Run it your way
+
+<p align="center">
+  <a href="packages/python/README.md"><img src="docs/assets/readme/tool-py.svg" alt="Python" width="62"></a>
+  <a href="packages/typescript/README.md"><img src="docs/assets/readme/tool-ts.svg" alt="TypeScript" width="62"></a>
+  <a href="docs/community.md"><img src="docs/assets/readme/tool-term.svg" alt="CLI" width="62"></a>
+  <a href="https://statcore-studio.vercel.app/"><img src="docs/assets/readme/tool-web.svg" alt="Studio" width="62"></a>
+</p>
+
+[**Support StatCore**](SUPPORT.md) to help maintain independent numerical checks and bilingual lessons, or [contribute a test](CONTRIBUTING.md).
+
+## Real-world use cases
+
+- **Field research.** Do penguins with longer flippers tend to weigh more? The [Palmer Penguins study](docs/research-case-study.md) retains 342 of 344 observations across three species. Among the 151 Adelie penguins, Spearman’s ρ is **0.47549**. [Reproduce the analysis](examples/research-penguins.py) and [check it in R](examples/research-penguins-reference.R).
+- **Teaching statistics.** Ask students to explain why a difference of 6.4 points can still have a wide confidence interval. The [English and Indonesian notebook](examples/teaching-quickstart.ipynb) uses synthetic scores so the class can share the full request.
+- **Reviewing a report.** [Export a Studio request](#take-a-result-from-studio-to-a-script) and rerun it in another language. Check whether group order, missing values and software versions explain a discrepancy.
 
 ## Reproduce one analysis
 
-Do two independent groups have different means? Start with ten synthetic scores and a two-sided Welch test. [Open the example in Studio](https://statcore-studio.vercel.app/#ttest.welch), or run either example below.
+Run the [original two-sided Welch test](#interactive-demo) in either SDK. Compare the confidence interval as well as the p-value.
 
 | Quantity | Expected result |
 | --- | ---: |
@@ -100,10 +141,22 @@ The [cross-runtime run](https://github.com/wauprianto/StatCore/actions/runs/5311
 
 For a concrete example, the [Palmer Penguins analysis](docs/research-case-study.md) documents why 342 of 344 observations were used and how to check the reported estimates. Inspect the [fixtures](tests/fixtures/reference.json), [Python CI](https://github.com/wauprianto/StatCore/actions/runs/53113689964) or [release evidence](docs/releases/v1.2.1.md) to reproduce the checks.
 
-## Support StatCore
+## Development roadmap
 
-A rounded result can hide a small numerical error. The 1.2.1 probit fix shows why the project needs independent reference calculations and tests that preserve tiny, meaningful differences. [Sponsor Prian on GitHub](https://github.com/sponsors/wauprianto) to help maintain these checks, accessible browser tools and English–Indonesian teaching materials.
+The [maintenance roadmap](docs/roadmap.md) sets priorities for review. Dates depend on contributor availability.
 
-[See the work sponsorship can support](SUPPORT.md) · [Contribute a test or translation](CONTRIBUTING.md) · [Cite StatCore](CITATION.cff) · [Roadmap](docs/roadmap.md)
+- **Numerical checks.** Add independent answers for extreme probabilities and nearly singular regression fits to the [reference suite](docs/validation.md).
+- **Studio accessibility.** Expand [keyboard and browser tests](docs/studio.md#reproduce-verification) and check more workflows on Apple Silicon.
+- **Teaching.** Add [bilingual lessons](docs/community.md) that show how assumptions and missing observations affect a result.
+
+## Sponsor wall
+
+[**Sponsor StatCore’s maintainer**](https://github.com/sponsors/wauprianto) to help fund independent numerical checks, accessible browser tools and bilingual lessons. We list a partner’s name or logo here only after the partnership is confirmed and the partner approves public recognition.
+
+<!-- Add confirmed, approved sponsor links and logos here. -->
+
+### Support StatCore
+
+[See the work sponsorship can support](SUPPORT.md) · [Contribute a test or translation](CONTRIBUTING.md) · [Cite StatCore](CITATION.cff)
 
 [Changelog](CHANGELOG.md) · [Release process](docs/release.md) · [Governance](GOVERNANCE.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
