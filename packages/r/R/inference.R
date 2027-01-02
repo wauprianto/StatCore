@@ -398,10 +398,12 @@
 }
 
 .sc_methods <- function() list(
-    "adjust.pvalues" = .sc_adjust, "chisquare" = .sc_chisquare,
+    "adjust.pvalues" = .sc_adjust, "anova.oneway" = .sc_oneway,
+    "anova.welch" = .sc_oneway_welch, "chisquare" = .sc_chisquare,
     "ci.mean" = .sc_ci_mean, "ci.median_exact" = .sc_ci_median_exact,
     "ci.proportion_exact" = .sc_ci_proportion_exact, "ci.wilson" = .sc_ci_wilson,
-    "describe" = .sc_describe, "pearson" = .sc_pearson, "spearman" = .sc_spearman,
+    "describe" = .sc_describe, "pearson" = .sc_pearson,
+    "rank.kruskal" = .sc_kruskal, "spearman" = .sc_spearman,
     "ttest.one" = .sc_t_one, "ttest.paired" = .sc_t_paired,
     "ttest.pooled" = .sc_t_pooled, "ttest.welch" = .sc_t_welch
 )

@@ -15,7 +15,7 @@ invalid <- function(method, code, ...) {
     stopifnot(identical(r$status, "invalid"), identical(r$error$code, code))
 }
 
-stopifnot(length(statcore_methods()) == 13L, !anyDuplicated(statcore_methods()))
+stopifnot(length(statcore_methods()) == 16L, !anyDuplicated(statcore_methods()))
 a <- c(1, 2, 3, 4, 5)
 b <- c(2, 2, 4, 8, 10)
 d <- ok("describe", values = a)
@@ -126,7 +126,39 @@ invalid("adjust.pvalues", "INVALID_PROBABILITY", values = c(-.5, .2))
 stopifnot(statcore_run_request(list(method = "describe",
                                   params = list(values = list(1, NULL, 3),
                                                 nan_policy = "omit")))$details$mean == 2)
-cat("Native R SDK: 13 method coverage, independent R references and edge tests passed.\n")
+# Independent references for unequal group sizes, variances and tied ranks.
+g <- list(c(1, 1, 2, 3, 4), c(3, 4, 7, 8, 12, 20), c(1, 3, 3, 8))
+y <- unlist(g)
+id <- factor(rep(seq_along(g), lengths(g)))
+for (method in c("anova.oneway", "anova.welch")) {
+    ref <- stats::oneway.test(y ~ id, var.equal = method == "anova.oneway")
+    result <- ok(method, groups = g)
+    near(result$statistic, unname(ref$statistic))
+    near(result$pValue, ref$p.value)
+    near(result$df, ref$parameter[[2L]])
+    near(result$statistic, ok(method, groups = lapply(g, function(x) x + 1e12))$statistic)
+}
+kw <- ok("rank.kruskal", groups = g)
+reference <- stats::kruskal.test(g)
+near(kw$statistic, unname(reference$statistic))
+near(kw$pValue, reference$p.value)
+near(unlist(kw$details$meanRanks), as.numeric(tapply(rank(y), id, mean)))
+stopifnot(identical(kw$warnings, list("SMALL_SAMPLE_ASYMPTOTIC")))
+large <- list(rep(0:4, 5000), rep(2:6, 5000))
+near(ok("rank.kruskal", groups = large)$statistic, unname(stats::kruskal.test(large)$statistic))
+for (method in c("anova.oneway", "anova.welch", "rank.kruskal")) {
+    invalid(method, "INVALID_SHAPE", groups = list(1:3))
+    invalid(method, "INVALID_SHAPE", groups = list(1:3, list(1, 2:4)))
+    invalid(method, "INSUFFICIENT_SAMPLE", groups = list(1:3, 1))
+    invalid(method, "NONFINITE_VALUE", groups = list(1:3, c(1, NA_real_)))
+    invalid(method, "DEGENERATE_VARIANCE", groups = list(c(2, 2), c(2, 2)))
+    invalid(method, "RESOURCE_LIMIT", groups = rep(list(1:3), 31))
+    invalid(method, "RESOURCE_LIMIT", groups = list(1:25000, 1:25001))
+}
+invalid("anova.welch", "DEGENERATE_VARIANCE", groups = list(c(1, 1), 2:6))
+stopifnot(ok("anova.oneway", groups = list(c(1, 1), 2:6))$statistic > 0)
+
+cat("Native R SDK: 16 method coverage, independent R references and edge tests passed.\n")
 wire <- statcore_to_json(ok("ci.wilson", k = 1, n = 2^53 - 1, alpha = 1e-16))
 stopifnot(grepl('"level":0.99999999999999989', wire, fixed = TRUE),
           grepl('"warnings":[]', wire, fixed = TRUE))

@@ -39,6 +39,12 @@ The implemented method identifiers and parameters are:
   \item{\code{pearson}, \code{spearman}}{\code{group_a}, \code{group_b},
   \code{alpha = 0.05}, \code{alternative = "two-sided"},
   \code{nan_policy = "raise"}.}
+  \item{\code{anova.oneway}, \code{anova.welch}, \code{rank.kruskal}}{
+  \code{groups}, an unnamed list of 2 to 30 independent numeric samples of
+  at least two finite values each (50000 observations total at most),
+  \code{alpha = 0.05}. Classical ANOVA assumes equal population variances.
+  Welch requires positive sample variance in each group. Kruskal-Wallis
+  uses average ranks, tie correction and an asymptotic chi-squared tail.}
   \item{\code{chisquare}}{\code{table}, a numeric count matrix or list of rows,
   \code{alpha = 0.05}.}
   \item{\code{adjust.pvalues}}{\code{values}, \code{correction = "holm"},

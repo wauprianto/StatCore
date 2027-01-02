@@ -1,7 +1,14 @@
 # Native R SDK 0.1.0 candidate verification
 
+The current source adds `anova.oneway`, `anova.welch` and `rank.kruskal`,
+bringing coverage to 16 of 39 methods. Run the native package checks and
+`python scripts/r_parity.py` on the same revision. The artifact, counts and
+checksums below belong only to the [13-method checkpoint](https://github.com/wauprianto/StatCore/commit/505bd77f106e988f71c37032793a2d0b021bc9e2).
+
+## Original checkpoint
+
 Review date: 2027-01-02. The R source package is **not published**. Python and
-TypeScript remain at stable release 1.2.3. Native R 0.1.0 covers 13 of the 39
+TypeScript remain at stable release 1.2.3. The original native R 0.1.0 candidate covered 13 of the 39
 shared method IDs; unsupported methods return an explicit error.
 
 ## Exact candidate and test environments

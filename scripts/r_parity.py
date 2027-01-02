@@ -14,6 +14,8 @@ from statcore_labs import run_request
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = {
     "adjust.pvalues",
+    "anova.oneway",
+    "anova.welch",
     "chisquare",
     "ci.mean",
     "ci.median_exact",
@@ -21,6 +23,7 @@ METHODS = {
     "ci.wilson",
     "describe",
     "pearson",
+    "rank.kruskal",
     "spearman",
     "ttest.one",
     "ttest.paired",
@@ -98,6 +101,16 @@ add("ci.proportion_exact", k=1, n=100001)
 add("ci.median_exact", values=list(range(1001)))
 add("adjust.pvalues", values=[-0.1, 0.2])
 add("chisquare", table=[[0, 0], [1, 2]])
+for method in ("anova.oneway", "anova.welch", "rank.kruskal"):
+    tied = [[1, 1, 2, 3, 4], [3, 4, 7, 8, 12, 20], [1, 3, 3, 8]]
+    add(method, groups=tied, alpha=0.01)
+    add(method, groups=[[1e12 + v for v in group] for group in tied])
+    add(method, groups=[[i, i + 1, i + 2, i + 4, i + 5] for i in range(12)])
+    add(method, groups=[[1, 1], [2, 3]])
+    add(method, groups=[[1, 1], [1, 1]])
+    add(method, groups=[[1, 2], [3]])
+    add(method, groups=[[1, 2], [3, None]])
+    add(method, groups=[[1, 2]] * 31)
 for method in sorted(METHODS):
     add(method, bogus=1)
     add(method)

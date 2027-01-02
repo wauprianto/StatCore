@@ -7,6 +7,7 @@ Authors@R: person("Prianto Sanema", "Wau", role = c("aut", "cre"),
 Description: A native R implementation of a subset of the StatCore
     statistical computing contract. Provides descriptive statistics,
     confidence intervals, t tests, rank and product-moment correlation,
+    one-way analysis of variance, Kruskal-Wallis tests,
     contingency-table inference, and multiplicity adjustment using bounded
     local computations and the standard R statistical functions. Results
     expose numeric estimates, assumptions, warnings, and version provenance

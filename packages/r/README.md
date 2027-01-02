@@ -1,6 +1,6 @@
 # StatCore native R SDK (0.1.0 review candidate)
 
-This candidate implements a **13-method subset** of the established StatCore
+This candidate implements a **16-method subset** of the established StatCore
 1.2.3 common contract. It runs entirely in R with its standard statistical
 library; neither Python, JavaScript, a network service, nor a remote
 execution engine is required. It is not published on CRAN and its version
@@ -55,8 +55,21 @@ release coverage.
 | Inference | ttest.one, ttest.welch, ttest.pooled, ttest.paired |
 | Intervals | ci.mean, ci.wilson, ci.proportion_exact, ci.median_exact |
 | Correlation | pearson, spearman |
+| Independent groups | anova.oneway, anova.welch, rank.kruskal |
 | Association | chisquare |
 | Multiple comparisons | adjust.pvalues |
+
+Use an unnamed list of 2–30 independent samples with at least two finite
+observations per sample and up to 50,000 in total. Welch requires a positive
+variance in every group. Kruskal–Wallis adjusts for ties and warns when any
+sample has fewer than five observations. A significant omnibus result alone
+does not identify which groups differ.
+
+```r
+groups <- list(c(3, 4, 6, 9, 9), c(8, 9, 10, 12, 17), c(4, 4, 5, 7, 8))
+statcore_analyze("anova.welch", groups = groups)
+statcore_analyze("rank.kruskal", groups = groups)
+```
 
 Other methods return `UNSUPPORTED_METHOD` and are not approximated with
 unreviewed substitutes. The exact median interval uses integer binomial
@@ -72,11 +85,17 @@ See the [CRAN review checklist](../../docs/cran-submission.md) and the
 
 ## Bahasa Indonesia
 
-Kandidat SDK R 0.1.0 menyediakan **13 dari 39 metode** dari kontrak StatCore
+Kandidat SDK R 0.1.0 menyediakan **16 dari 39 metode** dari kontrak StatCore
 1.2.3. Perhitungan berjalan langsung dengan R dan pustaka standar
 `stats`, tanpa Python, JavaScript, ataupun layanan jaringan. Gunakan
 `R CMD INSTALL packages/r` dari root repositori untuk mencoba kandidat
 sumber ini. Belum dipublikasikan di CRAN.
+
+Untuk membandingkan kelompok independen, masukkan 2–30 kelompok dalam
+`groups` tanpa nama, masing-masing minimal dua angka hingga total 50.000
+observasi. Gunakan ANOVA klasik untuk asumsi varians sama. ANOVA Welch
+memerlukan varians positif pada tiap kelompok. Kruskal–Wallis mengoreksi
+peringkat yang sama. Hasil uji global belum menentukan pasangan yang berbeda.
 
 Statistik, interval, asumsi, peringatan, kode kesalahan dan versi disertakan
 pada hasil. Metode yang belum tersedia menampilkan
