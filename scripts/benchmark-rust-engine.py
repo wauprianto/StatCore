@@ -138,7 +138,7 @@ def main():
     report = {
         "scope": "validated descriptive moments subset, no quantiles/skew/kurtosis or wire envelope",
         "baseCommit": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True, cwd=ROOT
+            ["git", "rev-parse", "--short=12", "HEAD"], text=True, cwd=ROOT
         ).strip(),
         "platform": platform.platform(),
         "cpuModel": cpu_model,

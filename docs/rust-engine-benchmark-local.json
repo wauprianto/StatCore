@@ -1,6 +1,6 @@
 {
   "scope": "validated descriptive moments subset, no quantiles/skew/kurtosis or wire envelope",
-  "baseCommit": "5d450f4b5c60bd6569fb2e7ac0b9ad2123a6e653",
+  "baseCommit": "5d450f4b5c60",
   "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
   "cpuModel": "INTEL(R) XEON(R) PLATINUM 8573C",
   "versions": {
