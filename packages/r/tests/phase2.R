@@ -2,7 +2,7 @@ library(statcorelabs)
 near <- function(x,y,tol=1e-9) stopifnot(isTRUE(all.equal(x,y,tolerance=tol,check.attributes=FALSE)))
 ok <- function(method,...) {
     z <- statcore_analyze(method,...)
-    stopifnot(identical(z$status,"ok"),identical(z$provenance$sdk,"0.2.0"))
+    stopifnot(identical(z$status,"ok"),identical(z$provenance$sdk,"0.3.0"))
     z
 }
 invalid <- function(method,code,...) {
@@ -102,5 +102,5 @@ invalid("diagnostics.normality","INSUFFICIENT_SAMPLE",values=1:19)
 invalid("diagnostics.vif","DEGENERATE_VARIANCE",x=cbind(1:10,2*(1:10)))
 invalid("distribution","INVALID_PROBABILITY",family="normal",operation="ppf",x=0)
 invalid("ztest.two","DEGENERATE_VARIANCE",k_a=0,n_a=10,k_b=0,n_b=20)
-stopifnot(length(statcore_methods())==29L)
+stopifnot(length(statcore_methods())==39L)
 cat("Native R SDK phase 2: 16 additional methods; independent reference, exact-enumeration and edge tests passed.\n")

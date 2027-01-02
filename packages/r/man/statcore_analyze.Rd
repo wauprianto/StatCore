@@ -61,6 +61,23 @@ The implemented method identifiers and parameters are:
   optional \code{df}, \code{n}, \code{p}, \code{loc = 0}, \code{scale = 1}.
   Families normal, t, chi2, binomial; operation cdf, sf, logsf, ppf,
   pdf for continuous, pmf for binomial.}
+  \item{\code{regression.linear}, \code{regression.linear_hc3},
+  \code{regression.logistic}, \code{regression.probit}, \code{regression.poisson}}{
+  \code{x}, numeric matrix or list of rows, \code{y}, numeric response,
+  \code{alpha = 0.05}; at most 5000 rows and 20 predictors.
+  HC3 assumes independent errors. Logit and probit require 0/1 response,
+  Poisson requires nonnegative integer counts at most one billion.}
+  \item{\code{power.means}}{\code{delta}, \code{sd}, \code{power = 0.8},
+  \code{alpha = 0.05}, \code{alternative = "two-sided"}.}
+  \item{\code{power.proportions}}{\code{p_a}, \code{p_b}, \code{power = 0.8},
+  \code{alpha = 0.05}, \code{alternative = "two-sided"}.}
+  \item{\code{bayes.beta_binomial}}{\code{k}, \code{n}, \code{prior_a = 1},
+  \code{prior_b = 1}, \code{alpha = 0.05}. Prior-only n=0 is allowed.}
+  \item{\code{bootstrap.mean}}{\code{values}, \code{repetitions = 2000},
+  \code{seed = 12345}, \code{alpha = 0.05}; percentile bootstrap.}
+  \item{\code{permutation.mean}}{\code{group_a}, \code{group_b},
+  \code{repetitions = 2000}, \code{seed = 12345}, \code{alpha = 0.05},
+  \code{alternative = "two-sided"}.}
   \item{\code{adjust.pvalues}}{\code{values}, \code{correction = "holm"},
   \code{alpha = 0.05}. Correction options include \code{"holm"},
   \code{"bonferroni"}, and \code{"bh"}.}
@@ -73,9 +90,14 @@ Counts must be nonnegative whole numbers; the exact proportion interval
 allows at most 100000 trials, and exact median interval at most 1000
 finite observations. Limits protect local computations and do not establish
 that any method is suitable for a given study.
+For Monte Carlo methods, repetitions are 100 through 20000, seed is a
+nonzero unsigned 32-bit integer, and total draws may not exceed 2000000.
+Regression uses an intercept; numerically singular or nonconvergent fits
+return a structured invalid result. Diagnostic output is in-sample.
+Outputs do not automatically establish an adequate model or study design.
 
-This is a 29-method native R candidate, not the complete Python or JavaScript
-SDK. Unimplemented methods return \code{UNSUPPORTED_METHOD}. The returned
+This candidate implements all 39 StatCore method identifiers, with a documented
+distribution-operation scope and numerical limits. Unknown method IDs return \code{UNSUPPORTED_METHOD}. The returned
 assumption statuses do not establish assumptions that cannot be determined
 from data alone, and no output should replace methodological judgment.
 }

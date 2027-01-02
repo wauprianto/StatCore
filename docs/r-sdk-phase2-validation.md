@@ -1,6 +1,6 @@
 # Native R SDK 0.2.0 candidate verification
 
-Status: local review candidate; not a CRAN release. The stable Python and
+Status: historical source candidate, merged via [PR #34](https://github.com/wauprianto/StatCore/pull/34); main commit [d72cb3f9](https://github.com/wauprianto/StatCore/commit/d72cb3f92bb8972a0836e0bb012a7ddd857ee0a6), all 19 main CI jobs passed. Not a CRAN release. The stable Python and
 TypeScript release remains 1.2.3, and its existing DOI does not describe R.
 The phase-1 [historical verification record](r-sdk-validation.md) is retained.
 The phase-2 candidate implements 16 more IDs (29 of 39 total) and has no

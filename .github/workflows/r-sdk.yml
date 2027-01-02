@@ -40,11 +40,12 @@ jobs:
         run: |
           set -euo pipefail
           R CMD build packages/r
-          R CMD check --no-manual statcorelabs_0.2.0.tar.gz
+          R CMD check --no-manual statcorelabs_0.3.0.tar.gz
           cat statcorelabs.Rcheck/00check.log
           grep -F 'Status: OK' statcorelabs.Rcheck/00check.log
           grep -F 'Native R SDK: 13 method coverage, independent R references and edge tests passed.' statcorelabs.Rcheck/tests/native.Rout
           grep -F 'Native R SDK phase 2: 16 additional methods; independent reference, exact-enumeration and edge tests passed.' statcorelabs.Rcheck/tests/phase2.Rout
+          grep -F 'Native R SDK phase 3: 10 additional methods; independent model, power, posterior and seeded resampling checks passed.' statcorelabs.Rcheck/tests/phase3.Rout
           grep -F 'Native R JSON: precision, list shapes and escaping regressions passed.' statcorelabs.Rcheck/tests/native.Rout
       - name: Show check logs
         if: always()
@@ -83,9 +84,10 @@ jobs:
         run: |
           Rscript --vanilla -e 'install.packages("jsonlite", repos="https://cloud.r-project.org"); stopifnot(requireNamespace("jsonlite", quietly=TRUE))'
           R CMD INSTALL packages/r
-          Rscript --vanilla -e 'stopifnot(as.character(packageVersion("statcorelabs"))=="0.2.0")'
+          Rscript --vanilla -e 'stopifnot(as.character(packageVersion("statcorelabs"))=="0.3.0")'
       - name: Validate the installed SDK result schema and numeric parity
         run: |
           python scripts/r_parity.py
           python scripts/r_holdout.py
           python scripts/r_phase2_reference.py
+          python scripts/r_phase3_reference.py

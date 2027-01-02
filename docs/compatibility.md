@@ -49,7 +49,7 @@ Existing calls to `analyze`, direct Python functions, `describe`, `tTestIndepend
 
 ## Native R candidate compatibility
 
-The [R 0.2.0 development package](../packages/r/README.md) accepts 29 of 39
+The [R 0.3.0 development package](../packages/r/README.md) implements 39 of 39
 1.2.3 method identifiers and returns structured results. The
 result schema accepts an additional R provenance variant without removing
 the Python or TypeScript variants. R provenance records its own SDK version,
@@ -62,7 +62,7 @@ The R distribution operation surface matches Python rather than the smaller
 TypeScript subset; binomial, log survival and chi-square PDF/PPF requests
 are validated on R/Python only. Documented inherited subnormal tail divergence
 does not imply that zero and nonzero p-values are interchangeable.
-See the [phase-2 validation record](r-sdk-phase2-validation.md).
+See the [phase-3 validation record](r-sdk-phase3-validation.md).
 The separate R distribution is not on CRAN yet; see the
 [publication checklist](cran-submission.md).
 

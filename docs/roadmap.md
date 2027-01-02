@@ -13,10 +13,10 @@ The [release checklist](release.md) covers the archives, their checksums, instal
 ## Native R SDK (candidate)
 
 A native R package, `statcorelabs`, is being developed separately from the
-stable Python/TypeScript SDKs. The [0.2.0 candidate](../packages/r/README.md)
-implements a 29-method subset of the 39-method 1.2.3 catalog. The next phase
-covers the remaining 10 methods after their semantics, numerical safeguards
-and cross-language tests are reviewed. [CRAN submission preparation and
+stable Python/TypeScript SDKs. The [0.3.0 candidate](../packages/r/README.md)
+implements all 39 method IDs in the 1.2.3 catalog. The next steps are independent
+release evidence, current R-devel checks, online CRAN incoming/manual checks,
+public maintainer contact approval and the separate publication decision. [CRAN submission preparation and
 phased method matrix](cran-submission.md) distinguish implemented features,
 validated behavior, and pending publication.
 

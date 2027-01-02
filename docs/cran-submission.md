@@ -85,7 +85,7 @@ is evaluated by implementation evidence, not by this plan.
 | 2 -- group, rank, diagnostics and distributions | `ztest.one`, `ztest.two`, `anova.oneway`, `anova.welch`, `anova.posthoc_welch`, `rank.kruskal`, `rank.mannwhitney`, `rank.mannwhitney_exact`, `rank.wilcoxon`, `rank.wilcoxon_exact`, `diagnostics.levene`, `diagnostics.normality`, `diagnostics.outliers`, `diagnostics.vif`, `effect.hedges_g`, `distribution` | 16 |
 | 3 -- regression, Bayesian, power and resampling | `regression.linear`, `regression.linear_hc3`, `regression.logistic`, `regression.poisson`, `regression.probit`, `power.means`, `power.proportions`, `bayes.beta_binomial`, `permutation.mean`, `bootstrap.mean` | 10 |
 
-Phase 1 was merged as candidate 0.1.0; phase 2 is a local review candidate 0.2.0 with 29 method IDs. Phase 3 (10 IDs) remains pending. See [phase-2 validation](r-sdk-phase2-validation.md) for exact evidence and known discrepancies. No phases imply CRAN acceptance. The candidate can qualify with a documented
+Phase 1 and phase 2 were merged as source candidates 0.1.0 and 0.2.0. Phase 3 is a local 0.3.0 review candidate covering all 39 method IDs. See [phase-3 validation](r-sdk-phase3-validation.md) for exact evidence and known discrepancies. No phases imply CRAN acceptance. The candidate can qualify with a documented
 subset if it is robust and useful on its own. Do not submit repeatedly at each
 minor internal development step.
 
@@ -126,8 +126,10 @@ reviewed 2027-01-02.
 This is the initial release of a native R interface for the StatCore project.
 It provides a documented cross-language method vocabulary, structured outputs
 and reproducible checks against the Python and TypeScript implementations.
-The R package implements only the explicitly documented subset of the existing
-StatCore method catalog. It operates locally with no need to install Python or
+The R 0.3.0 candidate implements all 39 documented method identifiers in the existing
+StatCore method catalog. Distribution operation availability differs by runtime
+and two inherited subnormal-tail discrepancies are documented; method coverage
+does not imply universal numerical equivalence. It operates locally with no need to install Python or
 Node.js for ordinary use. Exact package version, verified R versions,
 platforms, check results and any remaining NOTES will be inserted from the
 final source tarball before submission.

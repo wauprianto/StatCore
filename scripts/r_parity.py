@@ -43,6 +43,16 @@ METHODS = {
     "diagnostics.vif",
     "effect.hedges_g",
     "distribution",
+    "regression.linear",
+    "regression.linear_hc3",
+    "regression.logistic",
+    "regression.poisson",
+    "regression.probit",
+    "power.means",
+    "power.proportions",
+    "bayes.beta_binomial",
+    "permutation.mean",
+    "bootstrap.mean",
 }
 cases = [
     {"method": method, "params": params}
@@ -234,6 +244,93 @@ subnormal = [
     ),
 ]
 cases += [case for case, _ in subnormal]
+
+# Phase 3: simulated models with known coefficients, numerical and
+# distribution boundaries, deterministic unsigned generator states.
+for n in (12, 35, 80, 150):
+    x = [[rng.gauss(0, 1), rng.gauss(1, 2)] for _ in range(n)]
+    y = [2 + 0.7 * z[0] - 0.35 * z[1] + rng.gauss(0, 1 + 0.2 * abs(z[0])) for z in x]
+    for method in ("regression.linear", "regression.linear_hc3"):
+        add(method, x=x, y=y)
+        add(method, x=[[z[0] * 1000 + 10, z[1] / 15] for z in x], y=y)
+    binary = [
+        int(rng.random() < (1 / (1 + math.exp(-(0.1 + 0.5 * z[0] - 0.2 * z[1]))))) for z in x
+    ]
+    for method in ("regression.logistic", "regression.probit"):
+        add(method, x=x, y=binary)
+    counts = [round(rng.expovariate(1 / math.exp(0.3 + 0.2 * z[0] - 0.1 * z[1]))) for z in x]
+    add("regression.poisson", x=x, y=counts)
+for method in (
+    "regression.linear",
+    "regression.linear_hc3",
+    "regression.logistic",
+    "regression.probit",
+    "regression.poisson",
+):
+    add(method, x=[[1], [1], [1], [1]], y=[0, 1, 0, 1])
+    add(method, x=[[i, 2 * i] for i in range(8)], y=[1, 0, 1, 0, 1, 0, 1, 0])
+    add(method, x=[[i] for i in range(8)], y=[0, 1, 0])
+    add(method, x=[[1e16 + i * 2] for i in range(8)], y=[1, 0, 1, 0, 1, 0, 1, 0])
+for method in ("regression.linear", "regression.linear_hc3"):
+    add(method, x=[[i] for i in range(8)], y=[2 * i + 1 for i in range(8)])
+    add(method, x=[[0], [0], [0], [0], [1]], y=[1, 2, 3, 4, 8])
+for method in ("regression.logistic", "regression.probit"):
+    add(method, x=[[i] for i in range(8)], y=[0] * 4 + [1] * 4)
+    add(method, x=[[i] for i in range(8)], y=[0, 1, 2, 0, 1, 0, 1, 0])
+    add(method, x=[[i] for i in range(8)], y=[0] * 8)
+add("regression.poisson", x=[[i] for i in range(8)], y=[0, 1, 3, 2, 4, 1, 5, -1])
+add("regression.poisson", x=[[i] for i in range(8)], y=[0] * 8)
+add("regression.poisson", x=[[i] for i in range(8)], y=[0, 1, 1.5, 2, 4, 1, 5, 8])
+for alt in ("two-sided", "less", "greater"):
+    for d in (0.17, 0.5, -0.5, 0):
+        add("power.means", delta=d, sd=1.2, power=0.9, alternative=alt)
+    for a, b in ((0.1, 0.2), (0.7, 0.4), (0.5, 0.5), (0.001, 0.002)):
+        add("power.proportions", p_a=a, p_b=b, alternative=alt)
+add("power.means", delta=1e-9, sd=1)
+add("power.means", delta=1, sd=-2)
+add("power.means", delta=1, sd=2, power=0.5)
+for k, n in ((0, 0), (0, 5), (5, 5), (7, 19), (99999, 100000), (0, 100000)):
+    for a, b in ((1, 1), (0.1, 0.2), (10000, 9999)):
+        add("bayes.beta_binomial", k=k, n=n, prior_a=a, prior_b=b)
+add("bayes.beta_binomial", k=1, n=0)
+add("bayes.beta_binomial", k=4, n=5, prior_a=0.01)
+for seed in (1, 12345, 2147483648, 4294967295):
+    for a, b in (
+        ([1, 2, 3, 5], [2, 3, 4]),
+        ([1, 1, 1], [1, 1, 1]),
+        ([1e16, 1e16 + 2, 1e16 + 4], [1e16 + 4, 1e16 + 6]),
+    ):
+        add("bootstrap.mean", values=a, repetitions=117, seed=seed)
+        for alt in ("two-sided", "less", "greater"):
+            add(
+                "permutation.mean",
+                group_a=a,
+                group_b=b,
+                repetitions=117,
+                seed=seed,
+                alternative=alt,
+            )
+add("bootstrap.mean", values=[1, 2], repetitions=99, seed=1)
+add("bootstrap.mean", values=[1, 2], repetitions=100, seed=0)
+add("bootstrap.mean", values=[1, 2], repetitions=20001)
+add("permutation.mean", group_a=[1, 2], group_b=[3], seed=1)
+# Cancellation and maximum bounded draw budget; no random global state.
+add("bootstrap.mean", values=[1e150, 1, -1e150], repetitions=100, seed=2147483648)
+add(
+    "permutation.mean",
+    group_a=[1e150, 1, -1e150],
+    group_b=[1e150, 2, -1e150],
+    repetitions=100,
+    seed=4294967295,
+)
+add("bootstrap.mean", values=[i % 7 for i in range(100)], repetitions=20000, seed=1)
+add(
+    "permutation.mean",
+    group_a=[i % 7 for i in range(50)],
+    group_b=[i % 5 for i in range(50)],
+    repetitions=20000,
+    seed=4294967295,
+)
 for method in sorted(METHODS):
     add(method, bogus=1)
     add(method)
@@ -276,7 +373,7 @@ for case, js_result, r_result in zip(cases, js, r, strict=True):
     python = run_request(case)
     for result in [python, js_result, r_result]:
         schema.validate(result)
-    assert r_result["provenance"]["sdk"] == "0.2.0"
+    assert r_result["provenance"]["sdk"] == "0.3.0"
     assert r_result["provenance"]["contractSdk"] == python["provenance"]["sdk"] == "1.2.3"
     assert r_result["provenance"]["runtime"] == "r"
     assert r_result["provenance"]["reference"] == python["provenance"]["reference"]
