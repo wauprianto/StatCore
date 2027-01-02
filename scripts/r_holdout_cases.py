@@ -91,4 +91,30 @@ def build_cases(root: Path):
     add("chisquare", table=[[1, 0], [2, 0]])
     add("adjust.pvalues", values=[0, 0.034, 0.034, 1, 0.0001], correction="holm")
     add("adjust.pvalues", values=[0, 0.034, 0.034, 1, 0.0001], correction="bonferroni")
+    # Phase-2 public-data holdout, disjoint from generated parity fixtures.
+    # A computational demonstration; no causal or scientific hypothesis asserted.
+    masses = [mass, col(c, "body_mass_g"), gentoo]
+    add("anova.oneway", groups=masses)
+    add("anova.welch", groups=masses)
+    add("anova.posthoc_welch", groups=masses)
+    add("rank.kruskal", groups=masses)
+    add("rank.mannwhitney", group_a=mass, group_b=gentoo)
+    add("rank.mannwhitney_exact", group_a=mass[:28], group_b=gentoo[:30])
+    add("rank.wilcoxon", group_a=bill_length, group_b=bill_depth)
+    add("rank.wilcoxon_exact", group_a=bill_length[:48], group_b=bill_depth[:48])
+    add("diagnostics.levene", groups=masses)
+    add("diagnostics.normality", values=mass)
+    add("diagnostics.outliers", values=mass)
+    add("diagnostics.vif", x=[[float(r[key]) for key in cols] for r in rows])
+    add("effect.hedges_g", group_a=mass, group_b=gentoo)
+
+    def female(rs):
+        return sum(r["sex"] == "female" for r in rs)
+
+    def known(rs):
+        return sum(r["sex"] in ("male", "female") for r in rs)
+
+    add("ztest.one", k=female(a), n=known(a), p0=0.5)
+    add("ztest.two", k_a=female(a), n_a=known(a), k_b=female(g), n_b=known(g))
+    add("distribution", family="normal", operation="cdf", x=3700, loc=3700, scale=500)
     return cases

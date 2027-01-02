@@ -120,14 +120,16 @@
          assumptions = .sc_assumptions("independent", "normalMeans"))
 }
 
-.sc_ci_wilson <- function(k, n, alpha = .05) {
+.sc_ci_wilson <- function(k, n, alpha = .05) .sc_score_wilson(k,n,alpha,"two-sided")
+
+.sc_score_wilson <- function(k, n, alpha = .05, alternative = "two-sided") {
     kn <- .sc_count(k, n)
     k <- kn[1]
     n <- kn[2]
     successes <- min(k, n - k)
     p <- successes / n
     q <- (n - successes) / n
-    z <- stats::qnorm(alpha / 2, lower.tail = FALSE)
+    z <- stats::qnorm(alpha / if (alternative=="two-sided") 2 else 1, lower.tail = FALSE)
     d <- 1 + z^2 / n
     center <- (p + z^2 / (2 * n)) / d
     h <- z * sqrt((p * q + z^2 / (4 * n)) / n) / d
@@ -138,8 +140,8 @@
         lo <- 1 - hi
         hi <- 1 - old
     }
-    lo <- if (k == 0) 0 else max(0, min(1, lo))
-    hi <- if (k == n) 1 else max(0, min(1, hi))
+    lo <- if (k == 0 || alternative=="less") 0 else max(0, min(1, lo))
+    hi <- if (k == n || alternative=="greater") 1 else max(0, min(1, hi))
     list(estimate = .sc_estimate("proportion", k / n, "proportion"), alpha = alpha,
          sampleSizes = list(A = .sc_sizes(n)),
          confidenceInterval = .sc_interval("proportion", lo, hi, alpha, "Wilson"),
@@ -403,5 +405,13 @@
     "ci.proportion_exact" = .sc_ci_proportion_exact, "ci.wilson" = .sc_ci_wilson,
     "describe" = .sc_describe, "pearson" = .sc_pearson, "spearman" = .sc_spearman,
     "ttest.one" = .sc_t_one, "ttest.paired" = .sc_t_paired,
-    "ttest.pooled" = .sc_t_pooled, "ttest.welch" = .sc_t_welch
+    "ttest.pooled" = .sc_t_pooled, "ttest.welch" = .sc_t_welch,
+    "ztest.one" = .sc_z_one, "ztest.two" = .sc_z_two,
+    "anova.oneway" = .sc_anova_oneway, "anova.welch" = .sc_anova_welch,
+    "anova.posthoc_welch" = .sc_posthoc_welch, "rank.kruskal" = .sc_rank_kruskal,
+    "rank.mannwhitney" = .sc_rank_mann, "rank.mannwhitney_exact" = .sc_rank_mann_exact,
+    "rank.wilcoxon" = .sc_rank_wilcoxon, "rank.wilcoxon_exact" = .sc_rank_wilcoxon_exact,
+    "diagnostics.levene" = .sc_levene, "diagnostics.normality" = .sc_normality,
+    "diagnostics.outliers" = .sc_outliers, "diagnostics.vif" = .sc_vif,
+    "effect.hedges_g" = .sc_hedges, "distribution" = .sc_distribution
 )
