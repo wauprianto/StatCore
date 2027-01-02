@@ -413,5 +413,10 @@
     "rank.wilcoxon" = .sc_rank_wilcoxon, "rank.wilcoxon_exact" = .sc_rank_wilcoxon_exact,
     "diagnostics.levene" = .sc_levene, "diagnostics.normality" = .sc_normality,
     "diagnostics.outliers" = .sc_outliers, "diagnostics.vif" = .sc_vif,
-    "effect.hedges_g" = .sc_hedges, "distribution" = .sc_distribution
+    "effect.hedges_g" = .sc_hedges, "distribution" = .sc_distribution,
+    "regression.linear" = .sc_linear, "regression.linear_hc3" = .sc_linear_hc3,
+    "regression.logistic" = .sc_logistic, "regression.poisson" = .sc_poisson,
+    "regression.probit" = .sc_probit, "power.means" = .sc_power_means,
+    "power.proportions" = .sc_power_prop, "bayes.beta_binomial" = .sc_beta_binomial,
+    "permutation.mean" = .sc_permutation, "bootstrap.mean" = .sc_bootstrap
 )

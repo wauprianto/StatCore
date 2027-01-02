@@ -202,7 +202,7 @@ res = subprocess.run(
 )
 results = json.loads(res.stdout)
 assert len(results) == len(cases)
-assert {r["provenance"]["sdk"] for r in results} == {"0.2.0"}
+assert {r["provenance"]["sdk"] for r in results} == {"0.3.0"}
 assert {r["provenance"]["runtime"] for r in results} == {"r"}
 print("R runtime:", results[0]["provenance"]["rVersion"])
 failed = []

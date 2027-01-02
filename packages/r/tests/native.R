@@ -7,7 +7,7 @@ ok <- function(method, ...) {
     r <- statcore_analyze(method, ...)
     stopifnot(identical(r$status, "ok"), is.null(r$error),
               identical(r$provenance$runtime, "r"),
-              identical(r$provenance$sdk, "0.2.0"))
+              identical(r$provenance$sdk, "0.3.0"))
     r
 }
 invalid <- function(method, code, ...) {
@@ -15,7 +15,7 @@ invalid <- function(method, code, ...) {
     stopifnot(identical(r$status, "invalid"), identical(r$error$code, code))
 }
 
-stopifnot(length(statcore_methods()) == 29L, !anyDuplicated(statcore_methods()))
+stopifnot(length(statcore_methods()) == 39L, !anyDuplicated(statcore_methods()))
 a <- c(1, 2, 3, 4, 5)
 b <- c(2, 2, 4, 8, 10)
 d <- ok("describe", values = a)
@@ -58,7 +58,7 @@ invalid("describe", "NONFINITE_VALUE", values = c(1, NA))
 invalid("describe", "INVALID_INPUT_OR_RANGE", bogus = TRUE)
 invalid("ttest.one", "INVALID_ALPHA", values = a, alpha = 0)
 invalid("ttest.one", "INVALID_ALTERNATIVE", values = a, alternative = "bad")
-stopifnot(statcore_analyze("regression.poisson", x = 1:4, y = 1:4)$status == "unsupported")
+stopifnot(statcore_analyze("nonexistent", x = 1:4, y = 1:4)$status == "unsupported")
 stopifnot(statcore_run_request(list(method = "ttest.one", params = list(method = "x")))$status == "invalid")
 
 ci <- ok("ci.mean", values = a)

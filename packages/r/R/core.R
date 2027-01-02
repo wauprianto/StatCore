@@ -21,7 +21,7 @@
         alpha = NULL, decision = "not_applicable", sampleSizes = .sc_object(),
         assumptions = .sc_object(), warnings = list(), options = .sc_object(),
         details = .sc_object(), error = NULL,
-        provenance = list(sdk = "0.2.0", runtime = "r",
+        provenance = list(sdk = "0.3.0", runtime = "r",
                           rVersion = as.character(getRversion()),
                           contractSdk = "1.2.3", reference = "docs/methods.md")
     )

@@ -117,4 +117,30 @@ def build_cases(root: Path):
     add("ztest.one", k=female(a), n=known(a), p0=0.5)
     add("ztest.two", k_a=female(a), n_a=known(a), k_b=female(g), n_b=known(g))
     add("distribution", family="normal", operation="cdf", x=3700, loc=3700, scale=500)
+    # Phase-3 public teaching observations, no causal/confirmatory claims.
+    # Predictors use measurements, not IDs or response-derived values.
+    predictors = [[float(r["bill_length_mm"]), float(r["bill_depth_mm"])] for r in a]
+    add("regression.linear", x=predictors, y=mass)
+    add("regression.linear_hc3", x=predictors, y=mass)
+    sexed = [r for r in a if r["sex"] in ("female", "male")]
+    binary_x = [[float(r["bill_length_mm"]), float(r["bill_depth_mm"])] for r in sexed]
+    binary_y = [int(r["sex"] == "male") for r in sexed]
+    add("regression.logistic", x=binary_x, y=binary_y)
+    add("regression.probit", x=binary_x, y=binary_y)
+    # A synthetic count response is clearly labelled rather than pretending
+    # a continuous biological measurement is a Poisson count.
+    poisson_x = [[i / 10, (i % 5) - 2] for i in range(45)]
+    poisson_y = [(i * i + 3 * i) % 7 for i in range(45)]
+    add("regression.poisson", x=poisson_x, y=poisson_y)
+    add("power.means", delta=125, sd=400, power=0.9, alternative="greater")
+    add("power.proportions", p_a=0.4, p_b=0.5, power=0.85)
+    add("bayes.beta_binomial", k=female(a), n=known(a), prior_a=0.5, prior_b=0.5)
+    add(
+        "permutation.mean",
+        group_a=mass[:20],
+        group_b=gentoo[:20],
+        repetitions=333,
+        seed=4294967295,
+    )
+    add("bootstrap.mean", values=mass[:30], repetitions=333, seed=2147483648)
     return cases
