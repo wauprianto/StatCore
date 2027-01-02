@@ -170,15 +170,24 @@ mod tests {
         for bad in [f64::INFINITY, f64::NEG_INFINITY] {
             assert_eq!(moments(&[bad], Missing::Omit), Err(Error::NonfiniteValue));
         }
-        assert_eq!(moments(&[f64::NAN], Missing::Raise), Err(Error::NonfiniteValue));
-        assert_eq!(moments(&[f64::NAN], Missing::Omit), Err(Error::InsufficientSample));
+        assert_eq!(
+            moments(&[f64::NAN], Missing::Raise),
+            Err(Error::NonfiniteValue)
+        );
+        assert_eq!(
+            moments(&[f64::NAN], Missing::Omit),
+            Err(Error::InsufficientSample)
+        );
         assert_eq!(moments(&[], Missing::Raise), Err(Error::InsufficientSample));
     }
 
     #[test]
     fn unrepresentable_variances() {
         for v in [1e-170, 1e-155, 1e155, f64::MAX] {
-            assert_eq!(moments(&[0., v], Missing::Raise), Err(Error::InvalidInputOrRange));
+            assert_eq!(
+                moments(&[0., v], Missing::Raise),
+                Err(Error::InvalidInputOrRange)
+            );
         }
     }
 
@@ -187,6 +196,9 @@ mod tests {
         let x = vec![f64::NAN; MAX_VALUES + 1];
         assert_eq!(moments(&x, Missing::Omit), Err(Error::ResourceLimit));
         let boundary = vec![1.; MAX_VALUES];
-        assert_eq!(moments(&boundary, Missing::Raise).unwrap().count, MAX_VALUES);
+        assert_eq!(
+            moments(&boundary, Missing::Raise).unwrap().count,
+            MAX_VALUES
+        );
     }
 }

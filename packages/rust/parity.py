@@ -19,8 +19,14 @@ def add(values, policy="raise"):
 
 
 for numbers in (
-    [], [1], [0, 0, 0, 0], [1, 2, 3, 4, 5], [1, None, 4], [0, 1e-170],
-    [1.5e308, -1.5e308], [1e16 + x for x in (0, 2, 4, 6, 10)],
+    [],
+    [1],
+    [0, 0, 0, 0],
+    [1, 2, 3, 4, 5],
+    [1, None, 4],
+    [0, 1e-170],
+    [1.5e308, -1.5e308],
+    [1e16 + x for x in (0, 2, 4, 6, 10)],
 ):
     add(numbers)
 add([None, 1, None, 3], "omit")
@@ -39,17 +45,22 @@ import {runRequest} from './packages/typescript/dist/index.js';
 const requests = JSON.parse(fs.readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify(requests.map(r => runRequest(r))));
 """
-typescript = json.loads(subprocess.check_output(
-    ["node", "--input-type=module", "-e", js],
-    input=json.dumps(requests).encode(), cwd=ROOT,
-))
+typescript = json.loads(
+    subprocess.check_output(
+        ["node", "--input-type=module", "-e", js],
+        input=json.dumps(requests).encode(),
+        cwd=ROOT,
+    )
+)
 lines = []
 for request in requests:
     params = request["params"]
     raw = " ".join("NaN" if x is None else repr(x) for x in params["values"])
     lines.append(params["nan_policy"] + " " + raw)
 rust = subprocess.check_output(
-    [str(probe)], input="\n".join(lines) + "\n", text=True,
+    [str(probe)],
+    input="\n".join(lines) + "\n",
+    text=True,
 ).splitlines()
 
 success = 0
@@ -73,4 +84,6 @@ for i, (case, js_result, output) in enumerate(zip(requests, typescript, rust, st
                     assert abs(got - expected) <= max(1e-12, 2 * math.ulp(expected)), (i, key)
                 else:
                     assert math.isclose(expected, got, rel_tol=1e-12, abs_tol=0), (i, key)
-print(f"Moments parity passed: {len(requests)} requests, {success} valid, {len(requests)-success} invalid")
+print(
+    f"Moments parity passed: {len(requests)} requests, {success} valid, {len(requests) - success} invalid"
+)
