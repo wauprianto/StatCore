@@ -123,10 +123,10 @@ def ttest_paired(group_a, group_b, *, alpha=0.05, alternative="two-sided", nan_p
     return _t(a, b, ns, 0, alpha, alternative, nan_policy, paired=True)
 
 
-def _z(value, null, se, alt, alpha, ns, label, small, **extra):
+def _z(value, null, contrast, se, alt, alpha, ns, label, small, **extra):
     if se == 0:
         raise Invalid("DEGENERATE_VARIANCE")
-    z = (value - null) / se
+    z = contrast / se
     out = inference(
         label,
         null,
@@ -148,17 +148,23 @@ def _z(value, null, se, alt, alpha, ns, label, small, **extra):
 @register("ztest.one")
 def ztest_one(k, n, p0, *, alpha=0.05, alternative="two-sided"):
     k, n = count(k, n)
-    if not 0 < real(p0) < 1:
+    p0 = real(p0)
+    if not 0 < p0 < 1:
         raise Invalid("INVALID_PROBABILITY")
+    # Subtract the null as an exact binary64 rational before rounding.
+    # Dividing k/n first can erase a statistically material contrast.
+    numerator, denominator = p0.as_integer_ratio()
+    contrast = (k * denominator - n * numerator) / (n * denominator)
     return _z(
         k / n,
         p0,
-        sqrt(p0 * (1 - p0) / n),
+        contrast,
+        sqrt(p0) * sqrt(1 - p0) / sqrt(n),
         alternative,
         alpha,
         {"A": sizes(n)},
         "proportion",
-        n * min(p0, 1 - p0) < 5,
+        n * min(numerator, denominator - numerator) < 5 * denominator,
         confidenceInterval=score(k, n, alpha, alternative),
     )
 
@@ -167,16 +173,23 @@ def ztest_one(k, n, p0, *, alpha=0.05, alternative="two-sided"):
 def ztest_two(k_a, n_a, k_b, n_b, *, alpha=0.05, alternative="two-sided"):
     a, n = count(k_a, n_a)
     b, m = count(k_b, n_b)
-    p = (a + b) / (n + m)
+    successes = a + b
+    failures = (n - a) + (m - b)
+    total = n + m
+    p, q = successes / total, failures / total
+    # Form the signed contrast with exact integer products; compute the
+    # pooled complement from failure counts, not subtraction from 1.
+    contrast = (a * m - b * n) / (n * m)
     return _z(
-        a / n - b / m,
+        contrast,
         0,
-        sqrt(p * (1 - p) * (1 / n + 1 / m)),
+        contrast,
+        sqrt(p) * sqrt(q) * hypot(1 / sqrt(n), 1 / sqrt(m)),
         alternative,
         alpha,
         {"A": sizes(n), "B": sizes(m)},
         "p(A)-p(B)",
-        min(n, m) * min(p, 1 - p) < 5,
+        min(n, m) * min(successes, failures) < 5 * total,
         details={"pooledProportion": p},
     )
 

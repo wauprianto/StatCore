@@ -1,5 +1,6 @@
 import Papa from "papaparse";
-import { analyze, type Params } from "@wauprianto/statcore";
+import { analyze } from "@wauprianto/statcore";
+import { parameters } from "./catalog";
 
 const fail = (message: string): never => {
   throw new Error(message);
@@ -46,9 +47,9 @@ self.onmessage = ({ data }) => {
       self.postMessage({ csv: parseCSV(data.csv) });
       return;
     }
-    const params: Params = data.params;
+    const params = parameters(data.method, data.form);
     const result = analyze(data.method, params);
-    self.postMessage({ result });
+    self.postMessage({ result, params });
   } catch (e) {
     self.postMessage({
       message: e instanceof Error ? e.message : "Check your input.",

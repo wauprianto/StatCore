@@ -20,6 +20,8 @@
 
 **StatCore** lets you run a statistical test in your browser and reproduce it in Python or TypeScript. A single request keeps the method, data and settings together.
 
+> **Published stable: 1.2.1.** This source checkout targets an unreleased [1.2.2 candidate](docs/releases/v1.2.2.md). Published version badges, install commands, Zenodo citation and validation counts below refer to 1.2.1. Do not install 1.2.2 from a registry or assume Studio is on that version until its release and deployment have been separately verified.
+
 ## Interactive demo
 
 > [**Open the Welch test in Studio**](https://statcore-studio.vercel.app/#ttest.welch) and select **Run analysis**. With ten synthetic scores, the mean difference is **6.4** and the two-sided p-value is **0.03377**.

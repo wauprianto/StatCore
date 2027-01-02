@@ -50,7 +50,9 @@ import {
   groups,
   labels,
   fieldLabel,
-  parameters,
+  manualInputTooLarge,
+  manualInputError,
+  sameForm,
   arrayKeys,
   usesNanPolicy,
   usesAlternative,
@@ -779,10 +781,7 @@ function App() {
   );
   const [predictorColumns, setPredictorColumns] = useState<number[]>([]);
 
-  const dirty =
-    !run ||
-    run.method !== method ||
-    JSON.stringify(form) !== JSON.stringify(run.form);
+  const dirty = !run || run.method !== method || !sameForm(form, run.form);
   const groupStats = useMemo(
     () => (!dirty && run ? independentGroupStats(run) : []),
     [run, dirty],
@@ -793,9 +792,10 @@ function App() {
     clearTimeout(timer.current);
     setBusy(false);
   }
-  function work(
+  function work<T>(
     payload: object,
-    success: (data: { csv: Csv; result: Result }) => void,
+    success: (data: T) => void,
+    onError?: () => void,
   ) {
     stop();
     setError("");
@@ -807,45 +807,54 @@ function App() {
     worker.onmessage = ({ data }) => {
       if (task.current !== worker) return;
       stop();
-      if (data.message) setError(data.message);
-      else success(data);
+      if (data.message) {
+        setError(data.message);
+        onError?.();
+      } else success(data);
     };
     worker.onerror = () => {
       if (task.current !== worker) return;
       stop();
       setError("Calculation failed. Reload and try again.");
+      onError?.();
     };
     timer.current = window.setTimeout(() => {
       stop();
       setError("Time limit reached. Try fewer rows.");
+      onError?.();
     }, 10000);
     worker.postMessage(payload);
   }
   function calculate(m: Method, f: Form, scroll = false) {
     try {
-      const params = parameters(m, f);
-      work({ method: m, params }, ({ result }) => {
-        if (result.error) {
-          setError(errorLabels[result.error.code] || result.error.message);
+      stop();
+      if (manualInputTooLarge(f)) throw Error(manualInputError);
+      // Parse and calculate within the same cancellable worker budget.
+      work<{ result: Result; params: Params }>(
+        { method: m, form: f },
+        ({ result, params }) => {
+          if (result.error) {
+            setError(errorLabels[result.error.code] || result.error.message);
+            if (scroll) setManualFocus({ target: "run" });
+            return;
+          }
+          const data = { method: m, params, result, form: f };
+          setRun(data);
+          setHistory((prev) =>
+            [
+              data,
+              ...prev.filter((h) => h.method !== m || !sameForm(h.form, f)),
+            ].slice(0, 5),
+          );
+          if (scroll) {
+            if (window.innerWidth < 860) setMobilePane("results");
+            setManualFocus({ target: "output" });
+          }
+        },
+        () => {
           if (scroll) setManualFocus({ target: "run" });
-          return;
-        }
-        const data = { method: m, params, result, form: f };
-        setRun(data);
-        setHistory((prev) =>
-          [
-            data,
-            ...prev.filter(
-              (h) =>
-                h.method !== m || JSON.stringify(h.form) !== JSON.stringify(f),
-            ),
-          ].slice(0, 5),
-        );
-        if (scroll) {
-          if (window.innerWidth < 860) setMobilePane("results");
-          setManualFocus({ target: "output" });
-        }
-      });
+        },
+      );
     } catch (e) {
       setError((e as Error).message);
       if (scroll) setManualFocus({ target: "run" });
@@ -917,6 +926,10 @@ function App() {
     scrollWorkspaceTop();
   }
   function set(k: string, v: string) {
+    if (manualInputTooLarge(form, k, v.length)) {
+      setError(manualInputError + " New input was not applied.");
+      return;
+    }
     setError("");
     setMobilePane("input");
     setForm((old) => ({
@@ -945,7 +958,7 @@ function App() {
       setError("CSV exceeds 5 MB.");
       return;
     }
-    work({ csv }, (d) => {
+    work<{ csv: Csv }>({ csv }, (d) => {
       setCsv(d.csv);
       setMap([0, d.csv.headers.length > 1 ? 1 : 0]);
       setPredictorColumns(
@@ -997,6 +1010,7 @@ function App() {
             })
             .join(", ");
         }
+      if (manualInputTooLarge(f)) throw Error(manualInputError);
       setForm(f);
       setMobilePane("input");
       closeDialog();
@@ -1389,7 +1403,19 @@ function App() {
                         k === "groups" ||
                         (k === "x" && matrixMode) ? (
                           <textarea
-                            maxLength={5000000}
+                            onPaste={(e) => {
+                              const field = e.currentTarget;
+                              const length =
+                                field.value.length -
+                                (field.selectionEnd - field.selectionStart) +
+                                e.clipboardData.getData("text/plain").length;
+                              if (manualInputTooLarge(form, k, length)) {
+                                e.preventDefault();
+                                setError(
+                                  manualInputError + " Paste was not applied.",
+                                );
+                              }
+                            }}
                             rows={
                               k === "table" ||
                               k === "groups" ||
@@ -1452,7 +1478,8 @@ function App() {
                     ))}
                   {(columns.length > 0 || matrixMode) && (
                     <small className="hint">
-                      Separate numbers with commas or new lines.
+                      Separate numbers with commas or new lines. Manual input:
+                      up to 5 MB total.
                     </small>
                   )}
                   {usesAlpha(method) && (

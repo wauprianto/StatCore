@@ -1,6 +1,6 @@
 # API v1 compatibility and migration
 
-This guide covers [StatCore 1.2.1](releases/v1.2.1.md). The JSON schema version remains `1.0`. Record the package version separately in result provenance. When upgrading from a release candidate, update the package pin and allow for additional method IDs in newer minor releases.
+This guide covers the published [StatCore 1.2.1](releases/v1.2.1.md) and the proposed [1.2.2 source candidate](releases/v1.2.2.md). The JSON schema version remains `1.0`. Record the package version separately in result provenance. When upgrading from a release candidate, update the package pin and allow for additional method IDs in newer minor releases.
 
 | Consumer | Target | Verification |
 | --- | --- | --- |
@@ -10,6 +10,10 @@ This guide covers [StatCore 1.2.1](releases/v1.2.1.md). The JSON schema version 
 | Studio and docs | Modern browser with modules, workers and structured data | Playwright Chromium at six viewport widths; separate Firefox and WebKit E2E/keyboard checks. WebKit is not proof of Safari on physical Apple devices. Assistive technologies and physical devices still require separate checks. |
 
 For a separate Apple Silicon check, run **Verify StatCore** manually on the same revision with `apple_silicon` selected. The default macOS job checks Intel only.
+
+## Evaluating the 1.2.2 candidate (not released)
+
+This patch is intended to retain all 39 method identifiers and v1 schemas. Regression targets include numerical stability and input handling. A result that previously appeared successful may need correction or an explicit failure; do not assume old p-values, intervals or decisions are unchanged. Review the [candidate notes](releases/v1.2.2.md) and rerun affected analyses using the reviewed implementation after it passes the required gates. Pin and record the exact SDK version; the published 1.2.1 archive and DOI are not the source for a 1.2.2 result.
 
 ## Updating from 1.2.0 to 1.2.1
 

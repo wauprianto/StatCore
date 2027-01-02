@@ -30,6 +30,10 @@ The six new method fixtures use independent explicit enumeration (Mann–Whitney
 Use the [1.2.0 release notes](releases/v1.2.0.md) for model limitations and the exact significance conventions. Successful numerical comparisons do not independently verify a user's study assumptions.
 
 
+## 1.2.2 candidate verification (pending)
+
+The candidate's regression targets and required validation are listed in [the candidate notes](releases/v1.2.2.md). Retain the existing independent reference and parity tolerances, required security review and release safeguards. Record new observed test counts and outcomes for the exact candidate revision; none of the previous release counts are a substitute for that evidence.
+
 ## 1.2.1 boundary and security validation
 
 Cross-runtime public API replay adds analytical Normal, Cauchy/t and chi-square tails; mixed tied-rank allocations and signed patterns with zero omission; near-dependent designs for all five regression methods; finite near-separated probit and invalid complete separation; zero-count and overdispersed Poisson, and explicitly unsupported exposure. The probit correction uses the normal survival complement with `log1p` for well-classified observations; independent SciPy score solutions and `log_ndtr` verify both positive and negative small deviance residuals with relative tolerances.

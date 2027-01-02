@@ -1,4 +1,6 @@
-# @wauprianto/statcore · 1.2.1
+# @wauprianto/statcore
+
+> The published stable version is 1.2.1. This checkout targets the unreleased 1.2.2 candidate; the installation command and published evidence below refer to 1.2.1. For candidate work, build from the reviewed source checkout using `npm ci` and `npm run sdk`. See [candidate status](https://github.com/wauprianto/StatCore/blob/main/docs/releases/v1.2.2.md).
 
 Run statistical analyses locally with an ESM package that includes TypeScript declarations and has no runtime dependencies. Use Node 22.12+ within 22.x or 24.11+ within 24.x, or a modern ES2022 browser with a bundler.
 

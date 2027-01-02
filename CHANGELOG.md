@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 · Numerical reliability and Studio hardening (unreleased candidate)
+
+[Candidate scope and release gates](docs/releases/v1.2.2.md). The version identifiers are staged for evaluation; no registry publication, GitHub release, new DOI or Studio deployment is implied. Historical release counts do not establish candidate validation. See the candidate notes for regression targets and required evidence.
+
 ## 1.2.1 · Numerical reliability and security (2027-01-01)
 
 [Release evidence](docs/releases/v1.2.1.md) · [GitHub release](https://github.com/wauprianto/StatCore/releases/tag/v1.2.1) · [PyPI](https://pypi.org/project/statcore-labs/1.2.1/) · [npm](https://www.npmjs.com/package/@wauprianto/statcore/v/1.2.1)

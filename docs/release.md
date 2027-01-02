@@ -7,6 +7,10 @@
 3. Inspect both CI archives. The Python archive includes a wheel, source distribution and CycloneDX inventory of the pinned Linux verification environment, including development tools. Consumers resolve NumPy and SciPy separately. The other archive includes the ESM package, a comparison summary and a production dependency inventory for the browser workspace. The TypeScript SDK has no runtime dependencies.
 4. Verify the workflow run, commit and file origin. Extract the Python CI artifact into `verified/py` and the Studio artifact into `verified/js`. Run `python scripts/release_assets.py verified bundle vX.Y.Z` with the exact approved version from the matching source checkout. CI artifacts are retained for three days. The public release contains the seven files in `bundle`.
 
+## 1.2.2 source candidate (not released)
+
+[Candidate notes](releases/v1.2.2.md) describe the work under review. Package and source version identifiers are staged as `1.2.2`; this alone does not permit a release. Existing version-specific workflows and gate scripts still bind to the immutable 1.2.1 release. Do not dispatch them for this candidate, create a tag, change a publication variable or environment, publish to any registry, or deploy Studio. To release 1.2.2 later, seek separate maintainer authorization, review a new version-specific launch workflow, verify all required CI and exact reviewed artifacts, and use the same commit/manifest and attestation protections. Keep the 1.2.1 release/tag/assets and DOI unchanged. GitHub, TestPyPI, production PyPI, npm and Studio are independent release decisions.
+
 ## 1.2.1 GitHub-only release gate (completed)
 
 The [1.2.1 distribution record](releases/v1.2.1.md) links the completed GitHub, TestPyPI, PyPI and npm runs. The following steps describe the reviewed process for this immutable tag. Do not repeat publication. No branch creation, push, pull request, merge, or tag event publishes a release.

@@ -414,6 +414,28 @@ export function fieldLabel(m: Method, k: string) {
   return labels[k] || k;
 }
 export type Form = Record<string, string>;
+export const MANUAL_INPUT_LIMIT = 5_000_000;
+export const manualInputError =
+  "Manual input exceeds 5 MB total. Use fewer observations.";
+// The cheap character-count guard runs before posting to a worker, creating
+// arrays or copying clipboard content into React state. UTF-8 bytes are checked
+// in parameters() inside the worker before parsing.
+export function manualInputTooLarge(form: Form, key?: string, length?: number) {
+  let count = 0;
+  for (const [name, value] of Object.entries(form)) {
+    count += name === key && length !== undefined ? length : value.length;
+    if (count > MANUAL_INPUT_LIMIT) return true;
+  }
+  if (key !== undefined && !Object.hasOwn(form, key)) count += length ?? 0;
+  return count > MANUAL_INPUT_LIMIT;
+}
+export function sameForm(a: Form, b: Form) {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key])
+  );
+}
 export function initial(m: Method): Form {
   return {
     ...Object.fromEntries(
@@ -466,6 +488,13 @@ export const usesAlpha = (m: Method) =>
 export const usesMatrixX = (m: Method) =>
   m.startsWith("regression.") || m === "diagnostics.vif";
 export function parameters(m: Method, f: Form): Params {
+  if (manualInputTooLarge(f)) throw Error(manualInputError);
+  let bytes = 0;
+  const encoder = new TextEncoder();
+  for (const value of Object.values(f)) {
+    bytes += encoder.encode(value).length;
+    if (bytes > MANUAL_INPUT_LIMIT) throw Error(manualInputError);
+  }
   const p: Params = {};
   for (const k of Object.keys(catalog[m][2])) {
     if (arrayKeys.includes(k)) {
